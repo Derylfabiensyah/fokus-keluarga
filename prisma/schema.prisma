@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  STUDENT
+  PARENT
+}
+
+enum SessionStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum ErrandPriority {
+  NORMAL
+  URGENT
+}
+
+enum ErrandStatus {
+  QUEUED
+  DONE
+}
+
+model Family {
+  id            String         @id @default(cuid())
+  name          String
+  joinCode      String         @unique
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  users         User[]
+  studyTasks    StudyTask[]
+  focusSessions FocusSession[]
+  parentErrands ParentErrand[]
+  appreciations Appreciation[]
+}
+
+model User {
+  id                String         @id @default(cuid())
+  name              String
+  email             String         @unique
+  passwordHash      String
+  role              Role
+  familyId          String?
+  family            Family?        @relation(fields: [familyId], references: [id], onDelete: SetNull)
+  points            Int            @default(0)
+  streak            Int            @default(0)
+  lastCompletedDate DateTime?
+  lastActiveAt      DateTime       @default(now())
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  studyTasks        StudyTask[]
+  focusSessions     FocusSession[]
+  createdErrands    ParentErrand[] @relation("CreatedErrands")
+  appreciations     Appreciation[] @relation("SentAppreciations")
+
+  @@index([familyId])
+}
+
+model StudyTask {
+  id            String         @id @default(cuid())
+  familyId      String
+  family        Family         @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       User           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title         String
+  isDone        Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  steps         MicroStep[]
+  focusSessions FocusSession[]
+
+  @@index([familyId])
+}
+
+model MicroStep {
+  id        String    @id @default(cuid())
+  taskId    String
+  task      StudyTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  title     String
+  isDone    Boolean   @default(false)
+  order     Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([taskId])
+}
+
+model FocusSession {
+  id               String        @id @default(cuid())
+  familyId         String
+  family           Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  studentId        String
+  student          User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  taskId           String?
+  task             StudyTask?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  durationMinutes  Int
+  remainingSeconds Int
+  status           SessionStatus @default(ACTIVE)
+  startedAt        DateTime      @default(now())
+  endsAt           DateTime
+  pausedAt         DateTime?
+  cancelReason     String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([familyId])
+  @@index([studentId, status])
+}
+
+model ParentErrand {
+  id          String         @id @default(cuid())
+  familyId    String
+  family      Family         @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User           @relation("CreatedErrands", fields: [createdById], references: [id], onDelete: Cascade)
+  title       String
+  note        String?
+  priority    ErrandPriority @default(NORMAL)
+  status      ErrandStatus   @default(QUEUED)
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([familyId, status])
+}
+
+model Appreciation {
+  id        String   @id @default(cuid())
+  familyId  String
+  family    Family   @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  parentId  String
+  parent    User     @relation("SentAppreciations", fields: [parentId], references: [id], onDelete: Cascade)
+  message   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([familyId])
+}
