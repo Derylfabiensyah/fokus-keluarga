@@ -30,6 +30,11 @@ enum ErrandStatus {
   DONE
 }
 
+enum RewardClaimStatus {
+  PENDING
+  APPROVED
+}
+
 model Family {
   id            String         @id @default(cuid())
   name          String
@@ -41,6 +46,8 @@ model Family {
   focusSessions FocusSession[]
   parentErrands ParentErrand[]
   appreciations Appreciation[]
+  rewards       FamilyReward[]
+  rewardClaims  RewardClaim[]
 }
 
 model User {
@@ -61,6 +68,8 @@ model User {
   focusSessions     FocusSession[]
   createdErrands    ParentErrand[] @relation("CreatedErrands")
   appreciations     Appreciation[] @relation("SentAppreciations")
+  createdRewards    FamilyReward[] @relation("CreatedRewards")
+  rewardClaims      RewardClaim[]  @relation("StudentClaims")
 
   @@index([familyId])
 }
@@ -144,4 +153,38 @@ model Appreciation {
   updatedAt DateTime @updatedAt
 
   @@index([familyId])
+}
+
+model FamilyReward {
+  id          String        @id @default(cuid())
+  familyId    String
+  family      Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User          @relation("CreatedRewards", fields: [createdById], references: [id], onDelete: Cascade)
+  title       String
+  costPoints  Int
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  claims      RewardClaim[]
+
+  @@index([familyId, isActive])
+}
+
+model RewardClaim {
+  id          String            @id @default(cuid())
+  familyId    String
+  family      Family            @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  rewardId    String
+  reward      FamilyReward      @relation(fields: [rewardId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     User              @relation("StudentClaims", fields: [studentId], references: [id], onDelete: Cascade)
+  rewardTitle String
+  pointsSpent Int
+  status      RewardClaimStatus @default(PENDING)
+  approvedAt  DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([familyId, status])
 }

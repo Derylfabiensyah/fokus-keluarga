@@ -20,6 +20,7 @@ import {
 } from '@/components/FocusTimerCard';
 import { MicroTaskList, type StudyTaskItem } from '@/components/MicroTaskList';
 import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
+import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
 
 type FamilyStatusResponse = {
   familyId: string | null;
@@ -373,6 +374,16 @@ export default function StudentDashboardPage() {
                 </div>
               )}
             </div>
+
+            <FamilyRewardsCard
+              role="STUDENT"
+              studentPoints={statusData.points}
+              refreshTrigger={statusData}
+              onAfterChange={async (msg) => {
+                await loadAll();
+                if (msg) showToast(msg);
+              }}
+            />
 
             <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
               <div className="flex items-center gap-2">

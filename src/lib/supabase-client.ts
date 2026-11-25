@@ -40,6 +40,16 @@ export function subscribeFamilyChannel(
       { event: '*', schema: 'public', table: 'Appreciation', filter },
       onChange
     )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'FamilyReward', filter },
+      onChange
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'RewardClaim', filter },
+      onChange
+    )
     .subscribe();
 
   return () => {

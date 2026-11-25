@@ -16,6 +16,7 @@ import {
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import { ParentErrandForm } from '@/components/ParentErrandForm';
 import type { ErrandItem } from '@/components/UrgentBanner';
+import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
 
 type ParentStatusResponse = {
   needsFamilyJoin?: boolean;
@@ -476,6 +477,16 @@ export default function ParentDashboardPage() {
                 </div>
               )}
             </div>
+
+            <FamilyRewardsCard
+              role="PARENT"
+              studentPoints={statusData.points}
+              refreshTrigger={statusData}
+              onAfterChange={async (msg) => {
+                await loadAll();
+                if (msg) showToast(msg);
+              }}
+            />
           </div>
         </div>
       </main>
