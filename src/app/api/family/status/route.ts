@@ -8,13 +8,13 @@ export async function GET() {
     const auth = await requireAuth();
     const now = new Date();
 
-    await prisma.user.update({
-      where: { id: auth.userId },
-      data: { lastActiveAt: now },
-    });
-
     if (!auth.familyId) {
+      await prisma.user.update({
+        where: { id: auth.userId },
+        data: { lastActiveAt: now },
+      });
       return NextResponse.json({
+        viewerRole: auth.role,
         needsFamilyJoin: true,
         familyId: null,
         studentName: null,
@@ -24,6 +24,7 @@ export async function GET() {
         queuedErrands: [],
         urgentErrands: [],
         doneErrands: [],
+        missedErrands: [],
         points: 0,
         streak: 0,
         todayFocusMinutes: 0,
@@ -31,71 +32,81 @@ export async function GET() {
       });
     }
 
-    const family = await prisma.family.findUnique({
-      where: { id: auth.familyId },
-      select: { id: true, name: true, joinCode: true },
-    });
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const [
+      ,
+      family,
+      ,
+      student,
+      activeSession,
+      allErrands,
+      todaySessions,
+      recentAppreciations,
+    ] = await Promise.all([
+      prisma.user.update({
+        where: { id: auth.userId },
+        data: { lastActiveAt: now },
+      }),
+      prisma.family.findUnique({
+        where: { id: auth.familyId },
+        select: { id: true, name: true, joinCode: true },
+      }),
+      prisma.focusSession.updateMany({
+        where: {
+          familyId: auth.familyId,
+          status: 'ACTIVE',
+          endsAt: { lte: now },
+        },
+        data: {
+          status: 'COMPLETED',
+          remainingSeconds: 0,
+        },
+      }),
+      prisma.user.findFirst({
+        where: { familyId: auth.familyId, role: 'STUDENT' },
+        select: {
+          id: true,
+          name: true,
+          points: true,
+          streak: true,
+          lastActiveAt: true,
+        },
+      }),
+      prisma.focusSession.findFirst({
+        where: {
+          familyId: auth.familyId,
+          status: { in: ['ACTIVE', 'PAUSED'] },
+        },
+        include: { task: { select: { id: true, title: true } } },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.parentErrand.findMany({
+        where: { familyId: auth.familyId },
+        include: { createdBy: { select: { id: true, name: true } } },
+        orderBy: [{ status: 'asc' }, { priority: 'desc' }, { createdAt: 'desc' }],
+        take: 25,
+      }),
+      prisma.focusSession.findMany({
+        where: {
+          familyId: auth.familyId,
+          status: 'COMPLETED',
+          startedAt: { gte: startOfDay },
+        },
+        select: { durationMinutes: true },
+      }),
+      prisma.appreciation.findMany({
+        where: { familyId: auth.familyId },
+        include: { parent: { select: { id: true, name: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 5,
+      }),
+    ]);
 
     if (!family) {
       return NextResponse.json({ error: 'Ruang keluarga tidak ditemukan' }, { status: 404 });
     }
-
-    await prisma.focusSession.updateMany({
-      where: {
-        familyId: auth.familyId,
-        status: 'ACTIVE',
-        endsAt: { lte: now },
-      },
-      data: {
-        status: 'COMPLETED',
-        remainingSeconds: 0,
-      },
-    });
-
-    const startOfDay = new Date(now);
-    startOfDay.setHours(0, 0, 0, 0);
-
-    const [student, activeSession, allErrands, todaySessions, recentAppreciations] =
-      await Promise.all([
-        prisma.user.findFirst({
-          where: { familyId: auth.familyId, role: 'STUDENT' },
-          select: {
-            id: true,
-            name: true,
-            points: true,
-            streak: true,
-            lastActiveAt: true,
-          },
-        }),
-        prisma.focusSession.findFirst({
-          where: {
-            familyId: auth.familyId,
-            status: { in: ['ACTIVE', 'PAUSED'] },
-          },
-          include: { task: { select: { id: true, title: true } } },
-          orderBy: { createdAt: 'desc' },
-        }),
-        prisma.parentErrand.findMany({
-          where: { familyId: auth.familyId },
-          include: { createdBy: { select: { id: true, name: true } } },
-          orderBy: [{ status: 'asc' }, { priority: 'desc' }, { createdAt: 'desc' }],
-          take: 25,
-        }),
-        prisma.focusSession.findMany({
-          where: {
-            familyId: auth.familyId,
-            status: 'COMPLETED',
-            startedAt: { gte: startOfDay },
-          },
-          select: { durationMinutes: true },
-        }),
-        prisma.appreciation.findMany({
-          where: { familyId: auth.familyId },
-          include: { parent: { select: { id: true, name: true } } },
-          orderBy: { createdAt: 'desc' },
-          take: 5,
-        }),
-      ]);
 
     const derivedStatus = deriveStudentStatus(
       activeSession
@@ -115,6 +126,7 @@ export async function GET() {
     );
 
     return NextResponse.json({
+      viewerRole: auth.role,
       needsFamilyJoin: false,
       familyId: family.id,
       familyName: family.name,

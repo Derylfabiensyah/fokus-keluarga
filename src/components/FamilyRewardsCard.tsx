@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Gift, Plus, Trash2, CheckCircle2, Clock } from 'lucide-react';
 
 type RewardItem = {
@@ -25,23 +25,14 @@ export function FamilyRewardsCard({
 }: {
   role: 'STUDENT' | 'PARENT';
   studentPoints: number;
-  refreshTrigger: unknown;
-  onAfterChange: (message?: string) => Promise<void> | void;
+  refreshTrigger: number;
+  onAfterChange: (message?: string, nextPoints?: number) => void;
 }) {
   const [rewards, setRewards] = useState<RewardItem[]>([]);
   const [claims, setClaims] = useState<ClaimItem[]>([]);
   const [title, setTitle] = useState('');
   const [costPoints, setCostPoints] = useState(30);
   const [busy, setBusy] = useState(false);
-
-  const loadRewards = useCallback(async () => {
-    const res = await fetch('/api/rewards');
-    if (res.ok) {
-      const json = await res.json();
-      setRewards(json.rewards ?? []);
-      setClaims(json.claims ?? []);
-    }
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -68,11 +59,12 @@ export function FamilyRewardsCard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: title.trim(), costPoints }),
       });
-      if (res.ok) {
+      const json = await res.json();
+      if (res.ok && json.reward) {
+        setRewards((prev) => [...prev, json.reward].sort((a, b) => a.costPoints - b.costPoints));
         setTitle('');
         setCostPoints(30);
-        await loadRewards();
-        await onAfterChange('Hadiah keluarga baru berhasil ditambahkan.');
+        onAfterChange('Hadiah keluarga baru berhasil ditambahkan.');
       }
     } finally {
       setBusy(false);
@@ -80,14 +72,11 @@ export function FamilyRewardsCard({
   }
 
   async function handleDeleteReward(id: string) {
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/rewards/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        await loadRewards();
-      }
-    } finally {
-      setBusy(false);
+    const prevRewards = rewards;
+    setRewards((prev) => prev.filter((r) => r.id !== id));
+    const res = await fetch(`/api/rewards/${id}`, { method: 'DELETE' });
+    if (!res.ok) {
+      setRewards(prevRewards);
     }
   }
 
@@ -99,12 +88,15 @@ export function FamilyRewardsCard({
       });
       const json = await res.json();
       if (!res.ok) {
-        await onAfterChange(json.error ?? 'Gagal menukar poin');
+        onAfterChange(json.error ?? 'Gagal menukar poin');
         return;
       }
-      await loadRewards();
-      await onAfterChange(
-        `Berhasil menukar ${reward.costPoints} poin untuk "${reward.title}"!`
+      if (json.claim) {
+        setClaims((prev) => [json.claim, ...prev]);
+      }
+      onAfterChange(
+        `Berhasil menukar ${reward.costPoints} poin untuk "${reward.title}"!`,
+        typeof json.points === 'number' ? json.points : undefined
       );
     } finally {
       setBusy(false);
@@ -117,9 +109,12 @@ export function FamilyRewardsCard({
       const res = await fetch(`/api/rewards/claims/${claimId}`, {
         method: 'PATCH',
       });
-      if (res.ok) {
-        await loadRewards();
-        await onAfterChange('Penukaran hadiah disetujui!');
+      const json = await res.json();
+      if (res.ok && json.claim) {
+        setClaims((prev) =>
+          prev.map((c) => (c.id === claimId ? { ...c, status: 'APPROVED' } : c))
+        );
+        onAfterChange('Penukaran hadiah disetujui!');
       }
     } finally {
       setBusy(false);

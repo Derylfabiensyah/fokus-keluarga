@@ -19,11 +19,6 @@ export async function GET() {
       throw new AuthError('Akun belum terhubung ke Ruang Keluarga', 400);
     }
 
-    await prisma.user.update({
-      where: { id: auth.userId },
-      data: { lastActiveAt: new Date() },
-    });
-
     const tasks = await prisma.studyTask.findMany({
       where: { familyId: auth.familyId, studentId: auth.userId },
       include: {
@@ -47,11 +42,6 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const data = createTaskSchema.parse(body);
-
-    await prisma.user.update({
-      where: { id: auth.userId },
-      data: { lastActiveAt: new Date() },
-    });
 
     const task = await prisma.studyTask.create({
       data: {

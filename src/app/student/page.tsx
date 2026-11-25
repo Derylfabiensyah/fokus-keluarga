@@ -23,6 +23,7 @@ import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
 import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
 
 type FamilyStatusResponse = {
+  viewerRole?: 'STUDENT' | 'PARENT';
   familyId: string | null;
   familyName?: string;
   joinCode: string | null;
@@ -46,6 +47,7 @@ export default function StudentDashboardPage() {
   const router = useRouter();
   const [statusData, setStatusData] = useState<FamilyStatusResponse | null>(null);
   const [tasks, setTasks] = useState<StudyTaskItem[]>([]);
+  const [syncVersion, setSyncVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -53,29 +55,30 @@ export default function StudentDashboardPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const meRes = await fetch('/api/auth/me');
-      if (meRes.status === 401) {
-        router.replace('/login');
-        return;
-      }
-      const meJson = await meRes.json();
-      if (meJson.user?.role !== 'STUDENT') {
-        router.replace('/parent');
-        return;
-      }
-
       const [statusRes, tasksRes] = await Promise.all([
         fetch('/api/family/status'),
         fetch('/api/tasks'),
       ]);
 
-      if (statusRes.ok) {
-        setStatusData(await statusRes.json());
+      if (statusRes.status === 401) {
+        router.replace('/login');
+        return;
       }
+
+      if (statusRes.ok) {
+        const statusJson: FamilyStatusResponse = await statusRes.json();
+        if (statusJson.viewerRole && statusJson.viewerRole !== 'STUDENT') {
+          router.replace('/parent');
+          return;
+        }
+        setStatusData(statusJson);
+      }
+
       if (tasksRes.ok) {
         const tasksJson = await tasksRes.json();
         setTasks(tasksJson.tasks ?? []);
       }
+      setSyncVersion((v) => v + 1);
     } finally {
       setLoading(false);
     }
@@ -103,7 +106,15 @@ export default function StudentDashboardPage() {
         showToast(json.error ?? 'Gagal memulai sesi');
         return;
       }
-      await loadAll();
+      setStatusData((prev) =>
+        prev
+          ? {
+              ...prev,
+              derivedStatus: 'FOCUSING',
+              activeSession: json.session,
+            }
+          : prev
+      );
       showToast('Sesi fokus dimulai! Statusmu kini terlihat oleh orang tua.');
     } finally {
       setBusy(false);
@@ -127,7 +138,41 @@ export default function StudentDashboardPage() {
         showToast(json.error ?? 'Gagal memperbarui sesi');
         return;
       }
-      await loadAll();
+
+      setStatusData((prev) => {
+        if (!prev) return prev;
+        if (action === 'PAUSE') {
+          return {
+            ...prev,
+            derivedStatus: 'PAUSED',
+            activeSession: prev.activeSession
+              ? { ...prev.activeSession, ...json.session }
+              : json.session,
+          };
+        }
+        if (action === 'RESUME') {
+          return {
+            ...prev,
+            derivedStatus: 'FOCUSING',
+            activeSession: prev.activeSession
+              ? { ...prev.activeSession, ...json.session }
+              : json.session,
+          };
+        }
+        const addedMinutes =
+          action === 'COMPLETE' && prev.activeSession
+            ? prev.activeSession.durationMinutes
+            : 0;
+        return {
+          ...prev,
+          derivedStatus: 'AVAILABLE',
+          activeSession: null,
+          points: typeof json.points === 'number' ? json.points : prev.points,
+          streak: typeof json.streak === 'number' ? json.streak : prev.streak,
+          todayFocusMinutes: prev.todayFocusMinutes + addedMinutes,
+        };
+      });
+
       if (action === 'COMPLETE') {
         showToast('Mantap! Sesi selesai (+15 poin konsistensi).');
       } else if (action === 'PAUSE') {
@@ -144,8 +189,19 @@ export default function StudentDashboardPage() {
       const res = await fetch(`/api/errands/${errandId}`, {
         method: 'PATCH',
       });
+      const json = await res.json();
       if (res.ok) {
-        await loadAll();
+        setStatusData((prev) =>
+          prev
+            ? {
+                ...prev,
+                queuedErrands: prev.queuedErrands.filter((e) => e.id !== errandId),
+                urgentErrands: prev.urgentErrands.filter((e) => e.id !== errandId),
+                points: typeof json.points === 'number' ? json.points : prev.points,
+                streak: typeof json.streak === 'number' ? json.streak : prev.streak,
+              }
+            : prev
+        );
         showToast('Suruhan selesai! +10 poin konsistensi ditambahkan.');
       }
     } finally {
@@ -161,8 +217,9 @@ export default function StudentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, steps }),
       });
-      if (res.ok) {
-        await loadAll();
+      const json = await res.json();
+      if (res.ok && json.task) {
+        setTasks((prev) => [json.task, ...prev]);
       }
     } finally {
       setBusy(false);
@@ -170,26 +227,49 @@ export default function StudentDashboardPage() {
   }
 
   async function handleToggleTask(taskId: string, isDone: boolean) {
-    await fetch(`/api/tasks/${taskId}`, {
+    const prevTasks = tasks;
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, isDone } : t))
+    );
+    const res = await fetch(`/api/tasks/${taskId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isDone }),
     });
-    await loadAll();
+    if (!res.ok) {
+      setTasks(prevTasks);
+    }
   }
 
   async function handleDeleteTask(taskId: string) {
-    await fetch(`/api/tasks/${taskId}`, { method: 'DELETE' });
-    await loadAll();
+    const prevTasks = tasks;
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    const res = await fetch(`/api/tasks/${taskId}`, { method: 'DELETE' });
+    if (!res.ok) {
+      setTasks(prevTasks);
+    }
   }
 
   async function handleToggleStep(taskId: string, stepId: string, isDone: boolean) {
-    await fetch(`/api/tasks/${taskId}/steps/${stepId}`, {
+    const prevTasks = tasks;
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId
+          ? {
+              ...t,
+              steps: t.steps.map((s) => (s.id === stepId ? { ...s, isDone } : s)),
+            }
+          : t
+      )
+    );
+    const res = await fetch(`/api/tasks/${taskId}/steps/${stepId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ isDone }),
     });
-    await loadAll();
+    if (!res.ok) {
+      setTasks(prevTasks);
+    }
   }
 
   async function handleLogout() {
@@ -383,9 +463,13 @@ export default function StudentDashboardPage() {
             <FamilyRewardsCard
               role="STUDENT"
               studentPoints={statusData.points}
-              refreshTrigger={statusData}
-              onAfterChange={async (msg) => {
-                await loadAll();
+              refreshTrigger={syncVersion}
+              onAfterChange={(msg, nextPoints) => {
+                if (typeof nextPoints === 'number') {
+                  setStatusData((prev) =>
+                    prev ? { ...prev, points: nextPoints } : prev
+                  );
+                }
                 if (msg) showToast(msg);
               }}
             />

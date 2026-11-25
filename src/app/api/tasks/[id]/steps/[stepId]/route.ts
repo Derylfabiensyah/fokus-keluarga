@@ -41,11 +41,6 @@ export async function PATCH(
       data: { isDone },
     });
 
-    await prisma.user.update({
-      where: { id: auth.userId },
-      data: { lastActiveAt: new Date() },
-    });
-
     return NextResponse.json({ step: updated });
   } catch (error) {
     return handleRouteError(error);

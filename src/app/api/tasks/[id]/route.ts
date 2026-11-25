@@ -22,11 +22,6 @@ export async function PATCH(
     const body = await request.json();
     const data = updateTaskSchema.parse(body);
 
-    await prisma.user.update({
-      where: { id: auth.userId },
-      data: { lastActiveAt: new Date() },
-    });
-
     const existing = await prisma.studyTask.findFirst({
       where: { id, familyId: auth.familyId, studentId: auth.userId },
     });

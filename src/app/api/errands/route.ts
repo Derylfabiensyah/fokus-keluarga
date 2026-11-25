@@ -40,11 +40,6 @@ export async function POST(request: Request) {
     const body = await request.json();
     const data = createErrandSchema.parse(body);
 
-    await prisma.user.update({
-      where: { id: auth.userId },
-      data: { lastActiveAt: new Date() },
-    });
-
     const errand = await prisma.parentErrand.create({
       data: {
         familyId: auth.familyId,

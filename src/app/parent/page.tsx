@@ -19,6 +19,7 @@ import type { ErrandItem } from '@/components/UrgentBanner';
 import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
 
 type ParentStatusResponse = {
+  viewerRole?: 'STUDENT' | 'PARENT';
   needsFamilyJoin?: boolean;
   familyId: string | null;
   familyName?: string;
@@ -80,6 +81,7 @@ const QUICK_APPRECIATIONS = [
 export default function ParentDashboardPage() {
   const router = useRouter();
   const [statusData, setStatusData] = useState<ParentStatusResponse | null>(null);
+  const [syncVersion, setSyncVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState('');
@@ -88,20 +90,19 @@ export default function ParentDashboardPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const meRes = await fetch('/api/auth/me');
-      if (meRes.status === 401) {
+      const statusRes = await fetch('/api/family/status');
+      if (statusRes.status === 401) {
         router.replace('/login');
         return;
       }
-      const meJson = await meRes.json();
-      if (meJson.user?.role !== 'PARENT') {
-        router.replace('/student');
-        return;
-      }
-
-      const statusRes = await fetch('/api/family/status');
       if (statusRes.ok) {
-        setStatusData(await statusRes.json());
+        const json: ParentStatusResponse = await statusRes.json();
+        if (json.viewerRole && json.viewerRole !== 'PARENT') {
+          router.replace('/student');
+          return;
+        }
+        setStatusData(json);
+        setSyncVersion((v) => v + 1);
       }
     } finally {
       setLoading(false);
@@ -151,8 +152,13 @@ export default function ParentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      if (res.ok) {
-        await loadAll();
+      const json = await res.json();
+      if (res.ok && json.errand) {
+        setStatusData((prev) =>
+          prev
+            ? { ...prev, queuedErrands: [json.errand, ...prev.queuedErrands] }
+            : prev
+        );
         showToast(
           data.priority === 'URGENT'
             ? 'Peringatan mendesak dikirim ke layar anak!'
@@ -172,8 +178,20 @@ export default function ParentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'MISS' }),
       });
+      const json = await res.json();
       if (res.ok) {
-        await loadAll();
+        setStatusData((prev) => {
+          if (!prev) return prev;
+          const missedItem = prev.queuedErrands.find((e) => e.id === errandId);
+          return {
+            ...prev,
+            queuedErrands: prev.queuedErrands.filter((e) => e.id !== errandId),
+            missedErrands: missedItem
+              ? [{ ...missedItem, status: 'MISSED' as const }, ...(prev.missedErrands ?? [])].slice(0, 6)
+              : prev.missedErrands,
+            points: typeof json.points === 'number' ? json.points : prev.points,
+          };
+        });
         showToast(
           `Suruhan ditandai tidak dikerjakan (-${penaltyPoints} poin anak).`
         );
@@ -184,14 +202,17 @@ export default function ParentDashboardPage() {
   }
 
   async function handleDeleteErrand(errandId: string) {
-    setBusy(true);
-    try {
-      const res = await fetch(`/api/errands/${errandId}`, { method: 'DELETE' });
-      if (res.ok) {
-        await loadAll();
-      }
-    } finally {
-      setBusy(false);
+    const prevErrands = statusData?.queuedErrands ?? [];
+    setStatusData((prev) =>
+      prev
+        ? { ...prev, queuedErrands: prev.queuedErrands.filter((e) => e.id !== errandId) }
+        : prev
+    );
+    const res = await fetch(`/api/errands/${errandId}`, { method: 'DELETE' });
+    if (!res.ok) {
+      setStatusData((prev) =>
+        prev ? { ...prev, queuedErrands: prevErrands } : prev
+      );
     }
   }
 
@@ -204,9 +225,22 @@ export default function ParentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: message.trim() }),
       });
+      const json = await res.json();
       if (res.ok) {
         setCustomMessage('');
-        await loadAll();
+        if (json.appreciation) {
+          setStatusData((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  recentAppreciations: [
+                    json.appreciation,
+                    ...prev.recentAppreciations,
+                  ].slice(0, 5),
+                }
+              : prev
+          );
+        }
         showToast('Apresiasi terkirim ke layar anak!');
       }
     } finally {
@@ -531,9 +565,8 @@ export default function ParentDashboardPage() {
             <FamilyRewardsCard
               role="PARENT"
               studentPoints={statusData.points}
-              refreshTrigger={statusData}
-              onAfterChange={async (msg) => {
-                await loadAll();
+              refreshTrigger={syncVersion}
+              onAfterChange={(msg) => {
                 if (msg) showToast(msg);
               }}
             />
