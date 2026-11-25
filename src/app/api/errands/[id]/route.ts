@@ -4,17 +4,81 @@ import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
 import { calculatePointsAndStreak } from '@/lib/domain/points';
 
 export async function PATCH(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAuth('STUDENT');
+    const auth = await requireAuth();
     if (!auth.familyId) {
       throw new AuthError('Akun belum terhubung ke Ruang Keluarga', 400);
     }
 
+    let body: { action?: string; status?: string } = {};
+    try {
+      body = await request.json();
+    } catch {
+      body = {};
+    }
+
     const { id } = await context.params;
     const now = new Date();
+    const isMissAction = body.action === 'MISS' || body.status === 'MISSED';
+
+    if (isMissAction) {
+      if (auth.role !== 'PARENT') {
+        throw new AuthError('Hanya orang tua yang dapat memberi penalti suruhan', 403);
+      }
+
+      const errand = await prisma.parentErrand.findFirst({
+        where: { id, familyId: auth.familyId },
+      });
+      if (!errand) {
+        return NextResponse.json(
+          { error: 'Suruhan tidak ditemukan' },
+          { status: 404 }
+        );
+      }
+      if (errand.status !== 'QUEUED') {
+        return NextResponse.json(
+          { error: 'Suruhan ini sudah diproses sebelumnya' },
+          { status: 400 }
+        );
+      }
+
+      const student = await prisma.user.findFirst({
+        where: { familyId: auth.familyId, role: 'STUDENT' },
+        select: { id: true, points: true },
+      });
+      if (!student) {
+        return NextResponse.json(
+          { error: 'Akun pelajar tidak ditemukan' },
+          { status: 404 }
+        );
+      }
+
+      const nextPoints = Math.max(0, student.points - errand.penaltyPoints);
+
+      const result = await prisma.$transaction(async (tx) => {
+        const updatedErrand = await tx.parentErrand.update({
+          where: { id: errand.id },
+          data: { status: 'MISSED', completedAt: now },
+        });
+        const updatedStudent = await tx.user.update({
+          where: { id: student.id },
+          data: { points: nextPoints },
+        });
+        return {
+          errand: updatedErrand,
+          points: updatedStudent.points,
+        };
+      });
+
+      return NextResponse.json(result);
+    }
+
+    if (auth.role !== 'STUDENT') {
+      throw new AuthError('Akses ditolak untuk peran ini', 403);
+    }
 
     const errand = await prisma.parentErrand.findFirst({
       where: { id, familyId: auth.familyId },
@@ -25,9 +89,9 @@ export async function PATCH(
         { status: 404 }
       );
     }
-    if (errand.status === 'DONE') {
+    if (errand.status !== 'QUEUED') {
       return NextResponse.json(
-        { error: 'Suruhan sudah ditandai selesai' },
+        { error: 'Suruhan sudah diproses sebelumnya' },
         { status: 400 }
       );
     }

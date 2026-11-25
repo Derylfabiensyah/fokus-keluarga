@@ -108,6 +108,7 @@ export async function GET() {
     const queuedErrands = allErrands.filter((e) => e.status === 'QUEUED');
     const urgentErrands = queuedErrands.filter((e) => e.priority === 'URGENT');
     const doneErrands = allErrands.filter((e) => e.status === 'DONE').slice(0, 6);
+    const missedErrands = allErrands.filter((e) => e.status === 'MISSED').slice(0, 6);
     const todayFocusMinutes = todaySessions.reduce(
       (sum, item) => sum + item.durationMinutes,
       0
@@ -124,6 +125,7 @@ export async function GET() {
       queuedErrands,
       urgentErrands,
       doneErrands,
+      missedErrands,
       points: student?.points ?? 0,
       streak: student?.streak ?? 0,
       todayFocusMinutes,

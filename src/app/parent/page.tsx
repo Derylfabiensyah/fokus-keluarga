@@ -34,6 +34,7 @@ type ParentStatusResponse = {
   } | null;
   queuedErrands: ErrandItem[];
   doneErrands: ErrandItem[];
+  missedErrands?: ErrandItem[];
   points: number;
   streak: number;
   todayFocusMinutes: number;
@@ -141,6 +142,7 @@ export default function ParentDashboardPage() {
     title: string;
     note: string;
     priority: 'NORMAL' | 'URGENT';
+    penaltyPoints: number;
   }) {
     setBusy(true);
     try {
@@ -155,6 +157,25 @@ export default function ParentDashboardPage() {
           data.priority === 'URGENT'
             ? 'Peringatan mendesak dikirim ke layar anak!'
             : 'Suruhan dimasukkan ke Antrean Jeda.'
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleMissErrand(errandId: string, penaltyPoints: number) {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/errands/${errandId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'MISS' }),
+      });
+      if (res.ok) {
+        await loadAll();
+        showToast(
+          `Suruhan ditandai tidak dikerjakan (-${penaltyPoints} poin anak).`
         );
       }
     } finally {
@@ -412,56 +433,74 @@ export default function ParentDashboardPage() {
                 </p>
               ) : (
                 <div className="space-y-2.5">
-                  {statusData.queuedErrands.map((errand) => (
-                    <div
-                      key={errand.id}
-                      className="rounded-xl border border-slate-200 p-3.5 flex items-start justify-between gap-3"
-                    >
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                              errand.priority === 'URGENT'
-                                ? 'bg-red-100 text-red-700'
-                                : 'bg-blue-100 text-blue-700'
-                            }`}
-                          >
-                            {errand.priority === 'URGENT'
-                              ? 'Mendesak'
-                              : 'Antrean Jeda'}
-                          </span>
-                        </div>
-                        <p className="font-semibold text-sm text-slate-900 mt-1">
-                          {errand.title}
-                        </p>
-                        {errand.note && (
-                          <p className="text-xs text-slate-600 mt-0.5">
-                            {errand.note}
-                          </p>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        aria-label="Batalkan suruhan"
-                        disabled={busy}
-                        onClick={() => void handleDeleteErrand(errand.id)}
-                        className="text-slate-400 hover:text-red-600 p-1 cursor-pointer"
+                  {statusData.queuedErrands.map((errand) => {
+                    const penalty = errand.penaltyPoints ?? 10;
+                    return (
+                      <div
+                        key={errand.id}
+                        className="rounded-xl border border-slate-200 p-3.5 space-y-2.5"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ))}
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                                  errand.priority === 'URGENT'
+                                    ? 'bg-red-100 text-red-700'
+                                    : 'bg-blue-100 text-blue-700'
+                                }`}
+                              >
+                                {errand.priority === 'URGENT'
+                                  ? 'Mendesak'
+                                  : 'Antrean Jeda'}
+                              </span>
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">
+                                Penalti: -{penalty} poin
+                              </span>
+                            </div>
+                            <p className="font-semibold text-sm text-slate-900 mt-1">
+                              {errand.title}
+                            </p>
+                            {errand.note && (
+                              <p className="text-xs text-slate-600 mt-0.5">
+                                {errand.note}
+                              </p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            aria-label="Batalkan suruhan"
+                            disabled={busy}
+                            onClick={() => void handleDeleteErrand(errand.id)}
+                            className="text-slate-400 hover:text-red-600 p-1 cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleMissErrand(errand.id, penalty)}
+                          className="w-full rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 py-1.5 text-xs font-semibold transition cursor-pointer"
+                        >
+                          Tidak Dikerjakan (Kurangi {penalty} Poin)
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
             <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
               <h2 className="font-bold text-slate-900">
-                Riwayat Suruhan Selesai
+                Riwayat Suruhan Selesai &amp; Terlewat
               </h2>
-              {statusData.doneErrands.length === 0 ? (
+              {statusData.doneErrands.length === 0 &&
+              (!statusData.missedErrands ||
+                statusData.missedErrands.length === 0) ? (
                 <p className="text-xs text-slate-500">
-                  Belum ada suruhan yang selesai.
+                  Belum ada riwayat suruhan.
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -472,6 +511,17 @@ export default function ParentDashboardPage() {
                     >
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                       <span className="line-through">{errand.title}</span>
+                    </div>
+                  ))}
+                  {(statusData.missedErrands ?? []).map((errand) => (
+                    <div
+                      key={errand.id}
+                      className="flex items-center justify-between gap-2 text-sm text-rose-700"
+                    >
+                      <span className="line-through">{errand.title}</span>
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100">
+                        Terlewat (-{errand.penaltyPoints ?? 10} poin)
+                      </span>
                     </div>
                   ))}
                 </div>

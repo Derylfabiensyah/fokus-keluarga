@@ -28,6 +28,7 @@ enum ErrandPriority {
 enum ErrandStatus {
   QUEUED
   DONE
+  MISSED
 }
 
 enum RewardClaimStatus {
@@ -133,9 +134,10 @@ model ParentErrand {
   createdBy   User           @relation("CreatedErrands", fields: [createdById], references: [id], onDelete: Cascade)
   title       String
   note        String?
-  priority    ErrandPriority @default(NORMAL)
-  status      ErrandStatus   @default(QUEUED)
-  completedAt DateTime?
+  priority      ErrandPriority @default(NORMAL)
+  status        ErrandStatus   @default(QUEUED)
+  penaltyPoints Int            @default(10)
+  completedAt   DateTime?
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 

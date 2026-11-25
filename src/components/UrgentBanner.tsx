@@ -7,7 +7,8 @@ export type ErrandItem = {
   title: string;
   note: string | null;
   priority: 'NORMAL' | 'URGENT';
-  status: 'QUEUED' | 'DONE';
+  status: 'QUEUED' | 'DONE' | 'MISSED';
+  penaltyPoints?: number;
   createdAt: string;
   createdBy?: { id: string; name: string };
 };

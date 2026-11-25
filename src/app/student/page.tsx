@@ -351,9 +351,14 @@ export default function StudentDashboardPage() {
                       className="rounded-xl bg-white border border-slate-200 p-3.5 space-y-2"
                     >
                       <div>
-                        <p className="font-semibold text-sm text-slate-900">
-                          {errand.title}
-                        </p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-sm text-slate-900">
+                            {errand.title}
+                          </p>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 shrink-0">
+                            Terlewat: -{errand.penaltyPoints ?? 10} poin
+                          </span>
+                        </div>
                         {errand.note && (
                           <p className="text-xs text-slate-600 mt-0.5">
                             {errand.note}

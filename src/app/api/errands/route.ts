@@ -7,6 +7,7 @@ const createErrandSchema = z.object({
   title: z.string().trim().min(1, 'Judul suruhan wajib diisi').max(120),
   note: z.string().trim().max(240).optional(),
   priority: z.enum(['NORMAL', 'URGENT']).default('NORMAL'),
+  penaltyPoints: z.number().int().min(5).max(50).optional().default(10),
 });
 
 export async function GET() {
@@ -51,6 +52,7 @@ export async function POST(request: Request) {
         title: data.title,
         note: data.note?.trim() || null,
         priority: data.priority,
+        penaltyPoints: data.penaltyPoints,
         status: 'QUEUED',
       },
       include: { createdBy: { select: { id: true, name: true } } },
