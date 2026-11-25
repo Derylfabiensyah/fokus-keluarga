@@ -1,0 +1,150 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const { mockRequireAuth, mockPrisma } = vi.hoisted(() => ({
+  mockRequireAuth: vi.fn(),
+  mockPrisma: {
+    user: {
+      findUnique: vi.fn(),
+      update: vi.fn(),
+    },
+    studyTask: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    },
+    focusSession: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      updateMany: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+    },
+    $transaction: vi.fn(),
+  },
+}));
+
+vi.mock('@/lib/auth', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/auth')>('@/lib/auth');
+  return {
+    ...actual,
+    requireAuth: mockRequireAuth,
+  };
+});
+
+vi.mock('@/lib/prisma', () => ({
+  prisma: mockPrisma,
+}));
+
+import { POST as createSession } from '@/app/api/sessions/route';
+import { PATCH as patchSession } from '@/app/api/sessions/[id]/route';
+import { PATCH as patchTask } from '@/app/api/tasks/[id]/route';
+
+describe('tasks & focus sessions API', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockRequireAuth.mockResolvedValue({
+      userId: 'stu-1',
+      role: 'STUDENT',
+      familyId: 'fam-1',
+      name: 'Raka',
+    });
+    mockPrisma.user.update.mockResolvedValue({});
+  });
+
+  it('returns 409 Conflict when starting a second active/paused FocusSession', async () => {
+    mockPrisma.focusSession.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.focusSession.findFirst.mockResolvedValue({
+      id: 'ses-1',
+      status: 'ACTIVE',
+      endsAt: new Date(Date.now() + 600_000),
+    });
+
+    const req = new Request('http://localhost/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ durationMinutes: 25 }),
+    });
+
+    const res = await createSession(req);
+    expect(res.status).toBe(409);
+  });
+
+  it('returns 404 when patching a FocusSession belonging to another family (IDOR)', async () => {
+    mockPrisma.focusSession.findFirst.mockResolvedValue(null);
+
+    const req = new Request('http://localhost/api/sessions/ses-other', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'COMPLETE' }),
+    });
+
+    const res = await patchSession(req, {
+      params: Promise.resolve({ id: 'ses-other' }),
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it('completes a FocusSession and awards points & streak inside a transaction', async () => {
+    mockPrisma.focusSession.findFirst.mockResolvedValue({
+      id: 'ses-1',
+      familyId: 'fam-1',
+      studentId: 'stu-1',
+      status: 'ACTIVE',
+      endsAt: new Date(Date.now() + 300_000),
+      remainingSeconds: 300,
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'stu-1',
+      points: 40,
+      streak: 2,
+      lastCompletedDate: new Date(Date.now() - 86_400_000),
+    });
+
+    const updatedSession = { id: 'ses-1', status: 'COMPLETED', remainingSeconds: 0 };
+    const updatedUser = { id: 'stu-1', points: 55, streak: 3 };
+
+    mockPrisma.$transaction.mockImplementation(async (cb) => {
+      return cb({
+        focusSession: {
+          update: vi.fn().mockResolvedValue(updatedSession),
+        },
+        user: {
+          update: vi.fn().mockResolvedValue(updatedUser),
+        },
+      });
+    });
+
+    const req = new Request('http://localhost/api/sessions/ses-1', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'COMPLETE' }),
+    });
+
+    const res = await patchSession(req, {
+      params: Promise.resolve({ id: 'ses-1' }),
+    });
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.session.status).toBe('COMPLETED');
+    expect(json.points).toBe(55);
+    expect(json.streak).toBe(3);
+  });
+
+  it('returns 404 when patching a StudyTask belonging to another family (IDOR)', async () => {
+    mockPrisma.studyTask.findFirst.mockResolvedValue(null);
+
+    const req = new Request('http://localhost/api/tasks/task-other', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isDone: true }),
+    });
+
+    const res = await patchTask(req, {
+      params: Promise.resolve({ id: 'task-other' }),
+    });
+    expect(res.status).toBe(404);
+  });
+});
