@@ -24,8 +24,8 @@ export function FocusBuddyMascot({
       <Image
         src="/images/maskot-2d-kancil-semut-transparan.png"
         alt="Maskot 2D Kancil dan Semut"
-        width={420}
-        height={349}
+        width={830}
+        height={681}
         className="w-full h-full object-contain select-none"
       />
     </div>
@@ -47,7 +47,7 @@ export function BrandMascot2D({
       src="/images/maskot-2d-kancil-semut-transparan.png"
       alt="Logo Kancil dan Semut FokusKeluarga"
       width={size}
-      height={Math.round(size * (349 / 420))}
+      height={Math.round(size * (681 / 830))}
       className={`h-auto shrink-0 object-contain select-none ${className}`}
     />
   );
@@ -74,7 +74,7 @@ export function Mascot3DStage({
       src="/images/maskot-3d-kancil-semut-transparan.png"
       alt="Ilustrasi 3D Kancil dan Semut FokusKeluarga"
       width={size}
-      height={Math.round(size * (520 / 498))}
+      height={Math.round(size * (887 / 824))}
       priority={priority}
       className={`h-auto object-contain select-none ${
         darkSurface
