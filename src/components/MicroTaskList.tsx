@@ -24,6 +24,7 @@ export function MicroTaskList({
   onToggleTask,
   onDeleteTask,
   onToggleStep,
+  onClearCompleted,
 }: {
   tasks: StudyTaskItem[];
   busy: boolean;
@@ -31,6 +32,7 @@ export function MicroTaskList({
   onToggleTask: (taskId: string, isDone: boolean) => Promise<void>;
   onDeleteTask: (taskId: string) => Promise<void>;
   onToggleStep: (taskId: string, stepId: string, isDone: boolean) => Promise<void>;
+  onClearCompleted?: () => Promise<void>;
 }) {
   const [title, setTitle] = useState('');
   const [stepsText, setStepsText] = useState('');
@@ -67,10 +69,22 @@ export function MicroTaskList({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
           <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
             {completedTasks}/{tasks.length}
           </span>
+          {completedTasks > 0 && onClearCompleted && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void onClearCompleted()}
+              title="Hapus semua tugas yang sudah selesai"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#EEF1F6] hover:bg-[#D5DAE1] border border-[#9BB4D0] text-[#52636E] hover:text-[#162221] px-2.5 py-1.5 text-[11px] font-extrabold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
+            >
+              <Trash2 className="h-3 w-3" />
+              Bersihkan Selesai
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}

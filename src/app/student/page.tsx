@@ -274,6 +274,20 @@ export default function StudentDashboardPage() {
     }
   }
 
+  async function handleClearCompletedTasks() {
+    const completedIds = tasks.filter((t) => t.isDone).map((t) => t.id);
+    if (completedIds.length === 0) return;
+    const prevTasks = tasks;
+    setTasks((prev) => prev.filter((t) => !t.isDone));
+    const results = await Promise.all(
+      completedIds.map((id) => fetch(`/api/tasks/${id}`, { method: 'DELETE' }))
+    );
+    if (results.some((res) => !res.ok)) {
+      setTasks(prevTasks);
+      void loadAll();
+    }
+  }
+
   async function handleToggleStep(taskId: string, stepId: string, isDone: boolean) {
     const prevTasks = tasks;
     setTasks((prev) =>
@@ -491,6 +505,7 @@ export default function StudentDashboardPage() {
                 onToggleTask={handleToggleTask}
                 onDeleteTask={handleDeleteTask}
                 onToggleStep={handleToggleStep}
+                onClearCompleted={handleClearCompletedTasks}
               />
 
               <div
