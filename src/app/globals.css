@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant mobile-land (@media (max-height: 540px) and (orientation: landscape));
+
 :root {
   --background: #fffdf7;
   --foreground: #1e293b;

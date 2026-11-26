@@ -11,6 +11,7 @@ import {
   Sparkles,
   CheckCircle2,
   Inbox,
+  Smartphone,
 } from 'lucide-react';
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import {
@@ -20,6 +21,7 @@ import {
 import { MicroTaskList, type StudyTaskItem } from '@/components/MicroTaskList';
 import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
 import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
+import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 
 type FamilyStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
@@ -42,14 +44,11 @@ type FamilyStatusResponse = {
   }>;
 };
 
-type QuestFilter = 'ALL' | 'TASKS' | 'ERRANDS' | 'REWARDS';
-
 export default function StudentDashboardPage() {
   const router = useRouter();
   const [statusData, setStatusData] = useState<FamilyStatusResponse | null>(null);
   const [tasks, setTasks] = useState<StudyTaskItem[]>([]);
   const [syncVersion, setSyncVersion] = useState(0);
-  const [filter, setFilter] = useState<QuestFilter>('ALL');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -88,6 +87,12 @@ export default function StudentDashboardPage() {
 
   useEffect(() => {
     void loadAll();
+    const orientationApi = (
+      screen as Screen & {
+        orientation?: { lock?: (mode: string) => Promise<void> };
+      }
+    ).orientation;
+    orientationApi?.lock?.('landscape').catch(() => {});
   }, [loadAll]);
 
   function showToast(msg: string) {
@@ -299,74 +304,99 @@ export default function StudentDashboardPage() {
   );
   const isFocusing = statusData.derivedStatus === 'FOCUSING';
   const level = Math.max(1, Math.floor(statusData.points / 15) + 1);
-  const totalMissions = tasks.filter((t) => !t.isDone).length + normalErrands.length;
 
   return (
-    <div className="min-h-screen bg-[#FFFDF7] pb-12">
+    <div className="h-dvh overflow-hidden flex flex-col bg-[#FFFDF7]">
       <RealtimeSyncProvider familyId={statusData.familyId} onSync={loadAll} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
-        {/* Floating Pill Top Bar */}
-        <header className="rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="h-10 w-10 rounded-full bg-sky-500 text-white flex items-center justify-center font-display font-bold text-base shadow-[0_3px_0_#0284c7]">
+      {/* Landscape-only guard for narrow portrait phones */}
+      <div className="hidden max-md:portrait:flex fixed inset-0 z-50 bg-[#FFFDF7] flex-col items-center justify-center p-6 text-center space-y-4">
+        <FocusBuddyMascot size={96} darkBg={false} />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">
+          <Smartphone className="h-4 w-4 -rotate-90" />
+          Mode Belajar Landscape
+        </div>
+        <h2 className="font-display text-2xl font-bold text-slate-900">
+          Putar HP ke Mode Landscape
+        </h2>
+        <p className="text-sm font-semibold text-slate-600 max-w-xs leading-relaxed">
+          Kokpit fokus pelajar dirancang khusus dalam posisi horizontal agar
+          timer fokus tetap terlihat di kiri saat kamu mengerjakan misi di
+          kanan.
+        </p>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="px-4 py-2 rounded-full border-2 border-slate-200 bg-white text-slate-600 text-xs font-extrabold"
+        >
+          Keluar Akun
+        </button>
+      </div>
+
+      {/* Main Fixed-Height Cockpit Container */}
+      <div className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 mobile-land:pt-2 pb-3 mobile-land:pb-2 gap-3.5 mobile-land:gap-2.5">
+        {/* Fixed Slim Floating Pill Top Bar */}
+        <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full bg-sky-500 text-white flex items-center justify-center font-display font-bold text-sm mobile-land:text-xs shadow-[0_3px_0_#0284c7] shrink-0">
               FK
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display font-bold text-slate-900 text-base sm:text-lg">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-display font-bold text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
                 FokusKeluarga
               </span>
-              <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-100 text-sky-800">
-                {statusData.studentName} • Level {level}
+              <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 whitespace-nowrap">
+                {statusData.studentName} • Lv.{level}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-800 text-xs font-extrabold">
-              <Trophy className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-800 text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
+              <Trophy className="h-3 w-3" />
               {statusData.points} POIN
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-100 border-2 border-orange-400 text-orange-800 text-xs font-extrabold">
-              <Flame className="h-3.5 w-3.5 fill-orange-400" />
-              {statusData.streak} HARI STREAK
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 border-2 border-orange-400 text-orange-800 text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
+              <Flame className="h-3 w-3 fill-orange-400" />
+              {statusData.streak} HR
             </div>
             {statusData.joinCode && (
               <button
                 type="button"
                 onClick={handleCopyCode}
                 title="Salin kode gabung untuk orang tua"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 text-xs font-mono font-extrabold transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 text-[11px] mobile-land:text-[10px] font-mono font-extrabold transition cursor-pointer whitespace-nowrap"
               >
-                KODE ORTU: {statusData.joinCode}
+                <span className="hidden sm:inline mobile-land:hidden">KODE:</span>{' '}
+                {statusData.joinCode}
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <Check className="h-3 w-3 text-emerald-600" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5" />
+                  <Copy className="h-3 w-3" />
                 )}
               </button>
             )}
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-xs font-extrabold cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-[11px] mobile-land:text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Keluar
+              <LogOut className="h-3 w-3" />
+              <span className="hidden sm:inline mobile-land:hidden">Keluar</span>
             </button>
           </div>
         </header>
 
         {toast && (
-          <div className="rounded-2xl bg-slate-900 border-2 border-sky-400 text-white text-sm font-bold px-4 py-3 shadow-[0_4px_0_#38bdf8]">
+          <div className="shrink-0 rounded-2xl bg-slate-900 border-2 border-sky-400 text-white text-xs sm:text-sm font-bold px-4 py-2 shadow-[0_4px_0_#38bdf8]">
             {toast}
           </div>
         )}
 
-        {/* Asymmetric Split Cockpit: Left Focus Tower + Right Quest Board */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Vertical Focus Tower */}
-          <div className="lg:col-span-4 lg:sticky lg:top-5">
+        {/* Fixed Left Focus Tower + Scrollable Right Quest Panel */}
+        <div className="flex-1 min-h-0 flex flex-row gap-4 lg:gap-6">
+          {/* Fixed Left Focus Tower */}
+          <aside className="w-[295px] md:w-[320px] lg:w-[380px] shrink-0 h-full overflow-y-auto pb-2">
             <FocusTimerCard
               activeSession={statusData.activeSession}
               tasks={tasks}
@@ -374,10 +404,10 @@ export default function StudentDashboardPage() {
               onStart={handleStartSession}
               onAction={handleSessionAction}
             />
-          </div>
+          </aside>
 
-          {/* Right Quest Board */}
-          <div className="lg:col-span-8 space-y-5">
+          {/* Independently Scrollable Right Panel (No Filter Pills) */}
+          <main className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-4 space-y-4 mobile-land:space-y-3">
             <UrgentBanner
               urgentErrands={statusData.urgentErrands}
               hasActiveSession={statusData.activeSession?.status === 'ACTIVE'}
@@ -390,171 +420,130 @@ export default function StudentDashboardPage() {
               onMarkDone={(id) => void handleCompleteErrand(id)}
             />
 
-            {/* Quest Category Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2">
-              {(
-                [
-                  ['ALL', `Semua Misi (${totalMissions})`],
-                  ['TASKS', 'Tugas Belajar'],
-                  ['ERRANDS', `Antrean Ortu (${normalErrands.length})`],
-                  ['REWARDS', 'Toko Hadiah'],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setFilter(key)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-extrabold border-2 transition cursor-pointer ${
-                    filter === key
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mobile-land:gap-3 items-start">
+              <MicroTaskList
+                tasks={tasks}
+                busy={busy}
+                onCreateTask={handleCreateTask}
+                onToggleTask={handleToggleTask}
+                onDeleteTask={handleDeleteTask}
+                onToggleStep={handleToggleStep}
+              />
 
-            {/* 2-Column Quest Row (Tasks + Parent Queue) */}
-            {(filter === 'ALL' || filter === 'TASKS' || filter === 'ERRANDS') && (
               <div
-                className={`grid grid-cols-1 ${
-                  filter === 'ALL' ? 'md:grid-cols-2' : ''
-                } gap-5 items-start`}
+                className={`rounded-[22px] border-2 p-5 mobile-land:p-4 space-y-3.5 transition ${
+                  isFocusing
+                    ? 'bg-sky-50/50 border-sky-200 shadow-[0_5px_0_#bfdbfe]'
+                    : 'bg-white border-sky-300 shadow-[0_5px_0_#93c5fd]'
+                }`}
               >
-                {(filter === 'ALL' || filter === 'TASKS') && (
-                  <MicroTaskList
-                    tasks={tasks}
-                    busy={busy}
-                    onCreateTask={handleCreateTask}
-                    onToggleTask={handleToggleTask}
-                    onDeleteTask={handleDeleteTask}
-                    onToggleStep={handleToggleStep}
-                  />
-                )}
-
-                {(filter === 'ALL' || filter === 'ERRANDS') && (
-                  <div
-                    className={`rounded-[22px] border-2 p-5 space-y-4 transition ${
-                      isFocusing
-                        ? 'bg-sky-50/50 border-sky-200 shadow-[0_5px_0_#bfdbfe]'
-                        : 'bg-white border-sky-300 shadow-[0_5px_0_#93c5fd]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <div className="h-8 w-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
-                          <Inbox className="h-4 w-4" />
-                        </div>
-                        <h2 className="font-display font-bold text-slate-900 text-base">
-                          Antrean Jeda Ortu
-                        </h2>
-                      </div>
-                      <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
-                        {normalErrands.length} Menunggu
-                      </span>
-                    </div>
-
-                    {isFocusing && normalErrands.length > 0 && (
-                      <p className="text-xs font-semibold text-sky-900 bg-white rounded-2xl px-3.5 py-2.5 border border-sky-200">
-                        Tenang—suruhan ini disimpan dulu dan dikerjakan saat sesi
-                        fokus selesai nanti.
-                      </p>
-                    )}
-
-                    {normalErrands.length === 0 ? (
-                      <p className="text-xs font-semibold text-slate-500 text-center py-4">
-                        Belum ada titipan suruhan di antrean jeda.
-                      </p>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {normalErrands.map((errand) => (
-                          <div
-                            key={errand.id}
-                            className="rounded-2xl bg-slate-50/90 border-2 border-slate-200 p-3.5 space-y-2.5"
-                          >
-                            <div className="space-y-1">
-                              <p className="font-extrabold text-sm text-slate-900">
-                                {errand.title}
-                              </p>
-                              {errand.note && (
-                                <p className="text-xs font-semibold text-slate-500">
-                                  {errand.note}
-                                </p>
-                              )}
-                              <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
-                                TERLEWAT: -{errand.penaltyPoints ?? 10} POIN
-                              </span>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => void handleCompleteErrand(errand.id)}
-                              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              Tandai Selesai (+10 Poin)
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Bottom Rewards & Appreciation Strip */}
-            {(filter === 'ALL' || filter === 'REWARDS') && (
-              <div className="space-y-5">
-                <FamilyRewardsCard
-                  role="STUDENT"
-                  studentPoints={statusData.points}
-                  refreshTrigger={syncVersion}
-                  onAfterChange={(msg, nextPoints) => {
-                    if (typeof nextPoints === 'number') {
-                      setStatusData((prev) =>
-                        prev ? { ...prev, points: nextPoints } : prev
-                      );
-                    }
-                    if (msg) showToast(msg);
-                  }}
-                />
-
-                <div className="rounded-[22px] bg-rose-50 border-2 border-rose-200 shadow-[0_5px_0_#fecdd3] p-4 sm:p-5 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-amber-500" />
-                    <h2 className="font-display font-bold text-rose-900 text-sm sm:text-base">
-                      Apresiasi dari Orang Tua
+                    <div className="h-8 w-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                      <Inbox className="h-4 w-4" />
+                    </div>
+                    <h2 className="font-display font-bold text-slate-900 text-base">
+                      Antrean Jeda Ortu
                     </h2>
                   </div>
-
-                  {statusData.recentAppreciations.length === 0 ? (
-                    <p className="text-xs font-semibold text-rose-700/80">
-                      Belum ada pesan apresiasi hari ini. Selesaikan sesi fokus
-                      untuk mendapat apresiasi!
-                    </p>
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {statusData.recentAppreciations.slice(0, 2).map((item) => (
-                        <div
-                          key={item.id}
-                          className="rounded-2xl bg-white border border-rose-200 px-3.5 py-2.5"
-                        >
-                          <p className="text-xs sm:text-sm text-rose-950 font-extrabold">
-                            &ldquo;{item.message}&rdquo;
-                          </p>
-                          <p className="text-[11px] font-bold text-rose-600 mt-1">
-                            — {item.parent?.name ?? 'Orang Tua'}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+                    {normalErrands.length} Menunggu
+                  </span>
                 </div>
+
+                {isFocusing && normalErrands.length > 0 && (
+                  <p className="text-xs font-semibold text-sky-900 bg-white rounded-2xl px-3.5 py-2 border border-sky-200">
+                    Tenang—suruhan ini disimpan dulu dan dikerjakan saat sesi
+                    fokus selesai nanti.
+                  </p>
+                )}
+
+                {normalErrands.length === 0 ? (
+                  <p className="text-xs font-semibold text-slate-500 text-center py-4">
+                    Belum ada titipan suruhan di antrean jeda.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {normalErrands.map((errand) => (
+                      <div
+                        key={errand.id}
+                        className="rounded-2xl bg-slate-50/90 border-2 border-slate-200 p-3.5 space-y-2"
+                      >
+                        <div className="space-y-1">
+                          <p className="font-extrabold text-sm text-slate-900">
+                            {errand.title}
+                          </p>
+                          {errand.note && (
+                            <p className="text-xs font-semibold text-slate-500">
+                              {errand.note}
+                            </p>
+                          )}
+                          <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                            TERLEWAT: -{errand.penaltyPoints ?? 10} POIN
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleCompleteErrand(errand.id)}
+                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Tandai Selesai (+10 Poin)
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </div>
+
+            <FamilyRewardsCard
+              role="STUDENT"
+              studentPoints={statusData.points}
+              refreshTrigger={syncVersion}
+              onAfterChange={(msg, nextPoints) => {
+                if (typeof nextPoints === 'number') {
+                  setStatusData((prev) =>
+                    prev ? { ...prev, points: nextPoints } : prev
+                  );
+                }
+                if (msg) showToast(msg);
+              }}
+            />
+
+            <div className="rounded-[22px] bg-rose-50 border-2 border-rose-200 shadow-[0_5px_0_#fecdd3] p-4 sm:p-5 space-y-2.5">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-amber-500" />
+                <h2 className="font-display font-bold text-rose-900 text-sm sm:text-base">
+                  Apresiasi dari Orang Tua
+                </h2>
+              </div>
+
+              {statusData.recentAppreciations.length === 0 ? (
+                <p className="text-xs font-semibold text-rose-700/80">
+                  Belum ada pesan apresiasi hari ini. Selesaikan sesi fokus
+                  untuk mendapat apresiasi!
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {statusData.recentAppreciations.slice(0, 2).map((item) => (
+                    <div
+                      key={item.id}
+                      className="rounded-2xl bg-white border border-rose-200 px-3.5 py-2.5"
+                    >
+                      <p className="text-xs sm:text-sm text-rose-950 font-extrabold">
+                        &ldquo;{item.message}&rdquo;
+                      </p>
+                      <p className="text-[11px] font-bold text-rose-600 mt-1">
+                        — {item.parent?.name ?? 'Orang Tua'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </main>
         </div>
       </div>
     </div>
