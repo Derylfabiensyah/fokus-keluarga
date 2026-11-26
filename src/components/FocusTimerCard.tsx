@@ -126,9 +126,9 @@ export function FocusTimerCard({
         </span>
       </div>
 
-      {/* Ring + Task info: stacked on desktop, side-by-side on mobile landscape */}
-      <div className="flex flex-col mobile-land:flex-row items-center justify-center mobile-land:justify-start gap-3 mobile-land:gap-3 py-1 mobile-land:py-0">
-        <div className="relative w-[176px] h-[176px] mobile-land:w-[88px] mobile-land:h-[88px] shrink-0 flex items-center justify-center">
+      {/* Centered vertical Ring + Task info across all viewports (scaled cleanly on mobile-land) */}
+      <div className="flex flex-col items-center justify-center gap-3 mobile-land:gap-1.5 py-1 mobile-land:py-0">
+        <div className="relative w-[176px] h-[176px] mobile-land:w-[104px] mobile-land:h-[104px] shrink-0 flex items-center justify-center">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 200 200">
             <circle
               cx="100"
@@ -152,10 +152,10 @@ export function FocusTimerCard({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="font-display text-4xl mobile-land:text-xl font-bold tracking-tight text-white">
+            <span className="font-display text-4xl mobile-land:text-2xl font-bold tracking-tight text-white">
               {formatCountdown(remainingSeconds)}
             </span>
-            <span className="text-[11px] mobile-land:hidden font-bold text-slate-400 mt-0.5">
+            <span className="text-[11px] mobile-land:text-[9px] font-bold text-slate-400 mt-0.5 mobile-land:mt-0">
               {activeSession?.status === 'PAUSED'
                 ? 'Dijeda sementara'
                 : activeSession
@@ -165,7 +165,7 @@ export function FocusTimerCard({
           </div>
         </div>
 
-        <div className="text-center mobile-land:text-left space-y-1 min-w-0 flex-1">
+        <div className="text-center space-y-1 mobile-land:space-y-0.5 min-w-0 w-full">
           <p className="font-display font-bold text-base mobile-land:text-xs text-white leading-snug truncate">
             {activeSession
               ? activeSession.task?.title ?? 'Sesi Fokus Umum'
@@ -181,13 +181,13 @@ export function FocusTimerCard({
           </p>
 
           {!activeSession && (
-            <div className="flex flex-wrap items-center justify-center mobile-land:justify-start gap-1.5 pt-1">
+            <div className="flex flex-wrap mobile-land:flex-nowrap items-center justify-center gap-1.5 mobile-land:gap-1 pt-1 mobile-land:pt-1">
               {[15, 25, 45, 60].map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => setDuration(preset)}
-                  className={`px-2.5 py-1 mobile-land:px-2 mobile-land:py-0.5 rounded-full text-[11px] mobile-land:text-[10px] font-extrabold transition cursor-pointer ${
+                  className={`px-2.5 py-1 mobile-land:px-2 mobile-land:py-0.5 rounded-full text-[11px] mobile-land:text-[10px] font-extrabold transition cursor-pointer shrink-0 ${
                     duration === preset
                       ? 'bg-sky-500 text-white shadow-[0_2px_0_#0284c7]'
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -205,7 +205,7 @@ export function FocusTimerCard({
                 onChange={(e) =>
                   setDuration(Math.min(180, Math.max(5, Number(e.target.value) || 25)))
                 }
-                className="w-12 rounded-full border border-slate-700 bg-slate-800 px-1.5 py-1 mobile-land:py-0.5 text-[11px] mobile-land:text-[10px] text-center font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-12 mobile-land:w-10 rounded-full border border-slate-700 bg-slate-800 px-1.5 py-1 mobile-land:py-0.5 text-[11px] mobile-land:text-[10px] text-center font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-sky-400 shrink-0"
               />
             </div>
           )}
