@@ -29,14 +29,14 @@ export function UrgentBanner({
   if (urgentErrands.length === 0) return null;
 
   return (
-    <div className="rounded-[22px] border-2 border-rose-300 bg-rose-50 shadow-[0_5px_0_#fda4af] p-4 sm:p-5 space-y-3">
+    <div className="rounded-[22px] border-2 border-[#658ABB] bg-white shadow-[0_5px_0_#9BB4D0] p-4 sm:p-5 space-y-3">
       <div className="flex items-start gap-3">
-        <div className="h-9 w-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shrink-0">
+        <div className="h-9 w-9 rounded-xl bg-[#52636E] text-white flex items-center justify-center shrink-0">
           <AlertTriangle className="h-5 w-5" />
         </div>
         <div className="flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500 text-white">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#52636E] text-white">
               Mendesak • Orang Tua
             </span>
             {hasActiveSession && (
@@ -44,7 +44,7 @@ export function UrgentBanner({
                 type="button"
                 disabled={busy}
                 onClick={onPauseForUrgent}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold shadow-[0_3px_0_#be123c] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#52636E] hover:bg-[#2E3B3C] text-white text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
               >
                 <PauseCircle className="h-3.5 w-3.5" />
                 Jeda Sesi (Tanpa Penalti)
@@ -56,14 +56,14 @@ export function UrgentBanner({
             {urgentErrands.map((errand) => (
               <div
                 key={errand.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white rounded-2xl p-3 border-2 border-rose-200"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#EEF1F6] rounded-2xl p-3 border-2 border-[#9BB4D0]"
               >
                 <div>
-                  <p className="font-display font-bold text-rose-950 text-sm sm:text-base">
+                  <p className="font-display font-bold text-[#162221] text-sm sm:text-base">
                     {errand.title}
                   </p>
                   {errand.note && (
-                    <p className="text-xs font-semibold text-rose-800/80 mt-0.5">
+                    <p className="text-xs font-semibold text-[#52636E] mt-0.5">
                       {errand.note}
                     </p>
                   )}
@@ -72,7 +72,7 @@ export function UrgentBanner({
                   type="button"
                   disabled={busy}
                   onClick={() => onMarkDone(errand.id)}
-                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-[0_3px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition shrink-0 cursor-pointer"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Selesai (+10)

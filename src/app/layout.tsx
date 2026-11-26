@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0EA5E9',
+  themeColor: '#658ABB',
   width: 'device-width',
   initialScale: 1,
 };
@@ -41,7 +41,7 @@ export default function RootLayout({
       lang="id"
       className={`${fredoka.variable} ${nunito.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#FFFDF7] text-slate-800 font-sans">
+      <body className="min-h-full flex flex-col bg-[#D5DAE1] text-[#162221] font-sans">
         {children}
       </body>
     </html>

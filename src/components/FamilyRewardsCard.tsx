@@ -130,32 +130,32 @@ export function FamilyRewardsCard({
   const progressPct = Math.min(100, Math.round((studentPoints / Math.max(1, nextTarget)) * 100));
 
   return (
-    <div className="rounded-[22px] bg-[#FAF5FF] border-2 border-purple-200 shadow-[0_5px_0_#ddd6fe] p-5 space-y-4">
+    <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-xl bg-purple-200/80 text-purple-800 flex items-center justify-center">
+          <div className="h-8 w-8 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center">
             <Gift className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="font-display font-bold text-purple-950 text-base">
+            <h2 className="font-display font-bold text-[#162221] text-base">
               {role === 'STUDENT' ? 'Toko Hadiah Keluarga' : 'Persetujuan & Hadiah'}
             </h2>
-            <p className="text-[11px] font-semibold text-purple-700">
+            <p className="text-[11px] font-semibold text-[#52636E]">
               {role === 'STUDENT'
                 ? 'Tukar poin konsistensimu dengan hadiah'
                 : 'Kelola daftar hadiah & setujui klaim anak'}
             </p>
           </div>
         </div>
-        <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-purple-200/80 text-purple-900">
+        <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB]">
           PROGRES: {studentPoints} / {nextTarget} POIN
         </span>
       </div>
 
       {role === 'STUDENT' && (
-        <div className="w-full h-2.5 rounded-full bg-purple-200/70 overflow-hidden">
+        <div className="w-full h-2.5 rounded-full bg-[#D5DAE1] overflow-hidden">
           <div
-            className="h-full rounded-full bg-violet-600 transition-all duration-300"
+            className="h-full rounded-full bg-[#658ABB] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -164,7 +164,7 @@ export function FamilyRewardsCard({
       {role === 'PARENT' && (
         <form
           onSubmit={handleCreateReward}
-          className="bg-white border-2 border-purple-200 rounded-2xl p-3 space-y-2.5"
+          className="bg-[#EEF1F6] border-2 border-[#9BB4D0] rounded-2xl p-3 space-y-2.5"
         >
           <div className="flex flex-col sm:flex-row gap-2">
             <input
@@ -173,7 +173,7 @@ export function FamilyRewardsCard({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Nama hadiah (mis. Main game 1 jam)"
-              className="flex-1 rounded-xl border-2 border-purple-100 bg-slate-50 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-400"
+              className="flex-1 rounded-xl border-2 border-[#9BB4D0] bg-white px-3 py-2 text-xs font-semibold text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
             />
             <div className="flex items-center gap-1.5">
               <input
@@ -182,15 +182,15 @@ export function FamilyRewardsCard({
                 max={1000}
                 value={costPoints}
                 onChange={(e) => setCostPoints(Number(e.target.value) || 30)}
-                className="w-20 rounded-xl border-2 border-purple-100 bg-slate-50 px-2.5 py-2 text-xs text-center font-extrabold"
+                className="w-20 rounded-xl border-2 border-[#9BB4D0] bg-white px-2.5 py-2 text-xs text-center font-extrabold text-[#162221]"
               />
-              <span className="text-xs text-purple-800 font-bold">poin</span>
+              <span className="text-xs text-[#52636E] font-bold">poin</span>
             </div>
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white px-3.5 py-2 text-xs font-extrabold shadow-[0_3px_0_#5b21b6] active:translate-y-0.5 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white px-3.5 py-2 text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
             Tambah Hadiah
@@ -200,7 +200,7 @@ export function FamilyRewardsCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {rewards.length === 0 ? (
-          <p className="text-xs font-semibold text-purple-700/80 sm:col-span-2">
+          <p className="text-xs font-semibold text-[#52636E] sm:col-span-2">
             Belum ada hadiah yang tersedia.
           </p>
         ) : (
@@ -209,13 +209,13 @@ export function FamilyRewardsCard({
             return (
               <div
                 key={reward.id}
-                className="flex items-center justify-between gap-2 rounded-2xl bg-white border-2 border-purple-200 p-3"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-[#EEF1F6] border-2 border-[#9BB4D0] p-3"
               >
                 <div>
-                  <p className="text-xs sm:text-sm font-extrabold text-slate-900">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#162221]">
                     {reward.title}
                   </p>
-                  <p className="text-xs text-violet-700 font-bold">
+                  <p className="text-xs text-[#658ABB] font-bold">
                     {reward.costPoints} Poin
                   </p>
                 </div>
@@ -227,8 +227,8 @@ export function FamilyRewardsCard({
                     onClick={() => void handleClaimReward(reward)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition shrink-0 ${
                       canAfford
-                        ? 'bg-violet-600 hover:bg-violet-500 text-white shadow-[0_3px_0_#5b21b6] active:translate-y-0.5 cursor-pointer'
-                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        ? 'bg-[#658ABB] hover:bg-[#52636E] text-white shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 cursor-pointer'
+                        : 'bg-[#D5DAE1] text-[#52636E] cursor-not-allowed'
                     }`}
                   >
                     {canAfford ? 'Tukar' : `${studentPoints}/${reward.costPoints}`}
@@ -239,7 +239,7 @@ export function FamilyRewardsCard({
                     aria-label="Hapus hadiah"
                     disabled={busy}
                     onClick={() => void handleDeleteReward(reward.id)}
-                    className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"
+                    className="text-[#52636E] hover:text-[#162221] p-1 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -251,31 +251,31 @@ export function FamilyRewardsCard({
       </div>
 
       {claims.length > 0 && (
-        <div className="pt-2 border-t border-purple-200 space-y-2">
-          <p className="text-[11px] font-extrabold text-purple-800 uppercase tracking-wider">
+        <div className="pt-2 border-t border-[#9BB4D0] space-y-2">
+          <p className="text-[11px] font-extrabold text-[#52636E] uppercase tracking-wider">
             Riwayat Penukaran Poin
           </p>
           {claims.map((claim) => (
             <div
               key={claim.id}
-              className="flex items-center justify-between gap-2 rounded-2xl bg-white border border-purple-200 px-3 py-2.5"
+              className="flex items-center justify-between gap-2 rounded-2xl bg-[#EEF1F6] border border-[#9BB4D0] px-3 py-2.5"
             >
               <div>
-                <p className="text-xs font-extrabold text-slate-800">
+                <p className="text-xs font-extrabold text-[#162221]">
                   {claim.rewardTitle}{' '}
-                  <span className="text-slate-500 font-semibold">
+                  <span className="text-[#52636E] font-semibold">
                     (-{claim.pointsSpent} poin)
                   </span>
                 </p>
-                <p className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 mt-0.5">
+                <p className="text-[11px] font-semibold text-[#52636E] flex items-center gap-1 mt-0.5">
                   {claim.status === 'APPROVED' ? (
                     <>
-                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                      <CheckCircle2 className="h-3 w-3 text-[#658ABB]" />
                       Sudah disetujui orang tua
                     </>
                   ) : (
                     <>
-                      <Clock className="h-3 w-3 text-amber-600" />
+                      <Clock className="h-3 w-3 text-[#52636E]" />
                       Menunggu persetujuan orang tua
                     </>
                   )}
@@ -286,7 +286,7 @@ export function FamilyRewardsCard({
                   type="button"
                   disabled={busy}
                   onClick={() => void handleApproveClaim(claim.id)}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-[0_3px_0_#047857] active:translate-y-0.5 cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 cursor-pointer shrink-0"
                 >
                   Setujui
                 </button>

@@ -3,8 +3,8 @@
 @custom-variant mobile-land (@media (max-height: 620px) and (orientation: landscape));
 
 :root {
-  --background: #fffdf7;
-  --foreground: #1e293b;
+  --background: #d5dae1;
+  --foreground: #162221;
 }
 
 @theme inline {

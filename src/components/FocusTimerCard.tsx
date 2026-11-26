@@ -90,7 +90,7 @@ export function FocusTimerCard({
   const activeTasks = tasks.filter((t) => !t.isDone);
 
   return (
-    <div className="rounded-[24px] mobile-land:rounded-[18px] bg-slate-900 border-2 border-sky-400 shadow-[0_6px_0_#38bdf8] mobile-land:shadow-[0_4px_0_#38bdf8] p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between">
+    <div className="rounded-[24px] mobile-land:rounded-[18px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_6px_0_#52636E] mobile-land:shadow-[0_4px_0_#52636E] p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="mobile-land:hidden shrink-0">
@@ -103,7 +103,7 @@ export function FocusTimerCard({
             <h2 className="font-display font-bold text-base mobile-land:text-xs text-white truncate">
               Focus Buddy {activeSession ? 'Aktif' : 'Siap'}
             </h2>
-            <p className="text-xs mobile-land:text-[10px] font-semibold text-sky-300 truncate">
+            <p className="text-xs mobile-land:text-[10px] font-semibold text-[#9BB4D0] truncate">
               Tersinkron ke HP Orang Tua
             </p>
           </div>
@@ -112,10 +112,10 @@ export function FocusTimerCard({
         <span
           className={`shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
             activeSession?.status === 'ACTIVE'
-              ? 'bg-emerald-500 text-white'
+              ? 'bg-[#658ABB] text-white'
               : activeSession?.status === 'PAUSED'
-                ? 'bg-amber-500 text-white'
-                : 'bg-slate-800 text-slate-300 border border-slate-700'
+                ? 'bg-[#52636E] text-white'
+                : 'bg-[#2E3B3C] text-[#D5DAE1] border border-[#52636E]'
           }`}
         >
           {activeSession?.status === 'ACTIVE'
@@ -135,7 +135,7 @@ export function FocusTimerCard({
               cy="100"
               r={radius}
               fill="none"
-              stroke="#1E293B"
+              stroke="#2E3B3C"
               strokeWidth="16"
             />
             <circle
@@ -143,7 +143,7 @@ export function FocusTimerCard({
               cy="100"
               r={radius}
               fill="none"
-              stroke={activeSession?.status === 'PAUSED' ? '#F59E0B' : '#38BDF8'}
+              stroke={activeSession?.status === 'PAUSED' ? '#9BB4D0' : '#658ABB'}
               strokeWidth="16"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -155,7 +155,7 @@ export function FocusTimerCard({
             <span className="font-display text-4xl mobile-land:text-2xl font-bold tracking-tight text-white">
               {formatCountdown(remainingSeconds)}
             </span>
-            <span className="text-[11px] mobile-land:text-[9px] font-bold text-slate-400 mt-0.5 mobile-land:mt-0">
+            <span className="text-[11px] mobile-land:text-[9px] font-bold text-[#D5DAE1] mt-0.5 mobile-land:mt-0">
               {activeSession?.status === 'PAUSED'
                 ? 'Dijeda sementara'
                 : activeSession
@@ -171,7 +171,7 @@ export function FocusTimerCard({
               ? activeSession.task?.title ?? 'Sesi Fokus Umum'
               : 'Pilih Durasi & Tugas'}
           </p>
-          <p className="text-xs mobile-land:text-[10px] font-semibold text-slate-400">
+          <p className="text-xs mobile-land:text-[10px] font-semibold text-[#D5DAE1]">
             {activeSession?.status === 'ACTIVE'
               ? `Selesai ${new Date(activeSession.endsAt).toLocaleTimeString('id-ID', {
                   hour: '2-digit',
@@ -189,8 +189,8 @@ export function FocusTimerCard({
                   onClick={() => setDuration(preset)}
                   className={`px-2.5 py-1 mobile-land:px-2 mobile-land:py-0.5 rounded-full text-[11px] mobile-land:text-[10px] font-extrabold transition cursor-pointer shrink-0 ${
                     duration === preset
-                      ? 'bg-sky-500 text-white shadow-[0_2px_0_#0284c7]'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      ? 'bg-[#658ABB] text-white shadow-[0_2px_0_#2E3B3C]'
+                      : 'bg-[#2E3B3C] text-[#D5DAE1] hover:bg-[#52636E]'
                   }`}
                 >
                   {preset}m
@@ -205,7 +205,7 @@ export function FocusTimerCard({
                 onChange={(e) =>
                   setDuration(Math.min(180, Math.max(5, Number(e.target.value) || 25)))
                 }
-                className="w-12 mobile-land:w-10 rounded-full border border-slate-700 bg-slate-800 px-1.5 py-1 mobile-land:py-0.5 text-[11px] mobile-land:text-[10px] text-center font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-sky-400 shrink-0"
+                className="w-12 mobile-land:w-10 rounded-full border border-[#52636E] bg-[#2E3B3C] px-1.5 py-1 mobile-land:py-0.5 text-[11px] mobile-land:text-[10px] text-center font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-[#9BB4D0] shrink-0"
               />
             </div>
           )}
@@ -218,7 +218,7 @@ export function FocusTimerCard({
             <select
               value={selectedTaskId}
               onChange={(e) => setSelectedTaskId(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 mobile-land:py-1.5 text-xs mobile-land:text-[11px] font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400"
+              className="w-full rounded-xl border border-[#52636E] bg-[#2E3B3C] px-3 py-2 mobile-land:py-1.5 text-xs mobile-land:text-[11px] font-semibold text-white focus:outline-none focus:ring-2 focus:ring-[#9BB4D0]"
             >
               <option value="">Fokus umum (tanpa tugas spesifik)</option>
               {activeTasks.map((t) => (
@@ -233,7 +233,7 @@ export function FocusTimerCard({
             type="button"
             disabled={busy}
             onClick={() => onStart(duration, selectedTaskId || undefined)}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-3 mobile-land:py-2 text-sm mobile-land:text-xs shadow-[0_4px_0_#0284c7] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white font-extrabold py-3 mobile-land:py-2 text-sm mobile-land:text-xs shadow-[0_4px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
           >
             <Play className="h-4 w-4 fill-current" />
             Mulai Fokus Sekarang
@@ -245,7 +245,7 @@ export function FocusTimerCard({
             type="button"
             disabled={busy}
             onClick={() => onAction(activeSession.id, 'COMPLETE')}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold py-2.5 mobile-land:py-2 text-sm mobile-land:text-xs shadow-[0_4px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white font-extrabold py-2.5 mobile-land:py-2 text-sm mobile-land:text-xs shadow-[0_4px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
           >
             <CheckCircle2 className="h-4 w-4" />
             Selesai Sesi (+15 Poin)
@@ -257,7 +257,7 @@ export function FocusTimerCard({
                 type="button"
                 disabled={busy}
                 onClick={() => onAction(activeSession.id, 'PAUSE')}
-                className="flex items-center justify-center gap-1.5 rounded-2xl mobile-land:rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-extrabold py-2 mobile-land:py-1.5 text-xs shadow-[0_3px_0_#b45309] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+                className="flex items-center justify-center gap-1.5 rounded-2xl mobile-land:rounded-xl bg-[#52636E] hover:bg-[#658ABB] text-white font-extrabold py-2 mobile-land:py-1.5 text-xs shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
               >
                 <Pause className="h-3.5 w-3.5" />
                 Jeda
@@ -267,7 +267,7 @@ export function FocusTimerCard({
                 type="button"
                 disabled={busy}
                 onClick={() => onAction(activeSession.id, 'RESUME')}
-                className="flex items-center justify-center gap-1.5 rounded-2xl mobile-land:rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-2 mobile-land:py-1.5 text-xs shadow-[0_3px_0_#0284c7] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+                className="flex items-center justify-center gap-1.5 rounded-2xl mobile-land:rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white font-extrabold py-2 mobile-land:py-1.5 text-xs shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Lanjutkan
@@ -278,7 +278,7 @@ export function FocusTimerCard({
               type="button"
               disabled={busy}
               onClick={() => setShowCancelModal((prev) => !prev)}
-              className="flex items-center justify-center gap-1.5 rounded-2xl mobile-land:rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-extrabold py-2 mobile-land:py-1.5 text-xs shadow-[0_3px_0_#1e293b] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+              className="flex items-center justify-center gap-1.5 rounded-2xl mobile-land:rounded-xl bg-[#2E3B3C] hover:bg-[#52636E] text-[#D5DAE1] font-extrabold py-2 mobile-land:py-1.5 text-xs shadow-[0_3px_0_#162221] border border-[#52636E] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
             >
               <XCircle className="h-3.5 w-3.5" />
               Hentikan
@@ -286,14 +286,14 @@ export function FocusTimerCard({
           </div>
 
           {showCancelModal && (
-            <div className="rounded-xl border border-slate-700 bg-slate-800 p-3 space-y-2">
-              <p className="text-[11px] font-bold text-slate-200">
+            <div className="rounded-xl border border-[#52636E] bg-[#2E3B3C] p-3 space-y-2">
+              <p className="text-[11px] font-bold text-[#D5DAE1]">
                 Catat alasan berhenti lebih awal:
               </p>
               <select
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                className="w-full rounded-lg border border-slate-600 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                className="w-full rounded-lg border border-[#52636E] bg-[#162221] px-2.5 py-1.5 text-xs text-white"
               >
                 {DISTRACTION_REASONS.map((reason) => (
                   <option key={reason} value={reason}>
@@ -305,7 +305,7 @@ export function FocusTimerCard({
                 <button
                   type="button"
                   onClick={() => setShowCancelModal(false)}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-700 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#D5DAE1] hover:bg-[#52636E] cursor-pointer"
                 >
                   Batal
                 </button>
@@ -316,7 +316,7 @@ export function FocusTimerCard({
                     await onAction(activeSession.id, 'CANCEL', cancelReason);
                     setShowCancelModal(false);
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-rose-500 text-white hover:bg-rose-400 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#52636E] text-white hover:bg-[#658ABB] cursor-pointer"
                 >
                   Konfirmasi
                 </button>

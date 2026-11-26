@@ -294,7 +294,7 @@ export default function StudentDashboardPage() {
 
   if (loading || !statusData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FFFDF7] text-sm font-bold text-slate-500">
+      <div className="min-h-screen flex items-center justify-center bg-[#D5DAE1] text-sm font-bold text-[#52636E]">
         Memuat ruang fokus pelajar...
       </div>
     );
@@ -307,20 +307,20 @@ export default function StudentDashboardPage() {
   const level = Math.max(1, Math.floor(statusData.points / 15) + 1);
 
   return (
-    <div className="h-dvh overflow-hidden flex flex-col bg-[#FFFDF7]">
+    <div className="h-dvh overflow-hidden flex flex-col bg-[#D5DAE1]">
       <RealtimeSyncProvider familyId={statusData.familyId} onSync={loadAll} />
 
       {/* Landscape-only guard for narrow portrait phones */}
-      <div className="hidden max-md:portrait:flex fixed inset-0 z-50 bg-[#FFFDF7] flex-col items-center justify-center p-6 text-center space-y-4">
+      <div className="hidden max-md:portrait:flex fixed inset-0 z-50 bg-[#D5DAE1] flex-col items-center justify-center p-6 text-center space-y-4">
         <FocusBuddyMascot size={96} darkBg={false} />
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#9BB4D0] text-[#658ABB] text-xs font-extrabold">
           <Smartphone className="h-4 w-4 -rotate-90" />
           Mode Belajar Landscape
         </div>
-        <h2 className="font-display text-2xl font-bold text-slate-900">
+        <h2 className="font-display text-2xl font-bold text-[#162221]">
           Putar HP ke Mode Landscape
         </h2>
-        <p className="text-sm font-semibold text-slate-600 max-w-xs leading-relaxed">
+        <p className="text-sm font-semibold text-[#52636E] max-w-xs leading-relaxed">
           Kokpit fokus pelajar dirancang khusus dalam posisi horizontal agar
           timer fokus tetap terlihat di kiri saat kamu mengerjakan misi di
           kanan.
@@ -328,7 +328,7 @@ export default function StudentDashboardPage() {
         <button
           type="button"
           onClick={handleLogout}
-          className="px-4 py-2 rounded-full border-2 border-slate-200 bg-white text-slate-600 text-xs font-extrabold"
+          className="px-4 py-2 rounded-full border-2 border-[#9BB4D0] bg-white text-[#52636E] text-xs font-extrabold"
         >
           Keluar Akun
         </button>
@@ -337,7 +337,7 @@ export default function StudentDashboardPage() {
       {/* Main Fixed-Height Cockpit Container */}
       <div className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 mobile-land:pt-2 pb-3 mobile-land:pb-2 gap-3.5 mobile-land:gap-2.5">
         {/* Fixed Slim Floating Pill Top Bar */}
-        <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
+        <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] mobile-land:shadow-[0_3px_0_#9BB4D0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Image
               src="/mascot-kancil.jpg"
@@ -345,25 +345,25 @@ export default function StudentDashboardPage() {
               width={36}
               height={36}
               unoptimized
-              className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full object-cover border-2 border-slate-200 shadow-[0_2px_0_#cbd5e1] shrink-0"
+              className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full object-cover border-2 border-[#9BB4D0] shadow-[0_2px_0_#9BB4D0] shrink-0"
             />
             <div className="flex items-center gap-2 min-w-0">
-              <span className="font-display font-bold text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
+              <span className="font-display font-bold text-[#162221] text-sm sm:text-base mobile-land:text-xs truncate">
                 FokusKeluarga
               </span>
-              <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 whitespace-nowrap">
+              <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
                 {statusData.studentName} • Lv.{level}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border-2 border-amber-400 text-amber-800 text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
-              <Trophy className="h-3 w-3" />
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DAE1] border-2 border-[#52636E] text-[#162221] text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
+              <Trophy className="h-3 w-3 text-[#52636E]" />
               {statusData.points} POIN
             </div>
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 border-2 border-orange-400 text-orange-800 text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
-              <Flame className="h-3 w-3 fill-orange-400" />
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DAE1] border-2 border-[#52636E] text-[#162221] text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
+              <Flame className="h-3 w-3 text-[#658ABB] fill-[#658ABB]" />
               {statusData.streak} HR
             </div>
             {statusData.joinCode && (
@@ -371,12 +371,12 @@ export default function StudentDashboardPage() {
                 type="button"
                 onClick={handleCopyCode}
                 title="Salin kode gabung untuk orang tua"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-slate-800 text-[11px] mobile-land:text-[10px] font-mono font-extrabold transition cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF1F6] hover:bg-[#D5DAE1] border-2 border-[#9BB4D0] text-[#52636E] text-[11px] mobile-land:text-[10px] font-mono font-extrabold transition cursor-pointer whitespace-nowrap"
               >
                 <span className="hidden sm:inline mobile-land:hidden">KODE:</span>{' '}
                 {statusData.joinCode}
                 {copied ? (
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <Check className="h-3 w-3 text-[#658ABB]" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
@@ -385,7 +385,7 @@ export default function StudentDashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-100 text-[11px] mobile-land:text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-[#9BB4D0] bg-white text-[#52636E] hover:bg-[#EEF1F6] text-[11px] mobile-land:text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
             >
               <LogOut className="h-3 w-3" />
               <span className="hidden sm:inline mobile-land:hidden">Keluar</span>
@@ -394,7 +394,7 @@ export default function StudentDashboardPage() {
         </header>
 
         {toast && (
-          <div className="shrink-0 rounded-2xl bg-slate-900 border-2 border-sky-400 text-white text-xs sm:text-sm font-bold px-4 py-2 shadow-[0_4px_0_#38bdf8]">
+          <div className="shrink-0 rounded-2xl bg-[#162221] border-2 border-[#658ABB] text-white text-xs sm:text-sm font-bold px-4 py-2 shadow-[0_4px_0_#52636E]">
             {toast}
           </div>
         )}
@@ -439,33 +439,33 @@ export default function StudentDashboardPage() {
               <div
                 className={`rounded-[22px] border-2 p-4 sm:p-5 space-y-3.5 transition ${
                   isFocusing
-                    ? 'bg-sky-50/50 border-sky-200 shadow-[0_5px_0_#bfdbfe]'
-                    : 'bg-white border-sky-300 shadow-[0_5px_0_#93c5fd]'
+                    ? 'bg-white border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0]'
+                    : 'bg-white border-[#658ABB] shadow-[0_5px_0_#9BB4D0]'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="h-8 w-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                    <div className="h-8 w-8 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
                       <Inbox className="h-4 w-4" />
                     </div>
-                    <h2 className="font-display font-bold text-slate-900 text-base leading-tight">
+                    <h2 className="font-display font-bold text-[#162221] text-base leading-tight">
                       Antrean Jeda Ortu
                     </h2>
                   </div>
-                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 whitespace-nowrap shrink-0">
+                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap shrink-0">
                     {normalErrands.length} Menunggu
                   </span>
                 </div>
 
                 {isFocusing && normalErrands.length > 0 && (
-                  <p className="text-xs font-semibold text-sky-900 bg-white rounded-2xl px-3.5 py-2 border border-sky-200">
+                  <p className="text-xs font-semibold text-[#162221] bg-[#EEF1F6] rounded-2xl px-3.5 py-2 border border-[#9BB4D0]">
                     Tenang—suruhan ini disimpan dulu dan dikerjakan saat sesi
                     fokus selesai nanti.
                   </p>
                 )}
 
                 {normalErrands.length === 0 ? (
-                  <p className="text-xs font-semibold text-slate-500 text-center py-4">
+                  <p className="text-xs font-semibold text-[#52636E] text-center py-4">
                     Belum ada titipan suruhan di antrean jeda.
                   </p>
                 ) : (
@@ -473,18 +473,18 @@ export default function StudentDashboardPage() {
                     {normalErrands.map((errand) => (
                       <div
                         key={errand.id}
-                        className="rounded-2xl bg-slate-50/90 border-2 border-slate-200 p-3.5 space-y-2"
+                        className="rounded-2xl bg-[#EEF1F6] border-2 border-[#9BB4D0] p-3.5 space-y-2"
                       >
                         <div className="space-y-1">
-                          <p className="font-extrabold text-sm text-slate-900">
+                          <p className="font-extrabold text-sm text-[#162221]">
                             {errand.title}
                           </p>
                           {errand.note && (
-                            <p className="text-xs font-semibold text-slate-500">
+                            <p className="text-xs font-semibold text-[#52636E]">
                               {errand.note}
                             </p>
                           )}
-                          <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                          <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#2E3B3C]">
                             TERLEWAT: -{errand.penaltyPoints ?? 10} POIN
                           </span>
                         </div>
@@ -492,7 +492,7 @@ export default function StudentDashboardPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void handleCompleteErrand(errand.id)}
-                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Tandai Selesai (+10 Poin)
@@ -518,16 +518,16 @@ export default function StudentDashboardPage() {
               }}
             />
 
-            <div className="rounded-[22px] bg-rose-50 border-2 border-rose-200 shadow-[0_5px_0_#fecdd3] p-4 sm:p-5 space-y-2.5">
+            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-amber-500" />
-                <h2 className="font-display font-bold text-rose-900 text-sm sm:text-base">
+                <Sparkles className="h-4 w-4 text-[#658ABB]" />
+                <h2 className="font-display font-bold text-[#162221] text-sm sm:text-base">
                   Apresiasi dari Orang Tua
                 </h2>
               </div>
 
               {statusData.recentAppreciations.length === 0 ? (
-                <p className="text-xs font-semibold text-rose-700/80">
+                <p className="text-xs font-semibold text-[#52636E]">
                   Belum ada pesan apresiasi hari ini. Selesaikan sesi fokus
                   untuk mendapat apresiasi!
                 </p>
@@ -536,12 +536,12 @@ export default function StudentDashboardPage() {
                   {statusData.recentAppreciations.slice(0, 2).map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl bg-white border border-rose-200 px-3.5 py-2.5"
+                      className="rounded-2xl bg-[#EEF1F6] border border-[#9BB4D0] px-3.5 py-2.5"
                     >
-                      <p className="text-xs sm:text-sm text-rose-950 font-extrabold">
+                      <p className="text-xs sm:text-sm text-[#162221] font-extrabold">
                         &ldquo;{item.message}&rdquo;
                       </p>
-                      <p className="text-[11px] font-bold text-rose-600 mt-1">
+                      <p className="text-[11px] font-bold text-[#52636E] mt-1">
                         — {item.parent?.name ?? 'Orang Tua'}
                       </p>
                     </div>
