@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Flame,
@@ -12,6 +13,7 @@ import {
   CheckCircle2,
   Inbox,
   Smartphone,
+  ChevronRight,
 } from 'lucide-react';
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import {
@@ -20,7 +22,6 @@ import {
 } from '@/components/FocusTimerCard';
 import { MicroTaskList, type StudyTaskItem } from '@/components/MicroTaskList';
 import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
-import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 
 type FamilyStatusResponse = {
@@ -48,7 +49,6 @@ export default function StudentDashboardPage() {
   const router = useRouter();
   const [statusData, setStatusData] = useState<FamilyStatusResponse | null>(null);
   const [tasks, setTasks] = useState<StudyTaskItem[]>([]);
-  const [syncVersion, setSyncVersion] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -79,7 +79,6 @@ export default function StudentDashboardPage() {
         const tasksJson = await tasksRes.json();
         setTasks(tasksJson.tasks ?? []);
       }
-      setSyncVersion((v) => v + 1);
     } finally {
       setLoading(false);
     }
@@ -346,10 +345,16 @@ export default function StudentDashboardPage() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DAE1] border-2 border-[#52636E] text-[#162221] text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
-              <Trophy className="h-3 w-3 text-[#52636E]" />
-              {statusData.points} POIN
-            </div>
+            <Link
+              href="/student/rewards"
+              title="Buka detail poin & Toko Hadiah Keluarga"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DAE1] hover:bg-[#658ABB] border-2 border-[#52636E] hover:border-[#658ABB] text-[#162221] hover:text-white text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap transition cursor-pointer"
+            >
+              <Trophy className="h-3 w-3" />
+              <span>{statusData.points} POIN</span>
+              <span className="hidden md:inline mobile-land:hidden">• Hadiah</span>
+              <ChevronRight className="h-3 w-3" />
+            </Link>
             <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DAE1] border-2 border-[#52636E] text-[#162221] text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
               <Flame className="h-3 w-3 text-[#658ABB] fill-[#658ABB]" />
               {statusData.streak} HR
@@ -491,20 +496,6 @@ export default function StudentDashboardPage() {
                 )}
               </div>
             </div>
-
-            <FamilyRewardsCard
-              role="STUDENT"
-              studentPoints={statusData.points}
-              refreshTrigger={syncVersion}
-              onAfterChange={(msg, nextPoints) => {
-                if (typeof nextPoints === 'number') {
-                  setStatusData((prev) =>
-                    prev ? { ...prev, points: nextPoints } : prev
-                  );
-                }
-                if (msg) showToast(msg);
-              }}
-            />
 
             <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center gap-2">
