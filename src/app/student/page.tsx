@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Flame,
@@ -339,22 +338,12 @@ export default function StudentDashboardPage() {
         {/* Fixed Slim Floating Pill Top Bar */}
         <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] mobile-land:shadow-[0_3px_0_#9BB4D0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Image
-              src="/mascot-kancil.jpg"
-              alt="Logo FokusKeluarga"
-              width={36}
-              height={36}
-              unoptimized
-              className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full object-cover border-2 border-[#9BB4D0] shadow-[0_2px_0_#9BB4D0] shrink-0"
-            />
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-display font-bold text-[#162221] text-sm sm:text-base mobile-land:text-xs truncate">
-                FokusKeluarga
-              </span>
-              <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
-                {statusData.studentName} • Lv.{level}
-              </span>
-            </div>
+            <span className="font-display font-bold text-[#162221] text-sm sm:text-base mobile-land:text-xs truncate">
+              FokusKeluarga
+            </span>
+            <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
+              {statusData.studentName} • Lv.{level}
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">

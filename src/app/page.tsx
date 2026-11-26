@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   Clock,
@@ -16,14 +15,6 @@ export default function HomePage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 w-full">
         <header className="rounded-3xl sm:rounded-full bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] px-5 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Image
-              src="/mascot-kancil.jpg"
-              alt="Logo FokusKeluarga"
-              width={40}
-              height={40}
-              unoptimized
-              className="h-10 w-10 rounded-full object-cover border-2 border-[#9BB4D0] shadow-[0_2px_0_#9BB4D0] shrink-0"
-            />
             <span className="font-display font-bold text-[#162221] text-lg">
               FokusKeluarga
             </span>

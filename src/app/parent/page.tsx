@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   LogOut,
@@ -321,23 +320,13 @@ export default function ParentDashboardPage() {
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 mobile-land:pt-2 space-y-5 mobile-land:space-y-2.5 mobile-land:flex-1 mobile-land:min-h-0 mobile-land:flex mobile-land:flex-col">
         {/* Floating Pill Top Bar */}
         <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] mobile-land:shadow-[0_3px_0_#9BB4D0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Image
-              src="/mascot-kancil.jpg"
-              alt="Logo FokusKeluarga"
-              width={36}
-              height={36}
-              unoptimized
-              className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full object-cover border-2 border-[#9BB4D0] shadow-[0_2px_0_#9BB4D0] shrink-0"
-            />
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-              <span className="font-display font-bold text-[#162221] text-sm sm:text-base mobile-land:text-xs truncate">
-                FokusKeluarga — Orang Tua
-              </span>
-              <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
-                {statusData.familyName ?? 'Keluarga'} • {statusData.joinCode}
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="font-display font-bold text-[#162221] text-sm sm:text-base mobile-land:text-xs truncate">
+              FokusKeluarga — Orang Tua
+            </span>
+            <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
+              {statusData.familyName ?? 'Keluarga'} • {statusData.joinCode}
+            </span>
           </div>
 
           <button
