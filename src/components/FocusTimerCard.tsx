@@ -90,27 +90,27 @@ export function FocusTimerCard({
   const activeTasks = tasks.filter((t) => !t.isDone);
 
   return (
-    <div className="rounded-[24px] mobile-land:rounded-[18px] bg-slate-900 border-2 border-sky-400 shadow-[0_6px_0_#38bdf8] mobile-land:shadow-[0_4px_0_#38bdf8] p-5 mobile-land:p-3.5 text-white space-y-4 mobile-land:space-y-2.5 flex flex-col justify-between h-full">
+    <div className="rounded-[24px] mobile-land:rounded-[18px] bg-slate-900 border-2 border-sky-400 shadow-[0_6px_0_#38bdf8] mobile-land:shadow-[0_4px_0_#38bdf8] p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="mobile-land:hidden">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="mobile-land:hidden shrink-0">
             <FocusBuddyMascot size={48} darkBg />
           </div>
-          <div className="hidden mobile-land:block">
-            <FocusBuddyMascot size={32} darkBg />
+          <div className="hidden mobile-land:block shrink-0">
+            <FocusBuddyMascot size={30} darkBg />
           </div>
-          <div>
-            <h2 className="font-display font-bold text-base mobile-land:text-xs text-white">
+          <div className="min-w-0">
+            <h2 className="font-display font-bold text-base mobile-land:text-xs text-white truncate">
               Focus Buddy {activeSession ? 'Aktif' : 'Siap'}
             </h2>
-            <p className="text-xs mobile-land:text-[10px] font-semibold text-sky-300">
+            <p className="text-xs mobile-land:text-[10px] font-semibold text-sky-300 truncate">
               Tersinkron ke HP Orang Tua
             </p>
           </div>
         </div>
 
         <span
-          className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+          className={`shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
             activeSession?.status === 'ACTIVE'
               ? 'bg-emerald-500 text-white'
               : activeSession?.status === 'PAUSED'
@@ -127,8 +127,8 @@ export function FocusTimerCard({
       </div>
 
       {/* Ring + Task info: stacked on desktop, side-by-side on mobile landscape */}
-      <div className="flex flex-col mobile-land:flex-row items-center justify-center mobile-land:justify-start gap-3 mobile-land:gap-3.5 py-1 mobile-land:py-0">
-        <div className="relative w-[176px] h-[176px] mobile-land:w-[98px] mobile-land:h-[98px] shrink-0 flex items-center justify-center">
+      <div className="flex flex-col mobile-land:flex-row items-center justify-center mobile-land:justify-start gap-3 mobile-land:gap-3 py-1 mobile-land:py-0">
+        <div className="relative w-[176px] h-[176px] mobile-land:w-[88px] mobile-land:h-[88px] shrink-0 flex items-center justify-center">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 200 200">
             <circle
               cx="100"

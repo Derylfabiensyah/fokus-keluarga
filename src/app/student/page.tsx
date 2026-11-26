@@ -394,9 +394,9 @@ export default function StudentDashboardPage() {
         )}
 
         {/* Fixed Left Focus Tower + Scrollable Right Quest Panel */}
-        <div className="flex-1 min-h-0 flex flex-row gap-4 lg:gap-6">
+        <div className="flex-1 min-h-0 flex flex-row gap-3 sm:gap-4 lg:gap-6">
           {/* Fixed Left Focus Tower */}
-          <aside className="w-[295px] md:w-[320px] lg:w-[380px] shrink-0 h-full overflow-y-auto pb-2">
+          <aside className="w-[260px] sm:w-[275px] md:w-[300px] lg:w-[360px] mobile-land:w-[270px] shrink-0 h-full overflow-y-auto pb-2">
             <FocusTimerCard
               activeSession={statusData.activeSession}
               tasks={tasks}
@@ -420,7 +420,7 @@ export default function StudentDashboardPage() {
               onMarkDone={(id) => void handleCompleteErrand(id)}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mobile-land:gap-3 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-2 mobile-land:grid-cols-1 gap-4 mobile-land:gap-3 items-start">
               <MicroTaskList
                 tasks={tasks}
                 busy={busy}
@@ -431,22 +431,22 @@ export default function StudentDashboardPage() {
               />
 
               <div
-                className={`rounded-[22px] border-2 p-5 mobile-land:p-4 space-y-3.5 transition ${
+                className={`rounded-[22px] border-2 p-4 sm:p-5 space-y-3.5 transition ${
                   isFocusing
                     ? 'bg-sky-50/50 border-sky-200 shadow-[0_5px_0_#bfdbfe]'
                     : 'bg-white border-sky-300 shadow-[0_5px_0_#93c5fd]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="h-8 w-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="h-8 w-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
                       <Inbox className="h-4 w-4" />
                     </div>
-                    <h2 className="font-display font-bold text-slate-900 text-base">
+                    <h2 className="font-display font-bold text-slate-900 text-base leading-tight">
                       Antrean Jeda Ortu
                     </h2>
                   </div>
-                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 whitespace-nowrap shrink-0">
                     {normalErrands.length} Menunggu
                   </span>
                 </div>

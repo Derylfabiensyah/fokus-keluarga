@@ -52,14 +52,14 @@ export function MicroTaskList({
   const completedTasks = tasks.filter((t) => t.isDone).length;
 
   return (
-    <div className="rounded-[22px] bg-white border-2 border-emerald-200 shadow-[0_5px_0_#a7f3d0] p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+    <div className="rounded-[22px] bg-white border-2 border-emerald-200 shadow-[0_5px_0_#a7f3d0] p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="h-8 w-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
             <ListChecks className="h-4 w-4" />
           </div>
-          <div>
-            <h2 className="font-display font-bold text-slate-900 text-base">
+          <div className="min-w-0">
+            <h2 className="font-display font-bold text-slate-900 text-base leading-tight">
               Pemecah Tugas
             </h2>
             <p className="text-[11px] font-semibold text-slate-500">
@@ -67,14 +67,14 @@ export function MicroTaskList({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap">
             {completedTasks}/{tasks.length}
           </span>
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 text-xs font-extrabold shadow-[0_3px_0_#047857] active:translate-y-0.5 transition cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 text-xs font-extrabold shadow-[0_3px_0_#047857] active:translate-y-0.5 transition cursor-pointer whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             {showForm ? 'Tutup' : 'Baru'}

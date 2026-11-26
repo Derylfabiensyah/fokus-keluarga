@@ -353,7 +353,7 @@ export default function ParentDashboardPage() {
         {/* Responsive wrapper: Portrait/Desktop flows vertically; Mobile Landscape switches to Fixed Left Monitor + Scrollable Right Panel */}
         <div className="space-y-5 mobile-land:space-y-0 mobile-land:flex-1 mobile-land:min-h-0 mobile-land:flex mobile-land:flex-row mobile-land:gap-3.5">
           {/* Dark Navy Live Monitor Hero (Top in Portrait/Desktop, Fixed Left in Mobile Landscape) */}
-          <section className="rounded-[24px] mobile-land:rounded-[18px] bg-slate-900 border-2 border-sky-400 shadow-[0_6px_0_#38bdf8] mobile-land:shadow-[0_4px_0_#38bdf8] p-5 sm:p-6 mobile-land:p-3.5 text-white flex flex-col lg:flex-row mobile-land:flex-col lg:items-center mobile-land:items-stretch justify-between gap-4 mobile-land:gap-2.5 mobile-land:w-[290px] mobile-land:shrink-0 mobile-land:overflow-y-auto">
+          <section className="rounded-[24px] mobile-land:rounded-[18px] bg-slate-900 border-2 border-sky-400 shadow-[0_6px_0_#38bdf8] mobile-land:shadow-[0_4px_0_#38bdf8] p-5 sm:p-6 mobile-land:p-3.5 text-white flex flex-col lg:flex-row mobile-land:flex-col lg:items-center mobile-land:items-stretch justify-between gap-4 mobile-land:gap-2.5 mobile-land:w-[265px] mobile-land:shrink-0 mobile-land:overflow-y-auto">
             <div className="flex items-start sm:items-center mobile-land:items-start gap-3.5">
               <div className="mobile-land:hidden">
                 <FocusBuddyMascot size={54} darkBg />
