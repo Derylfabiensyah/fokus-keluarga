@@ -13,7 +13,11 @@ import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import { ParentErrandForm } from '@/components/ParentErrandForm';
 import type { ErrandItem } from '@/components/UrgentBanner';
 import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
-import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import {
+  BrandMascot2D,
+  FocusBuddyMascot,
+  Mascot3DStage,
+} from '@/components/FocusBuddyMascot';
 import { LogoutButton } from '@/components/LogoutButton';
 import { WeeklyFocusCard, type WeeklyFocusPoint } from '@/components/WeeklyFocusCard';
 
@@ -323,7 +327,8 @@ export default function ParentDashboardPage() {
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 mobile-land:pt-2 space-y-5 mobile-land:space-y-2.5 mobile-land:flex-1 mobile-land:min-h-0 mobile-land:flex mobile-land:flex-col">
         {/* Floating Pill Top Bar */}
         <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <BrandMascot2D size={32} className="mobile-land:w-6" />
             <span className="font-display font-semibold tracking-tight text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
               FokusKeluarga — Orang Tua
             </span>
@@ -347,7 +352,7 @@ export default function ParentDashboardPage() {
           <section className="rounded-[24px] mobile-land:rounded-[18px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] mobile-land:shadow-[0_4px_0_#1E3A5F] p-5 sm:p-6 mobile-land:p-3.5 text-white flex flex-col lg:flex-row mobile-land:flex-col lg:items-center mobile-land:items-stretch justify-between gap-4 mobile-land:gap-2.5 mobile-land:w-[265px] mobile-land:shrink-0 mobile-land:overflow-y-auto no-scrollbar">
             <div className="flex items-start sm:items-center mobile-land:items-start gap-3.5">
               <div className="mobile-land:hidden">
-                <FocusBuddyMascot size={54} darkBg />
+                <FocusBuddyMascot size={50} darkBg />
               </div>
               <div className="hidden mobile-land:block">
                 <FocusBuddyMascot size={36} darkBg />
@@ -441,7 +446,12 @@ export default function ParentDashboardPage() {
                 </div>
 
                 {statusData.queuedErrands.length === 0 ? (
-                  <div className="rounded-2xl bg-[#D1FAE5]/40 border border-[#10B981]/40 p-3.5 text-center space-y-1">
+                  <div className="rounded-2xl bg-white border border-[#10B981]/40 p-4 text-center space-y-1.5">
+                    <Mascot3DStage
+                      size={96}
+                      darkSurface={false}
+                      className="w-[96px] h-auto mx-auto"
+                    />
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#065F46]">
                       <ShieldCheck className="h-4 w-4 text-emerald-600" />
                       Semua Suruhan Beres

@@ -13,9 +13,14 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'id',
     icons: [
       {
-        src: '/mascot-kancil.jpg',
-        sizes: '1024x1024',
-        type: 'image/jpeg',
+        src: '/images/apple-icon-180.png',
+        sizes: '180x180',
+        type: 'image/png',
+      },
+      {
+        src: '/images/pwa-icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
       },
       {
         src: '/icon.svg',

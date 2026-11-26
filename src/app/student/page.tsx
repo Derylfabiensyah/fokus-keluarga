@@ -25,7 +25,7 @@ import {
 } from '@/components/FocusTimerCard';
 import { MicroTaskList, type StudyTaskItem } from '@/components/MicroTaskList';
 import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
-import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import { BrandMascot2D, Mascot3DStage } from '@/components/FocusBuddyMascot';
 import { LogoutButton } from '@/components/LogoutButton';
 import {
   WeeklyFocusCard,
@@ -375,7 +375,7 @@ export default function StudentDashboardPage() {
 
       {/* Landscape-only guard for narrow portrait phones */}
       <div className="hidden max-md:portrait:flex fixed inset-0 z-50 bg-[#F7F9FC] flex-col items-center justify-center p-6 text-center space-y-4">
-        <FocusBuddyMascot size={96} darkBg={false} />
+        <Mascot3DStage size={108} darkSurface={false} className="w-[108px] h-auto" />
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DBEAFE] text-[#1E40AF] text-xs font-bold">
           <Smartphone className="h-4 w-4 -rotate-90" />
           Mode Belajar Landscape
@@ -401,7 +401,8 @@ export default function StudentDashboardPage() {
       <div className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 mobile-land:pt-2 pb-3 mobile-land:pb-2 gap-3.5 mobile-land:gap-2.5">
         {/* Fixed Slim Floating Pill Top Bar */}
         <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandMascot2D size={32} className="mobile-land:w-6" />
             <span className="font-display font-semibold tracking-tight text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
               FokusKeluarga
             </span>
@@ -608,7 +609,12 @@ export default function StudentDashboardPage() {
                 )}
 
                 {normalErrands.length === 0 ? (
-                  <div className="rounded-2xl bg-[#D1FAE5]/40 border border-[#10B981]/40 p-4 text-center space-y-1.5">
+                  <div className="rounded-2xl bg-white border border-[#10B981]/40 p-4 text-center space-y-2">
+                    <Mascot3DStage
+                      size={100}
+                      darkSurface={false}
+                      className="w-[100px] h-auto mx-auto"
+                    />
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#065F46]">
                       <ShieldCheck className="h-4 w-4 text-emerald-600" />
                       Status Aman • Bebas Gangguan

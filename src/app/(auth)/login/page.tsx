@@ -12,7 +12,7 @@ import {
   LogIn,
   Sparkles,
 } from 'lucide-react';
-import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import { Mascot3DStage } from '@/components/FocusBuddyMascot';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -58,55 +58,51 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8 sm:py-12 bg-[#F7F9FC] bg-dot-grid">
       <div className="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Branding & Benefit Panel */}
-        <div className="lg:col-span-5 rounded-[26px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] p-6 sm:p-7 text-white flex flex-col justify-between gap-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <Link href="/" className="inline-flex items-center gap-3">
-                <FocusBuddyMascot size={56} darkBg />
-                <div>
-                  <span className="font-display font-semibold text-xl tracking-tight text-white block">
-                    FokusKeluarga
-                  </span>
-                  <span className="text-[11px] font-bold text-blue-300">
-                    Kancil Fokus • Teman Belajar
-                  </span>
-                </div>
-              </Link>
-            </div>
+        {/* Left Branding & 3D Mascot Panel (220px-260px, zero 2D mixing) */}
+        <div className="lg:col-span-5 rounded-[26px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] p-6 sm:p-7 text-white flex flex-col justify-between gap-5">
+          <div className="flex items-center justify-between gap-2">
+            <Link href="/" className="font-display font-semibold text-xl tracking-tight text-white">
+              FokusKeluarga
+            </Link>
+            <span className="text-[11px] font-bold text-blue-300">
+              Traspac 2027
+            </span>
+          </div>
 
-            <h2 className="font-display font-semibold text-2xl leading-snug text-white">
-              Belajar tenang, orang tua tetap terinformasi.
-            </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Masuk ke ruang keluarga untuk menjalankan timer fokus, mengelola
-              antrean jeda, atau mengirim semangat harian.
+          <div className="flex flex-col items-center text-center space-y-3">
+            <Mascot3DStage
+              size={236}
+              priority
+              darkSurface
+              withGlow
+              className="w-[210px] sm:w-[236px] h-auto mx-auto"
+            />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E2E3B] border border-slate-600 text-[11px] font-bold text-slate-100">
+              <Sparkles className="h-3 w-3 text-[#F59E0B]" />
+              <span>Kancil &amp; Semut • Cerdik Fokus, Tekun Bersama</span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
+              Belajar tenang dengan strategi cerdik dan langkah kecil yang tekun—orang tua tetap terhubung real-time.
             </p>
           </div>
 
-          <div className="space-y-3">
-            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 p-3 flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-[#2563EB]/20 text-blue-300 flex items-center justify-center shrink-0">
-                <Clock className="h-4 w-4" />
-              </div>
+          <div className="space-y-2">
+            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 px-3 py-2 flex items-center gap-2.5">
+              <Clock className="h-4 w-4 text-blue-300 shrink-0" />
               <p className="text-xs font-medium text-slate-200">
-                Status timer tersinkron otomatis ke dashboard Orang Tua.
+                Timer fokus tersinkron langsung ke HP Orang Tua.
               </p>
             </div>
-            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 p-3 flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-[#F59E0B]/20 text-amber-300 flex items-center justify-center shrink-0">
-                <BellRing className="h-4 w-4" />
-              </div>
+            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 px-3 py-2 flex items-center gap-2.5">
+              <BellRing className="h-4 w-4 text-amber-300 shrink-0" />
               <p className="text-xs font-medium text-slate-200">
-                Titipan suruhan aman menunggu di Antrean Jeda.
+                Suruhan rutin aman di Antrean Jeda &amp; berpoin hadiah.
               </p>
             </div>
-            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 p-3 flex items-center gap-3">
-              <div className="h-8 w-8 rounded-lg bg-[#10B981]/20 text-emerald-300 flex items-center justify-center shrink-0">
-                <Gift className="h-4 w-4" />
-              </div>
+            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 px-3 py-2 flex items-center gap-2.5">
+              <Gift className="h-4 w-4 text-emerald-300 shrink-0" />
               <p className="text-xs font-medium text-slate-200">
-                Kumpulkan poin &amp; streak untuk ditukar di Toko Hadiah.
+                Tukar poin konsistensi di Toko Hadiah Keluarga.
               </p>
             </div>
           </div>

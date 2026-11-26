@@ -13,7 +13,11 @@ import {
 import { useRouter } from 'next/navigation';
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
-import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import {
+  BrandMascot2D,
+  FocusBuddyMascot,
+  Mascot3DStage,
+} from '@/components/FocusBuddyMascot';
 import { LogoutButton } from '@/components/LogoutButton';
 
 type RewardSummaryItem = {
@@ -150,7 +154,7 @@ export default function StudentRewardsPage() {
 
       {/* Landscape-only guard for narrow portrait phones */}
       <div className="hidden max-md:portrait:flex fixed inset-0 z-50 bg-[#F7F9FC] flex-col items-center justify-center p-6 text-center space-y-4">
-        <FocusBuddyMascot size={96} darkBg={false} />
+        <Mascot3DStage size={108} darkSurface={false} className="w-[108px] h-auto" />
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DBEAFE] text-[#1E40AF] text-xs font-bold">
           <Smartphone className="h-4 w-4 -rotate-90" />
           Mode Belajar Landscape
@@ -174,7 +178,8 @@ export default function StudentRewardsPage() {
       <div className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 mobile-land:pt-2 pb-3 mobile-land:pb-2 gap-3.5 mobile-land:gap-2.5">
         {/* Top Bar */}
         <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandMascot2D size={32} className="mobile-land:w-6" />
             <span className="font-display font-semibold tracking-tight text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
               FokusKeluarga
             </span>
@@ -216,7 +221,7 @@ export default function StudentRewardsPage() {
               {/* Left Points Info */}
               <div className="lg:col-span-4 mobile-land:col-span-1 flex items-center gap-3.5 mobile-land:items-start">
                 <div className="mobile-land:hidden shrink-0">
-                  <FocusBuddyMascot size={56} darkBg />
+                  <FocusBuddyMascot size={50} darkBg />
                 </div>
                 <div className="hidden mobile-land:block shrink-0">
                   <FocusBuddyMascot size={36} darkBg />

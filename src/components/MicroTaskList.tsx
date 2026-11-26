@@ -9,6 +9,7 @@ import {
   Square,
   Sparkles,
 } from 'lucide-react';
+import { Mascot3DStage } from '@/components/FocusBuddyMascot';
 
 export type MicroStepItem = {
   id: string;
@@ -163,7 +164,12 @@ export function MicroTaskList({
 
       <div className="space-y-2.5">
         {tasks.length === 0 ? (
-          <div className="rounded-2xl bg-[#F7F9FC] border border-dashed border-slate-300 p-4 text-center space-y-3">
+          <div className="rounded-2xl bg-white border border-dashed border-slate-300 p-4 text-center space-y-2.5">
+            <Mascot3DStage
+              size={104}
+              darkSurface={false}
+              className="w-[104px] h-auto mx-auto"
+            />
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E40AF] bg-[#DBEAFE] px-3 py-1 rounded-full">
               <Sparkles className="h-3.5 w-3.5" />
               Mulai Cepat dengan 1 Klik

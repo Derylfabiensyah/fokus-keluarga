@@ -97,11 +97,11 @@ export function FocusTimerCard({
             <FocusBuddyMascot size={48} darkBg />
           </div>
           <div className="hidden mobile-land:block shrink-0">
-            <FocusBuddyMascot size={30} darkBg />
+            <FocusBuddyMascot size={34} darkBg />
           </div>
           <div className="min-w-0">
             <h2 className="font-bold text-base mobile-land:text-xs text-white truncate">
-              Kancil Fokus {activeSession ? 'Aktif' : 'Siap'}
+              Kancil &amp; Semut • {activeSession ? 'Aktif' : 'Siap'}
             </h2>
             <p className="text-xs mobile-land:text-[10px] font-medium text-blue-300 truncate">
               Tersinkron ke HP Orang Tua

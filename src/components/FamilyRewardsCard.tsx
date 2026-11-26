@@ -12,6 +12,7 @@ import {
   BookOpen,
   Utensils,
 } from 'lucide-react';
+import { Mascot3DStage } from '@/components/FocusBuddyMascot';
 
 type RewardItem = {
   id: string;
@@ -247,9 +248,16 @@ export function FamilyRewardsCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {rewards.length === 0 ? (
-          <p className="text-sm text-slate-600 sm:col-span-2">
-            Belum ada hadiah yang tersedia.
-          </p>
+          <div className="sm:col-span-2 rounded-2xl bg-white border border-dashed border-slate-200 p-4 text-center space-y-2">
+            <Mascot3DStage
+              size={96}
+              darkSurface={false}
+              className="w-[96px] h-auto mx-auto"
+            />
+            <p className="text-sm font-medium text-slate-600">
+              Belum ada hadiah yang tersedia.
+            </p>
+          </div>
         ) : (
           rewards.map((reward) => {
             const canAfford = studentPoints >= reward.costPoints;

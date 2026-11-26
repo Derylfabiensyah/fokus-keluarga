@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, UserPlus } from 'lucide-react';
-import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import { BrandMascot2D } from '@/components/FocusBuddyMascot';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -52,8 +52,11 @@ export default function RegisterPage() {
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10 bg-[#F7F9FC] bg-dot-grid">
       <div className="w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
-          <Link href="/" className="mb-2">
-            <FocusBuddyMascot size={68} darkBg={false} />
+          <Link href="/" className="inline-flex items-center gap-2.5 mb-2">
+            <BrandMascot2D size={36} />
+            <span className="font-display font-semibold text-xl text-slate-900">
+              FokusKeluarga
+            </span>
           </Link>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900">
             Buat Akun Baru

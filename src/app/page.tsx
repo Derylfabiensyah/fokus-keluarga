@@ -13,7 +13,7 @@ import {
   Zap,
   Gift,
 } from 'lucide-react';
-import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import { BrandMascot2D, Mascot3DStage } from '@/components/FocusBuddyMascot';
 
 const HOW_IT_WORKS = [
   {
@@ -86,6 +86,7 @@ export default function HomePage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 w-full">
         <header className="rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] px-5 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
+            <BrandMascot2D size={36} />
             <span className="font-display font-semibold tracking-tight text-slate-900 text-xl">
               FokusKeluarga
             </span>
@@ -144,64 +145,28 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Live Sync Preview Widget (Replaces lonely single avatar) */}
-          <div className="lg:col-span-5 rounded-2xl bg-[#1E2E3B] border border-slate-700/80 p-4 space-y-3 shadow-inner">
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
-              <span className="inline-flex items-center gap-1.5 text-emerald-300">
+          {/* Hero 3D Mascot Stage (260px-300px, frameless over radial glow, zero 2D mixing) */}
+          <div className="lg:col-span-5 flex flex-col items-center justify-center text-center gap-3">
+            <Mascot3DStage
+              size={280}
+              priority
+              darkSurface
+              withGlow
+              className="w-[230px] sm:w-[280px] h-auto mx-auto"
+            />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1E2E3B] border border-slate-600 text-xs font-bold text-slate-100">
+              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <span>Kancil &amp; Semut • Cerdik Fokus, Tekun Bersama</span>
+            </div>
+            <div className="w-full max-w-sm rounded-xl bg-[#1E2E3B]/90 border border-slate-700/80 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1.5 text-blue-200 tabular-nums">
                 <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
-                PRATINJAU SINKRONISASI
+                Raka • 18:42 AKTIF
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-[#16222B] border border-slate-700 text-amber-300 tabular-nums">
-                +15 Poin / Sesi
-              </span>
-            </div>
-
-            {/* Mini Student Card */}
-            <div className="rounded-xl bg-[#16222B] border border-slate-700 p-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <FocusBuddyMascot size={46} darkBg />
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white truncate">
-                    Kancil Fokus • Raka
-                  </p>
-                  <p className="text-[11px] text-slate-300 truncate">
-                    Latihan Soal Matematika
-                  </p>
-                </div>
-              </div>
-              <div className="text-right shrink-0">
-                <p className="font-display text-lg font-semibold text-blue-400 tabular-nums leading-none">
-                  18:42
-                </p>
-                <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200">
-                  AKTIF
-                </span>
-              </div>
-            </div>
-
-            {/* Sync Bridge */}
-            <div className="flex items-center justify-center">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-blue-950/90 border border-[#2563EB]/60 text-blue-200">
+              <span className="inline-flex items-center gap-1 text-amber-300 tabular-nums">
                 <Zap className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
-                Tersinkron Otomatis ke HP Orang Tua
+                Antrean Ibu Sari • 45 Poin
               </span>
-            </div>
-
-            {/* Mini Parent Notification Card */}
-            <div className="rounded-xl bg-white text-slate-900 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
-                  Layar Ibu Sari
-                </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] tabular-nums">
-                  Streak 3 Hr • 45 Poin
-                </span>
-              </div>
-              <p className="text-xs font-semibold text-slate-700 leading-snug">
-                &ldquo;Raka sedang fokus hingga 19:45. Suruhan{' '}
-                <strong className="text-slate-900">Beli Galon</strong> disimpan
-                di Antrean Jeda.&rdquo;
-              </p>
             </div>
           </div>
         </section>
@@ -250,13 +215,16 @@ export default function HomePage() {
 
         {/* Problem vs Solution */}
         <section className="space-y-4">
-          <div>
+          <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-              Kenapa FokusKeluarga?
+              Filosofi Kancil &amp; Semut
             </span>
             <h2 className="font-bold text-slate-900 text-2xl mt-0.5">
               Mengubah gangguan rumah menjadi ritme belajar yang selaras
             </h2>
+            <p className="text-sm text-slate-600 max-w-3xl">
+              <strong>Kancil</strong> melambangkan kecerdikan pelajar mengatur fokus dan gangguan, sementara <strong>Semut</strong> melambangkan ketekunan langkah kecil dan gotong royong bersama orang tua.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -462,7 +430,8 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 pt-2 w-full">
         <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-medium text-slate-600">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <BrandMascot2D size={32} />
             <span className="font-display font-semibold text-slate-900 text-sm">
               FokusKeluarga
             </span>
