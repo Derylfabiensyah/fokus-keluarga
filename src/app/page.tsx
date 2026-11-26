@@ -5,6 +5,11 @@ import {
   BellRing,
   Sparkles,
   ArrowRight,
+  CheckCircle2,
+  XCircle,
+  GraduationCap,
+  Users,
+  HelpCircle,
 } from 'lucide-react';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 
@@ -23,6 +28,53 @@ const HOW_IT_WORKS = [
     step: '03',
     title: 'Fokus & Hadiah Tersinkron',
     desc: 'Timer belajar, Antrean Jeda, apresiasi semangat, dan penukaran hadiah terhubung otomatis.',
+  },
+];
+
+const PROBLEMS = [
+  'Konsentrasi belajar sering terputus panggilan atau suruhan mendadak.',
+  'Orang tua tidak tahu kapan anak sedang benar-benar fokus atau sedang santai.',
+  'Tugas besar terasa berat dan membuat pelajar mudah menunda.',
+  'Kesepakatan antara waktu belajar, bantu rumah, dan main sering memicu debat.',
+];
+
+const SOLUTIONS = [
+  'Status fokus & estimasi selesai tampil live di layar orang tua secara otomatis.',
+  'Suruhan rutin masuk ke Antrean Jeda tanpa memotong sesi belajar yang berjalan.',
+  'Pemecah Tugas membantu membagi pekerjaan berat menjadi langkah kecil ringan.',
+  'Poin konsistensi, apresiasi semangat, dan Toko Hadiah membuat semua pihak sepakat.',
+];
+
+const STUDENT_FEATURES = [
+  'Kokpit Fokus Landscape: timer tetap diam di kiri saat mengelola tugas di kanan.',
+  'Pemecah Tugas langkah kecil dengan tombol Bersihkan Selesai sekali klik.',
+  'Antrean Jeda & opsi jeda Mendesak tanpa penalti saat ada urusan darurat.',
+  'Halaman Detail Poin & Toko Hadiah terpisah agar fokus tidak terganggu.',
+];
+
+const PARENT_FEATURES = [
+  'Live Monitor real-time: lihat status fokus, tugas aktif, poin, dan streak anak.',
+  'Kirim suruhan Normal (Antrean Jeda) atau Mendesak lengkap dengan aturan penalti.',
+  'Kirim Semangat Cepat & pesan apresiasi langsung ke layar pelajar.',
+  'Kelola daftar hadiah keluarga dan setujui klaim penukaran poin anak.',
+];
+
+const FAQS = [
+  {
+    q: 'Bagaimana cara menghubungkan akun Pelajar dan Orang Tua?',
+    a: 'Setelah Pelajar mendaftar, aplikasi otomatis membuat 6 karakter Kode Gabung di tombol Kode Ortu pada navbar. Orang Tua cukup memasukkan kode tersebut saat mendaftar atau di halaman penghubung keluarga.',
+  },
+  {
+    q: 'Bagaimana jika ada urusan rumah yang benar-benar mendesak?',
+    a: 'Orang Tua dapat memilih prioritas Mendesak saat mengirim suruhan. Di layar pelajar akan muncul banner khusus dengan tombol Jeda Sesi (Tanpa Penalti) agar urusan darurat tetap tertangani.',
+  },
+  {
+    q: 'Apakah timer fokus berhenti saat saya membuka halaman Toko Hadiah?',
+    a: 'Tidak. Waktu selesai sesi (endsAt) tersimpan di server sehingga timer tetap berjalan akurat meski Anda berpindah ke halaman Detail Poin & Toko Hadiah lalu kembali ke ruang fokus.',
+  },
+  {
+    q: 'Apakah FokusKeluarga nyaman digunakan di HP?',
+    a: 'Ya. Halaman Pelajar dirancang khusus sebagai kokpit horizontal (mode landscape) agar timer dan daftar tugas tampil berdampingan, sementara halaman Orang Tua nyaman di mode portrait maupun landscape.',
   },
 ];
 
@@ -56,7 +108,7 @@ export default function HomePage() {
         </header>
       </div>
 
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full space-y-8">
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full space-y-10">
         {/* Hero */}
         <section className="rounded-[28px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_6px_0_#52636E] p-7 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-2xl space-y-5">
@@ -138,10 +190,60 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Problem vs Solution */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#658ABB]">
+                Kenapa FokusKeluarga?
+              </span>
+              <h2 className="font-display font-bold text-[#162221] text-2xl">
+                Mengubah gangguan rumah menjadi ritme belajar yang selaras
+              </h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF1F6] border border-[#9BB4D0] text-[#52636E] text-xs font-extrabold">
+                Belajar Biasa di Rumah
+              </div>
+              <ul className="space-y-3">
+                {PROBLEMS.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm font-semibold text-[#52636E]"
+                  >
+                    <XCircle className="h-4 w-4 text-[#52636E] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-[22px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_5px_0_#52636E] p-6 text-white space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2E3B3C] border border-[#52636E] text-[#9BB4D0] text-xs font-extrabold">
+                Dengan FokusKeluarga
+              </div>
+              <ul className="space-y-3">
+                {SOLUTIONS.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm font-semibold text-[#D5DAE1]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-[#9BB4D0] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         {/* How It Works (3 Steps) */}
         <section className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display font-bold text-[#162221] text-lg">
+            <h2 className="font-display font-bold text-[#162221] text-lg sm:text-xl">
               Cara Kerja dalam 3 Langkah
             </h2>
             <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB]">
@@ -170,13 +272,112 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Closing CTA */}
-        <section className="rounded-[22px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_5px_0_#52636E] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
+        {/* 2-Role Breakdown */}
+        <section className="space-y-4">
           <div>
-            <h3 className="font-display font-bold text-base sm:text-lg">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#658ABB]">
+              Dua Peran, Satu Ritme
+            </span>
+            <h2 className="font-display font-bold text-[#162221] text-2xl">
+              Dirancang khusus untuk Pelajar &amp; Orang Tua
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-9 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
+                    <GraduationCap className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-display font-bold text-[#162221] text-lg">
+                    Ruang Pelajar
+                  </h3>
+                </div>
+                <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#EEF1F6] text-[#658ABB] border border-[#9BB4D0]">
+                  Kokpit Landscape
+                </span>
+              </div>
+              <ul className="space-y-2.5">
+                {STUDENT_FEATURES.map((feat) => (
+                  <li
+                    key={feat}
+                    className="flex items-start gap-2 text-sm font-semibold text-[#52636E]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-[#658ABB] shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-9 rounded-xl bg-[#D5DAE1] text-[#52636E] flex items-center justify-center shrink-0">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-display font-bold text-[#162221] text-lg">
+                    Dashboard Orang Tua
+                  </h3>
+                </div>
+                <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#EEF1F6] text-[#52636E] border border-[#9BB4D0]">
+                  Portrait &amp; Landscape
+                </span>
+              </div>
+              <ul className="space-y-2.5">
+                {PARENT_FEATURES.map((feat) => (
+                  <li
+                    key={feat}
+                    className="flex items-start gap-2 text-sm font-semibold text-[#52636E]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-[#52636E] shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
+              <HelpCircle className="h-5 w-5" />
+            </div>
+            <h2 className="font-display font-bold text-[#162221] text-lg sm:text-xl">
+              Pertanyaan yang Sering Ditanyakan
+            </h2>
+          </div>
+
+          <div className="space-y-2.5">
+            {FAQS.map((item) => (
+              <details
+                key={item.q}
+                className="group rounded-2xl bg-[#EEF1F6] border border-[#9BB4D0] px-4 py-3"
+              >
+                <summary className="cursor-pointer font-display font-bold text-sm text-[#162221] list-none flex items-center justify-between gap-3">
+                  <span>{item.q}</span>
+                  <span className="text-[#658ABB] font-extrabold text-base group-open:rotate-45 transition-transform">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2 text-xs sm:text-sm font-semibold text-[#52636E] leading-relaxed">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Closing CTA */}
+        <section className="rounded-[22px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_5px_0_#52636E] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
+          <div>
+            <h3 className="font-display font-bold text-lg sm:text-xl">
               Siap membangun kebiasaan belajar fokus bersama keluarga?
             </h3>
-            <p className="text-xs sm:text-sm font-semibold text-[#D5DAE1] mt-0.5">
+            <p className="text-xs sm:text-sm font-semibold text-[#D5DAE1] mt-1">
               Buat akun Pelajar atau Orang Tua dalam hitungan detik dan mulai
               sesi pertamamu.
             </p>
@@ -197,6 +398,27 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+
+      {/* Footer */}
+      <footer className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 pt-2 w-full">
+        <div className="rounded-2xl bg-white/80 border border-[#9BB4D0] px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-[#52636E]">
+          <div className="flex items-center gap-2">
+            <span className="font-display font-bold text-[#162221] text-sm">
+              FokusKeluarga
+            </span>
+            <span>•</span>
+            <span>Traspac Competition 2027</span>
+          </div>
+          <div className="flex items-center gap-4 font-extrabold">
+            <Link href="/login" className="hover:text-[#162221] transition">
+              Masuk
+            </Link>
+            <Link href="/register" className="text-[#658ABB] hover:text-[#162221] transition">
+              Daftar Sekarang
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
