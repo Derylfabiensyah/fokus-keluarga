@@ -101,7 +101,7 @@ export function FocusTimerCard({
           </div>
           <div className="min-w-0">
             <h2 className="font-display font-bold text-base mobile-land:text-xs text-white truncate">
-              Focus Buddy {activeSession ? 'Aktif' : 'Siap'}
+              Kancil Fokus {activeSession ? 'Aktif' : 'Siap'}
             </h2>
             <p className="text-xs mobile-land:text-[10px] font-semibold text-[#9BB4D0] truncate">
               Tersinkron ke HP Orang Tua
@@ -119,7 +119,7 @@ export function FocusTimerCard({
           }`}
         >
           {activeSession?.status === 'ACTIVE'
-            ? 'LIVE'
+            ? 'AKTIF'
             : activeSession?.status === 'PAUSED'
               ? 'JEDA'
               : 'SIAP'}
