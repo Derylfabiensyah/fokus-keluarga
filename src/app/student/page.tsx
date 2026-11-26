@@ -303,7 +303,6 @@ export default function StudentDashboardPage() {
     (e) => e.priority === 'NORMAL'
   );
   const isFocusing = statusData.derivedStatus === 'FOCUSING';
-  const level = Math.max(1, Math.floor(statusData.points / 15) + 1);
 
   return (
     <div className="h-dvh overflow-hidden flex flex-col bg-[#D5DAE1]">
@@ -342,7 +341,7 @@ export default function StudentDashboardPage() {
               FokusKeluarga
             </span>
             <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
-              {statusData.studentName} • Lv.{level}
+              {statusData.studentName}
             </span>
           </div>
 
