@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fredoka, Nunito } from 'next/font/google';
+import { Fredoka, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
 const fredoka = Fredoka({
@@ -8,10 +8,10 @@ const fredoka = Fredoka({
   weight: ['600', '700'],
 });
 
-const nunito = Nunito({
-  variable: '--font-nunito',
+const jakarta = Plus_Jakarta_Sans({
+  variable: '--font-jakarta',
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
 });
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#658ABB',
+  themeColor: '#2563EB',
   width: 'device-width',
   initialScale: 1,
 };
@@ -39,9 +39,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${fredoka.variable} ${nunito.variable} h-full antialiased`}
+      className={`${fredoka.variable} ${jakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#D5DAE1] text-[#162221] font-sans">
+      <body className="min-h-full flex flex-col bg-[#F7F9FC] text-[#111827] font-sans">
         {children}
       </body>
     </html>

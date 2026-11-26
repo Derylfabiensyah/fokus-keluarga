@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { ListChecks, Plus, Trash2, CheckSquare, Square } from 'lucide-react';
+import {
+  ListChecks,
+  Plus,
+  Trash2,
+  CheckSquare,
+  Square,
+  Sparkles,
+} from 'lucide-react';
 
 export type MicroStepItem = {
   id: string;
@@ -16,6 +23,34 @@ export type StudyTaskItem = {
   isDone: boolean;
   steps: MicroStepItem[];
 };
+
+const QUICK_TASK_TEMPLATES = [
+  {
+    label: 'PR Matematika',
+    title: 'Kerjakan PR Matematika',
+    steps: [
+      'Baca catatan rumus utama 5 menit',
+      'Kerjakan 3 soal mudah lebih dulu',
+      'Periksa ulang jawaban soal tersulit',
+    ],
+  },
+  {
+    label: 'Baca & Rangkum Bab',
+    title: 'Baca & Rangkum Materi',
+    steps: [
+      'Tandai poin penting tiap subbab',
+      'Tulis ringkasan 5 kalimat di buku',
+    ],
+  },
+  {
+    label: 'Latihan Ujian',
+    title: 'Latihan Soal Persiapan Ujian',
+    steps: [
+      'Kerjakan 1 paket latihan tanpa lihat catatan',
+      'Evaluasi soal yang masih keliru',
+    ],
+  },
+];
 
 export function MicroTaskList({
   tasks,
@@ -54,23 +89,23 @@ export function MicroTaskList({
   const completedTasks = tasks.filter((t) => t.isDone).length;
 
   return (
-    <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-4 sm:p-5 space-y-4">
+    <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="h-8 w-8 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="h-8 w-8 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
             <ListChecks className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display font-bold text-[#162221] text-base leading-tight">
+            <h2 className="font-bold text-slate-900 text-base leading-tight">
               Pemecah Tugas
             </h2>
-            <p className="text-[11px] font-semibold text-[#52636E]">
+            <p className="text-xs sm:text-sm text-slate-600">
               Anti-malas langkah kecil
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-          <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
+          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[#DBEAFE] text-[#1E40AF] tabular-nums whitespace-nowrap">
             {completedTasks}/{tasks.length}
           </span>
           {completedTasks > 0 && onClearCompleted && (
@@ -79,7 +114,7 @@ export function MicroTaskList({
               disabled={busy}
               onClick={() => void onClearCompleted()}
               title="Hapus semua tugas yang sudah selesai"
-              className="inline-flex items-center gap-1 rounded-xl bg-[#EEF1F6] hover:bg-[#D5DAE1] border border-[#9BB4D0] text-[#52636E] hover:text-[#162221] px-2.5 py-1.5 text-[11px] font-extrabold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-xl bg-slate-100 hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-600 hover:text-red-700 px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
               <Trash2 className="h-3 w-3" />
               Bersihkan Selesai
@@ -88,7 +123,7 @@ export function MicroTaskList({
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white px-3 py-1.5 text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 transition cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-bold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition cursor-pointer whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             {showForm ? 'Tutup' : 'Baru'}
@@ -99,7 +134,7 @@ export function MicroTaskList({
       {showForm && (
         <form
           onSubmit={handleAdd}
-          className="space-y-2.5 bg-[#EEF1F6] rounded-2xl p-3.5 border-2 border-[#9BB4D0]"
+          className="space-y-2.5 bg-[#F7F9FC] rounded-2xl p-3.5 border-2 border-slate-200"
         >
           <input
             type="text"
@@ -107,19 +142,19 @@ export function MicroTaskList({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Judul tugas (mis. Tugas Basis Data)"
-            className="w-full rounded-xl border-2 border-[#9BB4D0] bg-white px-3 py-2 text-xs font-semibold text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
+            className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
           />
           <textarea
             rows={2}
             value={stepsText}
             onChange={(e) => setStepsText(e.target.value)}
             placeholder="Langkah kecil (1 baris per langkah)"
-            className="w-full rounded-xl border-2 border-[#9BB4D0] bg-white px-3 py-2 text-xs font-medium text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
+            className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
           />
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-[#658ABB] text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] hover:bg-[#52636E] disabled:opacity-60 transition cursor-pointer"
+            className="w-full rounded-xl bg-[#2563EB] text-white py-2 text-xs font-bold shadow-[0_3px_0_#1E40AF] hover:bg-blue-700 disabled:opacity-60 transition cursor-pointer"
           >
             Simpan Tugas &amp; Langkah Kecil
           </button>
@@ -128,17 +163,39 @@ export function MicroTaskList({
 
       <div className="space-y-2.5">
         {tasks.length === 0 ? (
-          <p className="text-xs font-semibold text-[#52636E] text-center py-4">
-            Belum ada tugas belajar. Klik &ldquo;Baru&rdquo; untuk memulai!
-          </p>
+          <div className="rounded-2xl bg-[#F7F9FC] border border-dashed border-slate-300 p-4 text-center space-y-3">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E40AF] bg-[#DBEAFE] px-3 py-1 rounded-full">
+              <Sparkles className="h-3.5 w-3.5" />
+              Mulai Cepat dengan 1 Klik
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Belum ada tugas belajar. Pilih template di bawah atau klik{' '}
+              <strong className="text-slate-900">+ Baru</strong> untuk membuat
+              sendiri:
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {QUICK_TASK_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.label}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void onCreateTask(tpl.title, tpl.steps)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-[#DBEAFE] border border-slate-300 hover:border-[#2563EB] text-xs font-bold text-slate-700 hover:text-[#1E40AF] transition cursor-pointer disabled:opacity-60"
+                >
+                  <Plus className="h-3 w-3" />
+                  {tpl.label}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
           tasks.map((task) => (
             <div
               key={task.id}
               className={`rounded-2xl border-2 p-3 space-y-2 transition ${
                 task.isDone
-                  ? 'bg-[#D5DAE1]/70 border-[#9BB4D0] opacity-85'
-                  : 'bg-[#EEF1F6] border-[#9BB4D0]'
+                  ? 'bg-[#D1FAE5]/45 border-emerald-200'
+                  : 'bg-[#F7F9FC] border-slate-200'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -148,15 +205,15 @@ export function MicroTaskList({
                   className="flex items-center gap-2 text-left cursor-pointer"
                 >
                   {task.isDone ? (
-                    <CheckSquare className="h-4 w-4 text-[#658ABB] shrink-0" />
+                    <CheckSquare className="h-4 w-4 text-[#10B981] shrink-0" />
                   ) : (
-                    <Square className="h-4 w-4 text-[#52636E] shrink-0" />
+                    <Square className="h-4 w-4 text-slate-400 shrink-0" />
                   )}
                   <span
-                    className={`text-xs sm:text-sm font-extrabold ${
+                    className={`text-sm font-bold ${
                       task.isDone
-                        ? 'line-through text-[#658ABB]'
-                        : 'text-[#162221]'
+                        ? 'line-through text-[#047857]'
+                        : 'text-slate-900'
                     }`}
                   >
                     {task.title}
@@ -166,7 +223,7 @@ export function MicroTaskList({
                   type="button"
                   aria-label="Hapus tugas"
                   onClick={() => onDeleteTask(task.id)}
-                  className="text-[#52636E] hover:text-[#162221] p-0.5 cursor-pointer"
+                  className="text-slate-400 hover:text-[#EF4444] p-0.5 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -181,14 +238,14 @@ export function MicroTaskList({
                       onClick={() => onToggleStep(task.id, step.id, !step.isDone)}
                       className={`flex items-center gap-2 w-full text-left text-xs rounded-xl px-2.5 py-1.5 border transition cursor-pointer ${
                         step.isDone
-                          ? 'bg-[#D5DAE1] border-[#9BB4D0] text-[#658ABB] font-bold'
-                          : 'bg-white border-[#9BB4D0] text-[#162221] font-semibold hover:border-[#658ABB]'
+                          ? 'bg-[#D1FAE5] border-emerald-200 text-[#047857] font-bold'
+                          : 'bg-white border-slate-200 text-slate-700 font-medium hover:border-[#2563EB]'
                       }`}
                     >
                       {step.isDone ? (
-                        <CheckSquare className="h-3.5 w-3.5 text-[#658ABB] shrink-0" />
+                        <CheckSquare className="h-3.5 w-3.5 text-[#10B981] shrink-0" />
                       ) : (
-                        <Square className="h-3.5 w-3.5 text-[#52636E] shrink-0" />
+                        <Square className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                       )}
                       <span className={step.isDone ? 'line-through' : ''}>
                         {step.title}

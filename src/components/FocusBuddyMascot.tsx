@@ -13,8 +13,8 @@ export function FocusBuddyMascot({
       style={{ width: size, height: size }}
       className={`rounded-full overflow-hidden shrink-0 ${
         darkBg
-          ? 'border-2 border-[#658ABB] bg-[#2E3B3C]'
-          : 'border-2 border-[#9BB4D0] bg-white'
+          ? 'border-2 border-[#2563EB] bg-[#1F2F3D]'
+          : 'border-2 border-slate-200 bg-white shadow-sm'
       }`}
     >
       <Image

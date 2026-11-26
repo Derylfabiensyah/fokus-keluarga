@@ -15,6 +15,8 @@ import {
   ChevronRight,
   KeyRound,
   X,
+  ShieldCheck,
+  Gift,
 } from 'lucide-react';
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import {
@@ -25,6 +27,16 @@ import { MicroTaskList, type StudyTaskItem } from '@/components/MicroTaskList';
 import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 import { LogoutButton } from '@/components/LogoutButton';
+import {
+  WeeklyFocusCard,
+  type WeeklyFocusPoint,
+} from '@/components/WeeklyFocusCard';
+
+type RewardTarget = {
+  id: string;
+  title: string;
+  costPoints: number;
+};
 
 type FamilyStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
@@ -39,6 +51,7 @@ type FamilyStatusResponse = {
   points: number;
   streak: number;
   todayFocusMinutes: number;
+  weeklyFocus?: WeeklyFocusPoint[];
   recentAppreciations: Array<{
     id: string;
     message: string;
@@ -51,6 +64,7 @@ export default function StudentDashboardPage() {
   const router = useRouter();
   const [statusData, setStatusData] = useState<FamilyStatusResponse | null>(null);
   const [tasks, setTasks] = useState<StudyTaskItem[]>([]);
+  const [rewards, setRewards] = useState<RewardTarget[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -74,9 +88,10 @@ export default function StudentDashboardPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [statusRes, tasksRes] = await Promise.all([
+      const [statusRes, tasksRes, rewardsRes] = await Promise.all([
         fetch('/api/family/status'),
         fetch('/api/tasks'),
+        fetch('/api/rewards'),
       ]);
 
       if (statusRes.status === 401) {
@@ -96,6 +111,11 @@ export default function StudentDashboardPage() {
       if (tasksRes.ok) {
         const tasksJson = await tasksRes.json();
         setTasks(tasksJson.tasks ?? []);
+      }
+
+      if (rewardsRes.ok) {
+        const rewardsJson = await rewardsRes.json();
+        setRewards(rewardsJson.rewards ?? []);
       }
     } finally {
       setLoading(false);
@@ -194,6 +214,9 @@ export default function StudentDashboardPage() {
           points: typeof json.points === 'number' ? json.points : prev.points,
           streak: typeof json.streak === 'number' ? json.streak : prev.streak,
           todayFocusMinutes: prev.todayFocusMinutes + addedMinutes,
+          weeklyFocus: prev.weeklyFocus?.map((d) =>
+            d.isToday ? { ...d, minutes: d.minutes + addedMinutes } : d
+          ),
         };
       });
 
@@ -324,7 +347,7 @@ export default function StudentDashboardPage() {
 
   if (loading || !statusData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#D5DAE1] text-sm font-bold text-[#52636E]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F9FC] text-sm font-bold text-slate-500">
         Memuat ruang fokus pelajar...
       </div>
     );
@@ -334,22 +357,33 @@ export default function StudentDashboardPage() {
     (e) => e.priority === 'NORMAL'
   );
   const isFocusing = statusData.derivedStatus === 'FOCUSING';
+  const sortedRewards = [...rewards].sort((a, b) => a.costPoints - b.costPoints);
+  const nextReward =
+    sortedRewards.find((r) => r.costPoints > statusData.points) ??
+    sortedRewards[sortedRewards.length - 1] ??
+    null;
+  const targetPoints = nextReward?.costPoints ?? 50;
+  const targetPct = Math.min(
+    100,
+    Math.round((statusData.points / Math.max(1, targetPoints)) * 100)
+  );
+  const pointsShort = nextReward ? Math.max(0, nextReward.costPoints - statusData.points) : 0;
 
   return (
-    <div className="h-dvh overflow-hidden flex flex-col bg-[#D5DAE1]">
+    <div className="h-dvh overflow-hidden flex flex-col bg-[#F7F9FC]">
       <RealtimeSyncProvider familyId={statusData.familyId} onSync={loadAll} />
 
       {/* Landscape-only guard for narrow portrait phones */}
-      <div className="hidden max-md:portrait:flex fixed inset-0 z-50 bg-[#D5DAE1] flex-col items-center justify-center p-6 text-center space-y-4">
+      <div className="hidden max-md:portrait:flex fixed inset-0 z-50 bg-[#F7F9FC] flex-col items-center justify-center p-6 text-center space-y-4">
         <FocusBuddyMascot size={96} darkBg={false} />
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#9BB4D0] text-[#658ABB] text-xs font-extrabold">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DBEAFE] text-[#1E40AF] text-xs font-bold">
           <Smartphone className="h-4 w-4 -rotate-90" />
           Mode Belajar Landscape
         </div>
-        <h2 className="font-display text-2xl font-bold text-[#162221]">
+        <h2 className="font-display text-2xl font-semibold text-slate-900">
           Putar HP ke Mode Landscape
         </h2>
-        <p className="text-sm font-semibold text-[#52636E] max-w-xs leading-relaxed">
+        <p className="text-sm text-slate-600 max-w-xs leading-relaxed">
           Kokpit fokus pelajar dirancang khusus dalam posisi horizontal agar
           timer fokus tetap terlihat di kiri saat kamu mengerjakan misi di
           kanan.
@@ -357,7 +391,7 @@ export default function StudentDashboardPage() {
         <button
           type="button"
           onClick={handleLogout}
-          className="px-4 py-2 rounded-full border-2 border-[#9BB4D0] bg-white text-[#52636E] text-xs font-extrabold"
+          className="px-4 py-2 rounded-full border-2 border-slate-200 bg-white text-slate-600 text-xs font-bold"
         >
           Keluar Akun
         </button>
@@ -366,12 +400,12 @@ export default function StudentDashboardPage() {
       {/* Main Fixed-Height Cockpit Container */}
       <div className="flex-1 min-h-0 flex flex-col max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 mobile-land:pt-2 pb-3 mobile-land:pb-2 gap-3.5 mobile-land:gap-2.5">
         {/* Fixed Slim Floating Pill Top Bar */}
-        <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] mobile-land:shadow-[0_3px_0_#9BB4D0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
+        <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-display font-bold text-[#162221] text-sm sm:text-base mobile-land:text-xs truncate">
+            <span className="font-display font-semibold tracking-tight text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
               FokusKeluarga
             </span>
-            <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
+            <span className="text-[11px] mobile-land:text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF] whitespace-nowrap">
               {statusData.studentName}
             </span>
           </div>
@@ -380,15 +414,15 @@ export default function StudentDashboardPage() {
             <Link
               href="/student/rewards"
               title="Buka detail poin & Toko Hadiah Keluarga"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DAE1] hover:bg-[#658ABB] border-2 border-[#52636E] hover:border-[#658ABB] text-[#162221] hover:text-white text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] hover:bg-[#F59E0B] border-2 border-[#F59E0B] text-[#92400E] hover:text-white text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer"
             >
               <Trophy className="h-3 w-3" />
               <span>{statusData.points} POIN</span>
               <span className="hidden md:inline mobile-land:hidden">• Hadiah</span>
               <ChevronRight className="h-3 w-3" />
             </Link>
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D5DAE1] border-2 border-[#52636E] text-[#162221] text-[11px] mobile-land:text-[10px] font-extrabold whitespace-nowrap">
-              <Flame className="h-3 w-3 text-[#658ABB] fill-[#658ABB]" />
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border-2 border-amber-300 text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
+              <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
               {statusData.streak} HR
             </div>
             {statusData.joinCode && (
@@ -398,10 +432,10 @@ export default function StudentDashboardPage() {
                   onClick={() => setShowCodeDialog((v) => !v)}
                   aria-expanded={showCodeDialog}
                   title="Lihat kode gabung untuk orang tua"
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 text-[11px] mobile-land:text-[10px] font-extrabold transition cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 text-[11px] mobile-land:text-[10px] font-bold transition cursor-pointer whitespace-nowrap ${
                     showCodeDialog
-                      ? 'bg-[#658ABB] border-[#658ABB] text-white'
-                      : 'bg-[#EEF1F6] hover:bg-[#D5DAE1] border-[#9BB4D0] text-[#52636E]'
+                      ? 'bg-[#2563EB] border-[#2563EB] text-white'
+                      : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700'
                   }`}
                 >
                   <KeyRound className="h-3 w-3" />
@@ -413,30 +447,30 @@ export default function StudentDashboardPage() {
                   <div
                     role="dialog"
                     aria-label="Kode Gabung Orang Tua"
-                    className="absolute right-0 top-full mt-2 z-40 w-64 rounded-2xl bg-white border-2 border-[#9BB4D0] shadow-[0_6px_0_#9BB4D0] p-3.5 space-y-2.5"
+                    className="absolute right-0 top-full mt-2 z-40 w-64 rounded-2xl bg-white border-2 border-slate-200 shadow-[0_6px_0_#cbd5e1] p-3.5 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[#162221]">
+                      <span className="text-xs font-bold text-slate-900">
                         Kode Gabung Orang Tua
                       </span>
                       <button
                         type="button"
                         aria-label="Tutup dialog kode"
                         onClick={() => setShowCodeDialog(false)}
-                        className="text-[#52636E] hover:text-[#162221] p-0.5 cursor-pointer"
+                        className="text-slate-400 hover:text-slate-800 p-0.5 cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
 
-                    <div className="rounded-xl bg-[#EEF1F6] border border-[#9BB4D0] px-3 py-2 flex items-center justify-between gap-2">
-                      <span className="font-mono text-base font-extrabold tracking-widest text-[#162221]">
+                    <div className="rounded-xl bg-[#F7F9FC] border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="font-mono text-base font-extrabold tracking-widest text-slate-900">
                         {statusData.joinCode}
                       </span>
                       <button
                         type="button"
                         onClick={handleCopyCode}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#658ABB] hover:bg-[#52636E] text-white text-[11px] font-extrabold shadow-[0_2px_0_#2E3B3C] cursor-pointer transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-bold shadow-[0_2px_0_#1E40AF] cursor-pointer transition"
                       >
                         {copied ? (
                           <>
@@ -452,7 +486,7 @@ export default function StudentDashboardPage() {
                       </button>
                     </div>
 
-                    <p className="text-[11px] font-semibold text-[#52636E] leading-snug">
+                    <p className="text-xs text-slate-600 leading-snug">
                       Masukkan kode ini di akun Orang Tua untuk terhubung ke
                       ruang belajar.
                     </p>
@@ -465,7 +499,7 @@ export default function StudentDashboardPage() {
         </header>
 
         {toast && (
-          <div className="shrink-0 rounded-2xl bg-[#162221] border-2 border-[#658ABB] text-white text-xs sm:text-sm font-bold px-4 py-2 shadow-[0_4px_0_#52636E]">
+          <div className="shrink-0 rounded-2xl bg-[#16222B] border-2 border-[#2563EB] text-white text-xs sm:text-sm font-semibold px-4 py-2 shadow-[0_4px_0_#1E3A5F]">
             {toast}
           </div>
         )}
@@ -473,7 +507,7 @@ export default function StudentDashboardPage() {
         {/* Fixed Left Focus Tower + Scrollable Right Quest Panel */}
         <div className="flex-1 min-h-0 flex flex-row gap-3 sm:gap-4 lg:gap-6">
           {/* Fixed Left Focus Tower */}
-          <aside className="w-[260px] sm:w-[275px] md:w-[300px] lg:w-[360px] mobile-land:w-[270px] shrink-0 h-full overflow-y-auto no-scrollbar pb-2">
+          <aside className="w-[260px] sm:w-[275px] md:w-[300px] lg:w-[360px] mobile-land:w-[270px] shrink-0 h-full overflow-y-auto no-scrollbar pb-2 space-y-4">
             <FocusTimerCard
               activeSession={statusData.activeSession}
               tasks={tasks}
@@ -481,9 +515,42 @@ export default function StudentDashboardPage() {
               onStart={handleStartSession}
               onAction={handleSessionAction}
             />
+
+            {/* Target Hadiah Card (Desktop Left Column below Timer, hidden in mobile landscape so timer keeps full room) */}
+            {nextReward && (
+              <Link
+                href="/student/rewards"
+                className="hidden lg:block mobile-land:hidden rounded-[22px] bg-[#FEF3C7] border-2 border-[#F59E0B] shadow-[0_5px_0_#D97706] p-4 space-y-2.5 hover:brightness-[0.98] transition"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="h-7 w-7 rounded-lg bg-[#F59E0B] text-white flex items-center justify-center shrink-0">
+                      <Gift className="h-4 w-4" />
+                    </div>
+                    <span className="font-bold text-sm text-[#92400E]">
+                      Target Hadiah
+                    </span>
+                  </div>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white/80 text-[#92400E] tabular-nums">
+                    {statusData.points}/{nextReward.costPoints} Poin
+                  </span>
+                </div>
+                <div className="w-full h-2 rounded-full bg-amber-200 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#F59E0B] transition-all duration-300"
+                    style={{ width: `${targetPct}%` }}
+                  />
+                </div>
+                <p className="text-xs font-semibold text-[#92400E] leading-snug">
+                  {pointsShort === 0
+                    ? `Poinmu sudah cukup untuk "${nextReward.title}"! Klik untuk tukar ›`
+                    : `Tinggal ${pointsShort} poin lagi untuk "${nextReward.title}" ›`}
+                </p>
+              </Link>
+            )}
           </aside>
 
-          {/* Independently Scrollable Right Panel (No Filter Pills) */}
+          {/* Independently Scrollable Right Panel */}
           <main className="flex-1 min-w-0 h-full overflow-y-auto no-scrollbar pr-1 pb-4 space-y-4 mobile-land:space-y-3">
             <UrgentBanner
               urgentErrands={statusData.urgentErrands}
@@ -509,54 +576,65 @@ export default function StudentDashboardPage() {
               />
 
               <div
-                className={`rounded-[22px] border-2 p-4 sm:p-5 space-y-3.5 transition ${
-                  isFocusing
-                    ? 'bg-white border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0]'
-                    : 'bg-white border-[#658ABB] shadow-[0_5px_0_#9BB4D0]'
+                className={`rounded-[22px] border-2 bg-white shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-3.5 transition ${
+                  isFocusing ? 'border-slate-200' : 'border-blue-300'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="h-8 w-8 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-8 w-8 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
                       <Inbox className="h-4 w-4" />
                     </div>
-                    <h2 className="font-display font-bold text-[#162221] text-base leading-tight">
+                    <h2 className="font-bold text-slate-900 text-base leading-tight">
                       Antrean Jeda Ortu
                     </h2>
                   </div>
-                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap shrink-0">
+                  <span
+                    className={`text-xs font-bold px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
+                      normalErrands.length === 0
+                        ? 'bg-[#D1FAE5] text-[#047857]'
+                        : 'bg-[#FEF3C7] text-[#92400E]'
+                    }`}
+                  >
                     {normalErrands.length} Menunggu
                   </span>
                 </div>
 
                 {isFocusing && normalErrands.length > 0 && (
-                  <p className="text-xs font-semibold text-[#162221] bg-[#EEF1F6] rounded-2xl px-3.5 py-2 border border-[#9BB4D0]">
+                  <p className="text-xs sm:text-sm font-medium text-[#1E40AF] bg-[#DBEAFE]/60 rounded-2xl px-3.5 py-2 border border-blue-200">
                     Tenang—suruhan ini disimpan dulu dan dikerjakan saat sesi
                     fokus selesai nanti.
                   </p>
                 )}
 
                 {normalErrands.length === 0 ? (
-                  <p className="text-xs font-semibold text-[#52636E] text-center py-4">
-                    Belum ada titipan suruhan di antrean jeda.
-                  </p>
+                  <div className="rounded-2xl bg-[#D1FAE5]/45 border border-emerald-200 p-4 text-center space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#047857]">
+                      <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+                      Status Aman • Bebas Gangguan
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600">
+                      Belum ada titipan suruhan di antrean jeda. Waktunya fokus
+                      penuh!
+                    </p>
+                  </div>
                 ) : (
                   <div className="space-y-2.5">
                     {normalErrands.map((errand) => (
                       <div
                         key={errand.id}
-                        className="rounded-2xl bg-[#EEF1F6] border-2 border-[#9BB4D0] p-3.5 space-y-2"
+                        className="rounded-2xl bg-[#F7F9FC] border-2 border-slate-200 p-3.5 space-y-2"
                       >
                         <div className="space-y-1">
-                          <p className="font-extrabold text-sm text-[#162221]">
+                          <p className="font-bold text-sm text-slate-900">
                             {errand.title}
                           </p>
                           {errand.note && (
-                            <p className="text-xs font-semibold text-[#52636E]">
+                            <p className="text-xs sm:text-sm text-slate-600">
                               {errand.note}
                             </p>
                           )}
-                          <span className="inline-block text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#2E3B3C]">
+                          <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] tabular-nums">
                             TERLEWAT: -{errand.penaltyPoints ?? 10} POIN
                           </span>
                         </div>
@@ -564,7 +642,7 @@ export default function StudentDashboardPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void handleCompleteErrand(errand.id)}
-                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white py-2 text-xs font-bold shadow-[0_3px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Tandai Selesai (+10 Poin)
@@ -576,39 +654,72 @@ export default function StudentDashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-4 sm:p-5 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
-                  <Sparkles className="h-4 w-4" />
+            {/* Warm Appreciation Card (Balanced 2-col layout) */}
+            <div className="rounded-[22px] bg-white border-2 border-amber-200 shadow-[0_5px_0_#FDE68A] p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+                    <Sparkles className="h-4 w-4" />
+                  </div>
+                  <h2 className="font-bold text-slate-900 text-base">
+                    Apresiasi dari Orang Tua
+                  </h2>
                 </div>
-                <h2 className="font-display font-bold text-[#162221] text-sm sm:text-base">
-                  Apresiasi dari Orang Tua
-                </h2>
+                {nextReward && (
+                  <Link
+                    href="/student/rewards"
+                    className="lg:hidden mobile-land:inline-flex inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] tabular-nums"
+                  >
+                    <Gift className="h-3 w-3" />
+                    {pointsShort === 0
+                      ? `Siap tukar: ${nextReward.title}`
+                      : `Target: ${statusData.points}/${nextReward.costPoints} Poin`}
+                  </Link>
+                )}
               </div>
 
               {statusData.recentAppreciations.length === 0 ? (
-                <p className="text-xs font-semibold text-[#52636E]">
-                  Belum ada pesan apresiasi hari ini. Selesaikan sesi fokus
-                  untuk mendapat apresiasi!
-                </p>
+                <div className="rounded-2xl bg-[#FEF3C7]/45 border border-amber-200 px-4 py-3 text-sm text-slate-700">
+                  Belum ada pesan apresiasi hari ini. Selesaikan satu sesi fokus
+                  untuk mendapat dukungan hangat dari orang tua!
+                </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {statusData.recentAppreciations.slice(0, 2).map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl bg-[#EEF1F6] border border-[#9BB4D0] px-3.5 py-2.5"
+                      className="rounded-2xl bg-[#FEF3C7]/55 border border-amber-200 px-3.5 py-3"
                     >
-                      <p className="text-xs sm:text-sm text-[#162221] font-extrabold">
+                      <p className="text-sm text-slate-900 font-semibold">
                         &ldquo;{item.message}&rdquo;
                       </p>
-                      <p className="text-[11px] font-bold text-[#52636E] mt-1">
+                      <p className="text-xs font-bold text-[#92400E] mt-1">
                         — {item.parent?.name ?? 'Orang Tua'}
                       </p>
                     </div>
                   ))}
+                  {statusData.recentAppreciations.length === 1 && (
+                    <div className="rounded-2xl bg-[#F7F9FC] border border-slate-200 px-3.5 py-3 flex flex-col justify-between gap-1">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
+                        Ringkasan Semangat
+                      </p>
+                      <p className="text-sm text-slate-700">
+                        Kamu menjaga <strong className="tabular-nums">{statusData.streak} hari</strong>{' '}
+                        streak dengan total <strong className="tabular-nums">{statusData.points} poin</strong>.
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
+
+            {/* 7-Day Weekly Focus Chart & Daily Goal */}
+            <WeeklyFocusCard
+              weeklyFocus={statusData.weeklyFocus}
+              todayFocusMinutes={statusData.todayFocusMinutes}
+              dailyGoalMinutes={50}
+              subtitle="Target fokus harian & progres mingguanmu"
+            />
           </main>
         </div>
       </div>

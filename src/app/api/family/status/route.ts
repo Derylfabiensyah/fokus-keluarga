@@ -3,6 +3,15 @@ import { prisma } from '@/lib/prisma';
 import { requireAuth, handleRouteError } from '@/lib/auth';
 import { deriveStudentStatus } from '@/lib/domain/focus';
 
+const DAY_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+function toLocalDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export async function GET() {
   try {
     const auth = await requireAuth();
@@ -28,12 +37,15 @@ export async function GET() {
         points: 0,
         streak: 0,
         todayFocusMinutes: 0,
+        weeklyFocus: [],
         recentAppreciations: [],
       });
     }
 
     const startOfDay = new Date(now);
     startOfDay.setHours(0, 0, 0, 0);
+    const sevenDaysStart = new Date(startOfDay);
+    sevenDaysStart.setDate(sevenDaysStart.getDate() - 6);
 
     const [
       ,
@@ -42,7 +54,7 @@ export async function GET() {
       student,
       activeSession,
       allErrands,
-      todaySessions,
+      completedSessionsWeek,
       recentAppreciations,
     ] = await Promise.all([
       prisma.user.update({
@@ -92,9 +104,9 @@ export async function GET() {
         where: {
           familyId: auth.familyId,
           status: 'COMPLETED',
-          startedAt: { gte: startOfDay },
+          startedAt: { gte: sevenDaysStart },
         },
-        select: { durationMinutes: true },
+        select: { durationMinutes: true, startedAt: true },
       }),
       prisma.appreciation.findMany({
         where: { familyId: auth.familyId },
@@ -120,10 +132,31 @@ export async function GET() {
     const urgentErrands = queuedErrands.filter((e) => e.priority === 'URGENT');
     const doneErrands = allErrands.filter((e) => e.status === 'DONE').slice(0, 6);
     const missedErrands = allErrands.filter((e) => e.status === 'MISSED').slice(0, 6);
-    const todayFocusMinutes = todaySessions.reduce(
-      (sum, item) => sum + item.durationMinutes,
-      0
-    );
+
+    const todayKey = toLocalDateKey(startOfDay);
+    const minutesByDay = new Map<string, number>();
+    let todayFocusMinutes = 0;
+
+    for (const item of completedSessionsWeek) {
+      const started = item.startedAt ? new Date(item.startedAt) : startOfDay;
+      const key = toLocalDateKey(started);
+      minutesByDay.set(key, (minutesByDay.get(key) ?? 0) + item.durationMinutes);
+      if (key === todayKey || started >= startOfDay) {
+        todayFocusMinutes += item.durationMinutes;
+      }
+    }
+
+    const weeklyFocus = Array.from({ length: 7 }, (_, idx) => {
+      const dayDate = new Date(sevenDaysStart);
+      dayDate.setDate(sevenDaysStart.getDate() + idx);
+      const dateKey = toLocalDateKey(dayDate);
+      return {
+        dateKey,
+        dayLabel: DAY_NAMES[dayDate.getDay()],
+        minutes: minutesByDay.get(dateKey) ?? 0,
+        isToday: dateKey === todayKey,
+      };
+    });
 
     return NextResponse.json({
       viewerRole: auth.role,
@@ -141,6 +174,7 @@ export async function GET() {
       points: student?.points ?? 0,
       streak: student?.streak ?? 0,
       todayFocusMinutes,
+      weeklyFocus,
       recentAppreciations,
     });
   } catch (error) {

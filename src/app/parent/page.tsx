@@ -7,6 +7,7 @@ import {
   Trash2,
   CheckCircle2,
   KeyRound,
+  ShieldCheck,
 } from 'lucide-react';
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import { ParentErrandForm } from '@/components/ParentErrandForm';
@@ -14,6 +15,7 @@ import type { ErrandItem } from '@/components/UrgentBanner';
 import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 import { LogoutButton } from '@/components/LogoutButton';
+import { WeeklyFocusCard, type WeeklyFocusPoint } from '@/components/WeeklyFocusCard';
 
 type ParentStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
@@ -36,6 +38,7 @@ type ParentStatusResponse = {
   points: number;
   streak: number;
   todayFocusMinutes: number;
+  weeklyFocus?: WeeklyFocusPoint[];
   recentAppreciations: Array<{
     id: string;
     message: string;
@@ -49,22 +52,22 @@ const STATUS_BADGE: Record<
 > = {
   FOCUSING: {
     label: 'SEDANG FOKUS BELAJAR',
-    badgeClass: 'bg-[#658ABB] text-white',
+    badgeClass: 'bg-[#2563EB] text-white',
     helper: 'Sebaiknya titipkan suruhan ke Antrean Jeda agar tidak memotong fokus.',
   },
   PAUSED: {
     label: 'DIJEDA (URUSAN MENDESAK)',
-    badgeClass: 'bg-[#52636E] text-white',
+    badgeClass: 'bg-[#F59E0B] text-slate-950',
     helper: 'Anak menjeda sesi fokus sementara untuk menangani urusan mendesak.',
   },
   AVAILABLE: {
     label: 'TERSEDIA / SEDANG JEDA',
-    badgeClass: 'bg-[#9BB4D0] text-[#162221]',
+    badgeClass: 'bg-[#10B981] text-white',
     helper: 'Anak sedang tidak dalam sesi fokus dan siap mengerjakan antrean.',
   },
   OFFLINE: {
     label: 'OFFLINE',
-    badgeClass: 'bg-[#2E3B3C] text-[#D5DAE1] border border-[#52636E]',
+    badgeClass: 'bg-slate-700 text-slate-200',
     helper: 'Belum ada aktivitas fokus dalam 5 menit terakhir.',
   },
 };
@@ -255,7 +258,7 @@ export default function ParentDashboardPage() {
 
   if (loading || !statusData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#D5DAE1] text-sm font-bold text-[#52636E]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F9FC] text-sm font-bold text-slate-500">
         Memuat pantauan orang tua...
       </div>
     );
@@ -263,22 +266,22 @@ export default function ParentDashboardPage() {
 
   if (statusData.needsFamilyJoin) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-[#D5DAE1]">
-        <div className="w-full max-w-md bg-white rounded-[24px] border-2 border-[#9BB4D0] shadow-[0_6px_0_#9BB4D0] p-6 space-y-4">
-          <div className="flex items-center gap-2 text-[#658ABB] font-display font-bold text-lg">
+      <div className="min-h-screen flex items-center justify-center px-4 bg-[#F7F9FC] bg-dot-grid">
+        <div className="w-full max-w-md bg-white rounded-[24px] border-2 border-slate-200 shadow-[0_6px_0_#e2e8f0] p-6 space-y-4">
+          <div className="flex items-center gap-2 text-[#2563EB] font-bold text-lg">
             <KeyRound className="h-5 w-5" />
             Hubungkan ke Ruang Keluarga
           </div>
-          <p className="text-sm font-semibold text-[#52636E]">
+          <p className="text-sm text-slate-600">
             Masukkan 6 karakter Kode Gabung dari akun Pelajar (untuk demo,
             gunakan kode{' '}
-            <code className="font-mono font-extrabold text-[#162221]">
+            <code className="font-mono font-bold text-slate-900">
               FOKUS1
             </code>
             ).
           </p>
           {toast && (
-            <div className="rounded-2xl bg-[#EEF1F6] border-2 border-[#52636E] text-[#162221] text-xs font-bold px-3.5 py-2.5">
+            <div className="rounded-2xl bg-[#FEE2E2] border-2 border-[#EF4444] text-[#991B1B] text-xs font-semibold px-3.5 py-2.5">
               {toast}
             </div>
           )}
@@ -289,12 +292,12 @@ export default function ParentDashboardPage() {
               value={joinCodeInput}
               onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
               placeholder="Contoh: FOKUS1"
-              className="w-full rounded-2xl border-2 border-[#9BB4D0] bg-[#EEF1F6] px-3.5 py-2.5 text-sm font-mono font-bold uppercase text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
+              className="w-full rounded-2xl border-2 border-slate-200 bg-[#F7F9FC] px-3.5 py-2.5 text-sm font-mono font-bold uppercase text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
             />
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-2xl bg-[#658ABB] hover:bg-[#52636E] text-white py-3 text-sm font-extrabold shadow-[0_4px_0_#2E3B3C] active:translate-y-0.5 cursor-pointer"
+              className="w-full rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white py-3 text-sm font-bold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 cursor-pointer"
             >
               Gabung Sekarang
             </button>
@@ -302,7 +305,7 @@ export default function ParentDashboardPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full text-xs font-bold text-[#52636E] hover:underline cursor-pointer"
+            className="w-full text-xs font-bold text-slate-500 hover:underline cursor-pointer"
           >
             Keluar akun
           </button>
@@ -314,17 +317,17 @@ export default function ParentDashboardPage() {
   const badge = STATUS_BADGE[statusData.derivedStatus];
 
   return (
-    <div className="min-h-screen mobile-land:h-dvh mobile-land:overflow-hidden mobile-land:flex mobile-land:flex-col bg-[#D5DAE1] pb-12 mobile-land:pb-2">
+    <div className="min-h-screen mobile-land:h-dvh mobile-land:overflow-hidden mobile-land:flex mobile-land:flex-col bg-[#F7F9FC] pb-12 mobile-land:pb-2">
       <RealtimeSyncProvider familyId={statusData.familyId} onSync={loadAll} />
 
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 mobile-land:pt-2 space-y-5 mobile-land:space-y-2.5 mobile-land:flex-1 mobile-land:min-h-0 mobile-land:flex mobile-land:flex-col">
         {/* Floating Pill Top Bar */}
-        <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] mobile-land:shadow-[0_3px_0_#9BB4D0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
+        <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="font-display font-bold text-[#162221] text-sm sm:text-base mobile-land:text-xs truncate">
+            <span className="font-display font-semibold tracking-tight text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
               FokusKeluarga — Orang Tua
             </span>
-            <span className="text-[11px] mobile-land:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap">
+            <span className="text-[11px] mobile-land:text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF] whitespace-nowrap">
               {statusData.familyName ?? 'Keluarga'} • {statusData.joinCode}
             </span>
           </div>
@@ -333,7 +336,7 @@ export default function ParentDashboardPage() {
         </header>
 
         {toast && (
-          <div className="shrink-0 rounded-2xl bg-[#162221] border-2 border-[#658ABB] text-white text-xs sm:text-sm font-bold px-4 py-2.5 shadow-[0_4px_0_#52636E]">
+          <div className="shrink-0 rounded-2xl bg-[#16222B] border-2 border-[#2563EB] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 shadow-[0_4px_0_#1E3A5F]">
             {toast}
           </div>
         )}
@@ -341,7 +344,7 @@ export default function ParentDashboardPage() {
         {/* Responsive wrapper: Portrait/Desktop flows vertically; Mobile Landscape switches to Fixed Left Monitor + Scrollable Right Panel */}
         <div className="space-y-5 mobile-land:space-y-0 mobile-land:flex-1 mobile-land:min-h-0 mobile-land:flex mobile-land:flex-row mobile-land:gap-3.5">
           {/* Dark Hero Live Monitor (Top in Portrait/Desktop, Fixed Left in Mobile Landscape) */}
-          <section className="rounded-[24px] mobile-land:rounded-[18px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_6px_0_#52636E] mobile-land:shadow-[0_4px_0_#52636E] p-5 sm:p-6 mobile-land:p-3.5 text-white flex flex-col lg:flex-row mobile-land:flex-col lg:items-center mobile-land:items-stretch justify-between gap-4 mobile-land:gap-2.5 mobile-land:w-[265px] mobile-land:shrink-0 mobile-land:overflow-y-auto no-scrollbar">
+          <section className="rounded-[24px] mobile-land:rounded-[18px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] mobile-land:shadow-[0_4px_0_#1E3A5F] p-5 sm:p-6 mobile-land:p-3.5 text-white flex flex-col lg:flex-row mobile-land:flex-col lg:items-center mobile-land:items-stretch justify-between gap-4 mobile-land:gap-2.5 mobile-land:w-[265px] mobile-land:shrink-0 mobile-land:overflow-y-auto no-scrollbar">
             <div className="flex items-start sm:items-center mobile-land:items-start gap-3.5">
               <div className="mobile-land:hidden">
                 <FocusBuddyMascot size={54} darkBg />
@@ -351,18 +354,18 @@ export default function ParentDashboardPage() {
               </div>
               <div className="space-y-1 min-w-0">
                 <span
-                  className={`inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badge.badgeClass}`}
+                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badge.badgeClass}`}
                 >
                   {badge.label}
                 </span>
-                <h1 className="font-display font-bold text-base sm:text-xl mobile-land:text-sm text-white leading-snug">
+                <h1 className="font-display font-semibold text-base sm:text-xl mobile-land:text-sm text-white leading-snug">
                   {statusData.studentName}
                   {statusData.derivedStatus === 'FOCUSING' &&
                   statusData.activeSession?.task
                     ? ` • ${statusData.activeSession.task.title}`
                     : ''}
                 </h1>
-                <p className="text-xs mobile-land:text-[10px] font-semibold text-[#D5DAE1]">
+                <p className="text-xs mobile-land:text-[10px] text-slate-300 tabular-nums">
                   {statusData.derivedStatus === 'FOCUSING' &&
                   statusData.activeSession
                     ? `Selesai ${new Date(
@@ -377,21 +380,21 @@ export default function ParentDashboardPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-2 shrink-0">
-              <div className="rounded-2xl bg-[#2E3B3C] border border-[#52636E] px-3 py-2 mobile-land:py-1.5 text-center">
-                <p className="text-[10px] font-extrabold text-[#D5DAE1]">Fokus</p>
-                <p className="font-display text-lg mobile-land:text-sm font-bold text-[#9BB4D0]">
+              <div className="rounded-2xl bg-[#1F2F3D] border border-slate-700 px-3 py-2 mobile-land:py-1.5 text-center">
+                <p className="text-[10px] font-bold text-slate-300">Fokus</p>
+                <p className="font-display text-lg mobile-land:text-sm font-semibold text-blue-400 tabular-nums">
                   {statusData.todayFocusMinutes}m
                 </p>
               </div>
-              <div className="rounded-2xl bg-[#2E3B3C] border border-[#52636E] px-3 py-2 mobile-land:py-1.5 text-center">
-                <p className="text-[10px] font-extrabold text-[#D5DAE1]">Poin</p>
-                <p className="font-display text-lg mobile-land:text-sm font-bold text-[#9BB4D0]">
+              <div className="rounded-2xl bg-[#1F2F3D] border border-slate-700 px-3 py-2 mobile-land:py-1.5 text-center">
+                <p className="text-[10px] font-bold text-slate-300">Poin</p>
+                <p className="font-display text-lg mobile-land:text-sm font-semibold text-amber-400 tabular-nums">
                   {statusData.points}
                 </p>
               </div>
-              <div className="rounded-2xl bg-[#2E3B3C] border border-[#52636E] px-3 py-2 mobile-land:py-1.5 text-center">
-                <p className="text-[10px] font-extrabold text-[#D5DAE1]">Streak</p>
-                <p className="font-display text-lg mobile-land:text-sm font-bold text-[#9BB4D0]">
+              <div className="rounded-2xl bg-[#1F2F3D] border border-slate-700 px-3 py-2 mobile-land:py-1.5 text-center">
+                <p className="text-[10px] font-bold text-slate-300">Streak</p>
+                <p className="font-display text-lg mobile-land:text-sm font-semibold text-emerald-400 tabular-nums">
                   {statusData.streak} Hr
                 </p>
               </div>
@@ -401,9 +404,9 @@ export default function ParentDashboardPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleSendAppreciation(QUICK_APPRECIATIONS[0])}
-              className="hidden mobile-land:flex items-center justify-center gap-1.5 rounded-xl bg-[#52636E] hover:bg-[#658ABB] text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 cursor-pointer"
+              className="hidden mobile-land:flex items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-slate-950 py-2 text-xs font-bold shadow-[0_3px_0_#B45309] active:translate-y-0.5 cursor-pointer"
             >
-              <Heart className="h-3.5 w-3.5 fill-white" />
+              <Heart className="h-3.5 w-3.5 fill-slate-950" />
               Kirim Semangat Cepat
             </button>
           </section>
@@ -421,20 +424,32 @@ export default function ParentDashboardPage() {
 
             {/* Column 2: Queued Errands & Penalty + Quick Cheer + History */}
             <div className="space-y-5 mobile-land:space-y-3.5">
-              <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-5 space-y-3.5">
+              <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-5 space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display font-bold text-[#162221] text-base">
+                  <h2 className="font-bold text-slate-900 text-base">
                     Antrean &amp; Penalti
                   </h2>
-                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#D5DAE1] text-[#658ABB] whitespace-nowrap shrink-0">
+                  <span
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
+                      statusData.queuedErrands.length === 0
+                        ? 'bg-[#D1FAE5] text-[#047857]'
+                        : 'bg-[#FEF3C7] text-[#92400E]'
+                    }`}
+                  >
                     {statusData.queuedErrands.length} Menunggu
                   </span>
                 </div>
 
                 {statusData.queuedErrands.length === 0 ? (
-                  <p className="text-xs font-semibold text-[#52636E] py-2">
-                    Tidak ada suruhan yang menunggu saat ini.
-                  </p>
+                  <div className="rounded-2xl bg-[#D1FAE5]/45 border border-emerald-200 p-3.5 text-center space-y-1">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#047857]">
+                      <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+                      Semua Suruhan Beres
+                    </div>
+                    <p className="text-xs text-slate-600">
+                      Tidak ada suruhan yang menunggu saat ini.
+                    </p>
+                  </div>
                 ) : (
                   <div className="space-y-2.5">
                     {statusData.queuedErrands.map((errand) => {
@@ -442,31 +457,31 @@ export default function ParentDashboardPage() {
                       return (
                         <div
                           key={errand.id}
-                          className="rounded-2xl bg-[#EEF1F6] border-2 border-[#9BB4D0] p-3.5 space-y-2.5"
+                          className="rounded-2xl bg-[#F7F9FC] border-2 border-slate-200 p-3.5 space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span
-                                  className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                                  className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                                     errand.priority === 'URGENT'
-                                      ? 'bg-[#52636E] text-white'
-                                      : 'bg-[#D5DAE1] text-[#658ABB]'
+                                      ? 'bg-[#EF4444] text-white'
+                                      : 'bg-[#DBEAFE] text-[#1E40AF]'
                                   }`}
                                 >
                                   {errand.priority === 'URGENT'
                                     ? 'Mendesak'
                                     : 'Antrean Jeda'}
                                 </span>
-                                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#D5DAE1] text-[#2E3B3C]">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] tabular-nums">
                                   PENALTI -{penalty} POIN
                                 </span>
                               </div>
-                              <p className="font-extrabold text-sm text-[#162221] mt-1.5">
+                              <p className="font-bold text-sm text-slate-900 mt-1.5">
                                 {errand.title}
                               </p>
                               {errand.note && (
-                                <p className="text-xs font-semibold text-[#52636E] mt-0.5">
+                                <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
                                   {errand.note}
                                 </p>
                               )}
@@ -476,7 +491,7 @@ export default function ParentDashboardPage() {
                               aria-label="Batalkan suruhan"
                               disabled={busy}
                               onClick={() => void handleDeleteErrand(errand.id)}
-                              className="text-[#52636E] hover:text-[#162221] p-1 cursor-pointer"
+                              className="text-slate-400 hover:text-[#EF4444] p-1 cursor-pointer"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -486,7 +501,7 @@ export default function ParentDashboardPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleMissErrand(errand.id, penalty)}
-                            className="w-full rounded-xl bg-[#52636E] hover:bg-[#2E3B3C] text-white py-2 text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 transition cursor-pointer"
+                            className="w-full rounded-xl bg-[#EF4444] hover:bg-red-600 text-white py-2 text-xs font-bold tabular-nums shadow-[0_3px_0_#B91C1C] active:translate-y-0.5 transition cursor-pointer"
                           >
                             Tidak Dikerjakan (-{penalty} Poin)
                           </button>
@@ -497,12 +512,12 @@ export default function ParentDashboardPage() {
                 )}
               </div>
 
-              <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-5 space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="h-8 w-8 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
-                    <Heart className="h-4 w-4 fill-[#658ABB]" />
+              <div className="rounded-[22px] bg-white border-2 border-amber-200 shadow-[0_5px_0_#FDE68A] p-5 space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+                    <Heart className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
                   </div>
-                  <h2 className="font-display font-bold text-[#162221] text-base">
+                  <h2 className="font-bold text-slate-900 text-base">
                     Kirim Semangat Cepat
                   </h2>
                 </div>
@@ -513,7 +528,7 @@ export default function ParentDashboardPage() {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleSendAppreciation(msg)}
-                      className="rounded-full bg-[#EEF1F6] border-2 border-[#9BB4D0] px-3 py-1 text-xs font-extrabold text-[#2E3B3C] hover:bg-[#D5DAE1] transition cursor-pointer"
+                      className="rounded-full bg-[#FEF3C7]/60 border border-amber-300 px-3 py-1 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7] transition cursor-pointer"
                     >
                       {msg}
                     </button>
@@ -531,12 +546,12 @@ export default function ParentDashboardPage() {
                     value={customMessage}
                     onChange={(e) => setCustomMessage(e.target.value)}
                     placeholder="Tulis pesan singkat..."
-                    className="flex-1 rounded-xl border-2 border-[#9BB4D0] bg-[#EEF1F6] px-3 py-2 text-xs font-semibold text-[#162221] placeholder:text-[#52636E]"
+                    className="flex-1 rounded-xl border-2 border-slate-200 bg-[#F7F9FC] px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#F59E0B]"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-4 py-2 rounded-xl bg-[#658ABB] hover:bg-[#52636E] text-white text-xs font-extrabold shadow-[0_3px_0_#2E3B3C] active:translate-y-0.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-[0_3px_0_#B45309] active:translate-y-0.5 cursor-pointer"
                   >
                     Kirim
                   </button>
@@ -545,27 +560,27 @@ export default function ParentDashboardPage() {
 
               {(statusData.doneErrands.length > 0 ||
                 (statusData.missedErrands && statusData.missedErrands.length > 0)) && (
-                <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-4 space-y-2">
-                  <h3 className="font-display font-bold text-[#162221] text-sm">
+                <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 space-y-2">
+                  <h3 className="font-bold text-slate-900 text-sm">
                     Riwayat Singkat
                   </h3>
                   <div className="space-y-1.5">
                     {statusData.doneErrands.slice(0, 3).map((errand) => (
                       <div
                         key={errand.id}
-                        className="flex items-center gap-2 text-xs font-semibold text-[#52636E]"
+                        className="flex items-center gap-2 text-xs font-medium text-slate-600"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#658ABB] shrink-0" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981] shrink-0" />
                         <span className="line-through">{errand.title}</span>
                       </div>
                     ))}
                     {(statusData.missedErrands ?? []).slice(0, 3).map((errand) => (
                       <div
                         key={errand.id}
-                        className="flex items-center justify-between gap-2 text-xs font-bold text-[#2E3B3C]"
+                        className="flex items-center justify-between gap-2 text-xs font-bold text-[#991B1B]"
                       >
                         <span className="line-through">{errand.title}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#D5DAE1] text-[#2E3B3C]">
+                        <span className="px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] tabular-nums">
                           -{errand.penaltyPoints ?? 10} poin
                         </span>
                       </div>
@@ -575,8 +590,8 @@ export default function ParentDashboardPage() {
               )}
             </div>
 
-            {/* Column 3: Rewards Approval */}
-            <div>
+            {/* Column 3: Rewards Approval & Weekly Focus Monitor */}
+            <div className="space-y-5 mobile-land:space-y-3.5">
               <FamilyRewardsCard
                 role="PARENT"
                 studentPoints={statusData.points}
@@ -584,6 +599,13 @@ export default function ParentDashboardPage() {
                 onAfterChange={(msg) => {
                   if (msg) showToast(msg);
                 }}
+              />
+
+              <WeeklyFocusCard
+                weeklyFocus={statusData.weeklyFocus}
+                todayFocusMinutes={statusData.todayFocusMinutes}
+                dailyGoalMinutes={50}
+                subtitle={`Pantauan menit fokus ${statusData.studentName ?? 'anak'}`}
               />
             </div>
           </div>

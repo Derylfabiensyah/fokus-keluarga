@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Aplikasi sinkronisasi status fokus pelajar dan antrean suruhan orang tua secara real-time.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#D5DAE1',
-    theme_color: '#658ABB',
+    background_color: '#F7F9FC',
+    theme_color: '#2563EB',
     lang: 'id',
     icons: [
       {

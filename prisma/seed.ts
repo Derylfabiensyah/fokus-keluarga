@@ -117,6 +117,52 @@ async function main() {
     });
   }
 
+  const existingCompletedSessions = await prisma.focusSession.count({
+    where: { familyId: family.id, status: 'COMPLETED' },
+  });
+
+  if (existingCompletedSessions === 0) {
+    const sampleMinutes = [
+      { daysAgo: 5, durationMinutes: 25 },
+      { daysAgo: 4, durationMinutes: 45 },
+      { daysAgo: 3, durationMinutes: 30 },
+      { daysAgo: 2, durationMinutes: 50 },
+      { daysAgo: 1, durationMinutes: 35 },
+      { daysAgo: 0, durationMinutes: 25 },
+    ];
+    await prisma.focusSession.createMany({
+      data: sampleMinutes.map((item) => {
+        const start = new Date();
+        start.setDate(start.getDate() - item.daysAgo);
+        start.setHours(16, 0, 0, 0);
+        const end = new Date(start.getTime() + item.durationMinutes * 60_000);
+        return {
+          familyId: family.id,
+          studentId: student.id,
+          durationMinutes: item.durationMinutes,
+          remainingSeconds: 0,
+          status: 'COMPLETED' as const,
+          startedAt: start,
+          endsAt: end,
+        };
+      }),
+    });
+  }
+
+  const existingAppreciations = await prisma.appreciation.count({
+    where: { familyId: family.id },
+  });
+
+  if (existingAppreciations === 0) {
+    await prisma.appreciation.create({
+      data: {
+        familyId: family.id,
+        parentId: parent.id,
+        message: 'Mantap Raka! Terus jaga fokus belajarmu hari ini.',
+      },
+    });
+  }
+
   console.log('Seed selesai:', {
     family: family.joinCode,
     student: student.email,

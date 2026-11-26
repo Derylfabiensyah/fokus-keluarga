@@ -3,7 +3,15 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LogIn } from 'lucide-react';
+import {
+  AlertTriangle,
+  BellRing,
+  CheckCircle2,
+  Clock,
+  Gift,
+  LogIn,
+  Sparkles,
+} from 'lucide-react';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 
 export default function LoginPage() {
@@ -13,19 +21,18 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitCredentials(loginEmail: string, loginPassword: string) {
     setError(null);
     setLoading(true);
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'Gagal masuk');
+        setError(data.error ?? 'Gagal masuk. Periksa kembali email dan password.');
         return;
       }
       router.push(data.user.role === 'STUDENT' ? '/student' : '/parent');
@@ -37,78 +44,179 @@ export default function LoginPage() {
     }
   }
 
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    await submitCredentials(email, password);
+  }
+
+  async function handleOneClickDemo(demoEmail: string) {
+    setEmail(demoEmail);
+    setPassword('demo1234');
+    await submitCredentials(demoEmail, 'demo1234');
+  }
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10 bg-[#D5DAE1]">
-      <div className="w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center text-center">
-          <Link href="/" className="mb-2">
-            <FocusBuddyMascot size={72} darkBg={false} />
-          </Link>
-          <h1 className="font-display text-2xl font-bold text-[#162221]">
-            Masuk ke FokusKeluarga
-          </h1>
-          <p className="text-sm font-semibold text-[#52636E] mt-1">
-            Lanjutkan sesi fokus atau pantau aktivitas keluarga.
-          </p>
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8 sm:py-12 bg-[#F7F9FC] bg-dot-grid">
+      <div className="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left Branding & Benefit Panel */}
+        <div className="lg:col-span-5 rounded-[26px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] p-6 sm:p-7 text-white flex flex-col justify-between gap-6">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <Link href="/" className="inline-flex items-center gap-3">
+                <FocusBuddyMascot size={56} darkBg />
+                <div>
+                  <span className="font-display font-semibold text-xl tracking-tight text-white block">
+                    FokusKeluarga
+                  </span>
+                  <span className="text-[11px] font-bold text-blue-300">
+                    Kancil Fokus • Teman Belajar
+                  </span>
+                </div>
+              </Link>
+            </div>
+
+            <h2 className="font-display font-semibold text-2xl leading-snug text-white">
+              Belajar tenang, orang tua tetap terinformasi.
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Masuk ke ruang keluarga untuk menjalankan timer fokus, mengelola
+              antrean jeda, atau mengirim semangat harian.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 p-3 flex items-center gap-3">
+              <div className="h-8 w-8 rounded-lg bg-[#2563EB]/20 text-blue-300 flex items-center justify-center shrink-0">
+                <Clock className="h-4 w-4" />
+              </div>
+              <p className="text-xs font-medium text-slate-200">
+                Status timer tersinkron otomatis ke dashboard Orang Tua.
+              </p>
+            </div>
+            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 p-3 flex items-center gap-3">
+              <div className="h-8 w-8 rounded-lg bg-[#F59E0B]/20 text-amber-300 flex items-center justify-center shrink-0">
+                <BellRing className="h-4 w-4" />
+              </div>
+              <p className="text-xs font-medium text-slate-200">
+                Titipan suruhan aman menunggu di Antrean Jeda.
+              </p>
+            </div>
+            <div className="rounded-xl bg-[#1E2E3B] border border-slate-700 p-3 flex items-center gap-3">
+              <div className="h-8 w-8 rounded-lg bg-[#10B981]/20 text-emerald-300 flex items-center justify-center shrink-0">
+                <Gift className="h-4 w-4" />
+              </div>
+              <p className="text-xs font-medium text-slate-200">
+                Kumpulkan poin &amp; streak untuk ditukar di Toko Hadiah.
+              </p>
+            </div>
+          </div>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-[24px] border-2 border-[#9BB4D0] shadow-[0_6px_0_#9BB4D0] p-6 space-y-4"
-        >
-          {error && (
-            <div className="rounded-2xl bg-[#EEF1F6] border-2 border-[#52636E] text-[#162221] text-xs font-bold px-3.5 py-2.5">
-              {error}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-extrabold text-[#162221] mb-1">
-              Email
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
-              className="w-full rounded-2xl border-2 border-[#9BB4D0] bg-[#EEF1F6] px-3.5 py-2.5 text-sm font-semibold text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-extrabold text-[#162221] mb-1">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimal 6 karakter"
-              className="w-full rounded-2xl border-2 border-[#9BB4D0] bg-[#EEF1F6] px-3.5 py-2.5 text-sm font-semibold text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#658ABB] hover:bg-[#52636E] text-white font-extrabold py-3 text-sm shadow-[0_4px_0_#2E3B3C] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+        {/* Right Form Panel */}
+        <div className="lg:col-span-7 flex flex-col justify-between gap-4">
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white rounded-[26px] border-2 border-slate-200 shadow-[0_6px_0_#e2e8f0] p-6 sm:p-8 space-y-4 flex-1 flex flex-col justify-center"
           >
-            <LogIn className="h-4 w-4" />
-            {loading ? 'Memproses...' : 'Masuk Sekarang'}
-          </button>
+            <div className="space-y-1">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-slate-900">
+                Masuk ke Akun
+              </h1>
+              <p className="text-sm text-slate-600">
+                Lanjutkan sesi fokusmu atau pantau aktivitas belajar keluarga.
+              </p>
+            </div>
 
-          <p className="text-center text-xs font-semibold text-[#52636E]">
-            Belum punya akun?{' '}
-            <Link
-              href="/register"
-              className="font-extrabold text-[#658ABB] hover:underline"
+            {error && (
+              <div
+                role="alert"
+                className="rounded-2xl bg-[#FEE2E2] border-2 border-[#EF4444] text-[#991B1B] text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
+              >
+                <AlertTriangle className="h-4 w-4 text-[#EF4444] shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Email
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@email.com"
+                className="w-full rounded-2xl border-2 border-slate-200 bg-[#F7F9FC] px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimal 6 karakter"
+                className="w-full rounded-2xl border-2 border-slate-200 bg-[#F7F9FC] px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold py-3 text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
             >
-              Daftar di sini
-            </Link>
-          </p>
-        </form>
+              <LogIn className="h-4 w-4" />
+              {loading ? 'Memproses...' : 'Masuk Sekarang'}
+            </button>
+
+            <p className="text-center text-sm text-slate-600 pt-1">
+              Belum punya akun?{' '}
+              <Link
+                href="/register"
+                className="font-bold text-[#2563EB] hover:underline"
+              >
+                Daftar di sini
+              </Link>
+            </p>
+          </form>
+
+          {/* 1-Click Quick Demo Login Card for Evaluators */}
+          <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] p-4 sm:p-5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wide">
+                <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+                Uji Cepat Juri (Masuk 1 Klik)
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#047857] bg-[#D1FAE5] px-2.5 py-0.5 rounded-full">
+                <CheckCircle2 className="h-3 w-3" />
+                Siap Demo
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void handleOneClickDemo('pelajar@demo.id')}
+                className="rounded-xl bg-[#DBEAFE] hover:bg-blue-200 border border-blue-300 px-3 py-2.5 text-xs font-bold text-[#1E40AF] transition cursor-pointer disabled:opacity-60"
+              >
+                Masuk Demo Pelajar (Raka)
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void handleOneClickDemo('ortu@demo.id')}
+                className="rounded-xl bg-[#FEF3C7] hover:bg-amber-200 border border-amber-300 px-3 py-2.5 text-xs font-bold text-[#92400E] transition cursor-pointer disabled:opacity-60"
+              >
+                Masuk Demo Orang Tua (Ibu Sari)
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

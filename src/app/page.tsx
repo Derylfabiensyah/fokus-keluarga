@@ -10,6 +10,8 @@ import {
   GraduationCap,
   Users,
   HelpCircle,
+  Zap,
+  Gift,
 } from 'lucide-react';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 
@@ -80,27 +82,27 @@ const FAQS = [
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#D5DAE1]">
+    <div className="min-h-screen flex flex-col bg-[#F7F9FC] bg-dot-grid text-slate-900">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 w-full">
-        <header className="rounded-3xl sm:rounded-full bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] px-5 py-3 flex items-center justify-between gap-3">
+        <header className="rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] px-5 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="font-display font-bold text-[#162221] text-lg">
+            <span className="font-display font-semibold tracking-tight text-slate-900 text-xl">
               FokusKeluarga
             </span>
-            <span className="hidden sm:inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB] border border-[#9BB4D0]">
+            <span className="hidden sm:inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
               Traspac Competition 2027
             </span>
           </div>
           <div className="flex items-center gap-2.5">
             <Link
               href="/login"
-              className="px-4 py-2 text-xs sm:text-sm font-extrabold text-[#52636E] hover:bg-[#EEF1F6] rounded-full transition"
+              className="px-4 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-full transition"
             >
               Masuk
             </Link>
             <Link
               href="/register"
-              className="px-4 py-2 text-xs sm:text-sm font-extrabold bg-[#658ABB] hover:bg-[#52636E] text-white rounded-full shadow-[0_3px_0_#2E3B3C] transition"
+              className="px-4 py-2 text-xs sm:text-sm font-bold bg-[#2563EB] hover:bg-blue-700 text-white rounded-full shadow-[0_3px_0_#1E40AF] transition"
             >
               Daftar Sekarang
             </Link>
@@ -109,81 +111,137 @@ export default function HomePage() {
       </div>
 
       <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 w-full space-y-10">
-        {/* Hero */}
-        <section className="rounded-[28px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_6px_0_#52636E] p-7 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="max-w-2xl space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#2E3B3C] border border-[#52636E] text-[#9BB4D0] text-xs font-extrabold">
-              <Sparkles className="h-3.5 w-3.5 text-[#9BB4D0]" />
-              Sinkronisasi Fokus Pelajar &amp; Orang Tua di Rumah
+        {/* Hero with Live Sync Preview */}
+        <section className="rounded-[28px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_8px_0_#1E3A5F] p-6 sm:p-10 text-white grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F2F3D] border border-slate-700 text-blue-300 text-xs font-bold">
+              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+              Sinkronisasi Fokus Pelajar &amp; Orang Tua Real-Time
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-bold leading-tight">
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
               Belajar fokus tanpa memutus komunikasi dengan orang tua.
             </h1>
-            <p className="text-sm sm:text-base font-semibold text-[#D5DAE1] leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
               Orang tua tahu kapan kamu sedang fokus belajar dan menitipkan
-              suruhan ke <strong>Antrean Jeda</strong>—lengkap dengan pemecah
-              tugas, poin konsistensi, dan hadiah keluarga.
+              suruhan ke <strong className="text-white">Antrean Jeda</strong>
+              —lengkap dengan pemecah tugas, poin konsistensi, dan toko hadiah
+              keluarga.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#658ABB] hover:bg-[#52636E] text-white font-extrabold text-sm shadow-[0_4px_0_#2E3B3C] transition"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#2563EB] hover:bg-blue-500 text-white font-bold text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition"
               >
                 Daftar Sekarang
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#2E3B3C] hover:bg-[#52636E] border-2 border-[#52636E] text-white font-extrabold text-sm transition"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#1F2F3D] hover:bg-slate-800 border-2 border-slate-700 text-white font-bold text-sm transition"
               >
                 Masuk
               </Link>
             </div>
           </div>
-          <div className="shrink-0 flex flex-col items-center gap-2.5">
-            <FocusBuddyMascot size={164} darkBg />
-            <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#2E3B3C] border border-[#52636E] text-[#9BB4D0]">
-              Kancil Fokus • Teman Belajar
-            </span>
+
+          {/* Live Sync Preview Widget (Replaces lonely single avatar) */}
+          <div className="lg:col-span-5 rounded-2xl bg-[#1E2E3B] border border-slate-700/80 p-4 space-y-3 shadow-inner">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
+              <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
+                PRATINJAU SINKRONISASI
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#16222B] border border-slate-700 text-amber-300 tabular-nums">
+                +15 Poin / Sesi
+              </span>
+            </div>
+
+            {/* Mini Student Card */}
+            <div className="rounded-xl bg-[#16222B] border border-slate-700 p-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FocusBuddyMascot size={46} darkBg />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-white truncate">
+                    Kancil Fokus • Raka
+                  </p>
+                  <p className="text-[11px] text-slate-300 truncate">
+                    Latihan Soal Matematika
+                  </p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="font-display text-lg font-semibold text-blue-400 tabular-nums leading-none">
+                  18:42
+                </p>
+                <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2563EB] text-white">
+                  AKTIF
+                </span>
+              </div>
+            </div>
+
+            {/* Sync Bridge */}
+            <div className="flex items-center justify-center">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-blue-950/90 border border-[#2563EB]/60 text-blue-200">
+                <Zap className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
+                Tersinkron Otomatis ke HP Orang Tua
+              </span>
+            </div>
+
+            {/* Mini Parent Notification Card */}
+            <div className="rounded-xl bg-white text-slate-900 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
+                  Layar Ibu Sari
+                </span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] tabular-nums">
+                  Streak 3 Hr • 45 Poin
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-slate-700 leading-snug">
+                &ldquo;Raka sedang fokus hingga 19:45. Suruhan{' '}
+                <strong className="text-slate-900">Beli Galon</strong> disimpan
+                di Antrean Jeda.&rdquo;
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* 3 Core Features */}
+        {/* 3 Core Features with Distinct Semantic Colors */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="rounded-[22px] bg-white p-6 border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0]">
-            <div className="h-10 w-10 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center mb-4">
+          <div className="rounded-[22px] bg-white p-6 border-2 border-slate-200 hover:border-blue-300 shadow-[0_5px_0_#e2e8f0] transition">
+            <div className="h-11 w-11 rounded-2xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center mb-4">
               <Clock className="h-5 w-5" />
             </div>
-            <h2 className="font-display font-bold text-[#162221] text-lg">
+            <h2 className="font-bold text-slate-900 text-lg">
               Status Fokus Real-Time
             </h2>
-            <p className="mt-2 text-sm font-semibold text-[#52636E] leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
               Saat pelajar memulai sesi fokus, layar orang tua otomatis
               menampilkan status <em>Sedang Fokus</em> beserta estimasi selesainya.
             </p>
           </div>
 
-          <div className="rounded-[22px] bg-white p-6 border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0]">
-            <div className="h-10 w-10 rounded-xl bg-[#D5DAE1] text-[#52636E] flex items-center justify-center mb-4">
+          <div className="rounded-[22px] bg-white p-6 border-2 border-slate-200 hover:border-amber-300 shadow-[0_5px_0_#e2e8f0] transition">
+            <div className="h-11 w-11 rounded-2xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center mb-4">
               <BellRing className="h-5 w-5" />
             </div>
-            <h2 className="font-display font-bold text-[#162221] text-lg">
+            <h2 className="font-bold text-slate-900 text-lg">
               Antrean Jeda &amp; Mendesak
             </h2>
-            <p className="mt-2 text-sm font-semibold text-[#52636E] leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
               Suruhan rutin ditampung di antrean jeda; urusan darurat bisa
               ditandai <strong>Mendesak</strong> agar pelajar jeda tanpa penalti.
             </p>
           </div>
 
-          <div className="rounded-[22px] bg-white p-6 border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0]">
-            <div className="h-10 w-10 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center mb-4">
+          <div className="rounded-[22px] bg-white p-6 border-2 border-slate-200 hover:border-emerald-300 shadow-[0_5px_0_#e2e8f0] transition">
+            <div className="h-11 w-11 rounded-2xl bg-[#D1FAE5] text-[#059669] flex items-center justify-center mb-4">
               <ListChecks className="h-5 w-5" />
             </div>
-            <h2 className="font-display font-bold text-[#162221] text-lg">
+            <h2 className="font-bold text-slate-900 text-lg">
               Pemecah Tugas &amp; Toko Hadiah
             </h2>
-            <p className="mt-2 text-sm font-semibold text-[#52636E] leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
               Pecah tugas berat jadi langkah kecil, kumpulkan poin &amp; streak
               konsistensi, lalu tukarkan dengan hadiah yang disetujui orang tua.
             </p>
@@ -192,46 +250,44 @@ export default function HomePage() {
 
         {/* Problem vs Solution */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#658ABB]">
-                Kenapa FokusKeluarga?
-              </span>
-              <h2 className="font-display font-bold text-[#162221] text-2xl">
-                Mengubah gangguan rumah menjadi ritme belajar yang selaras
-              </h2>
-            </div>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+              Kenapa FokusKeluarga?
+            </span>
+            <h2 className="font-bold text-slate-900 text-2xl mt-0.5">
+              Mengubah gangguan rumah menjadi ritme belajar yang selaras
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF1F6] border border-[#9BB4D0] text-[#52636E] text-xs font-extrabold">
+            <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] text-xs font-bold">
                 Belajar Biasa di Rumah
               </div>
               <ul className="space-y-3">
                 {PROBLEMS.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-sm font-semibold text-[#52636E]"
+                    className="flex items-start gap-2.5 text-sm text-slate-600"
                   >
-                    <XCircle className="h-4 w-4 text-[#52636E] shrink-0 mt-0.5" />
+                    <XCircle className="h-4 w-4 text-[#EF4444] shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-[22px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_5px_0_#52636E] p-6 text-white space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2E3B3C] border border-[#52636E] text-[#9BB4D0] text-xs font-extrabold">
+            <div className="rounded-[22px] bg-[#16222B] border-2 border-[#10B981]/60 shadow-[0_5px_0_#0F172A] p-6 text-white space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10B981]/20 border border-[#10B981]/50 text-emerald-300 text-xs font-bold">
                 Dengan FokusKeluarga
               </div>
               <ul className="space-y-3">
                 {SOLUTIONS.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-sm font-semibold text-[#D5DAE1]"
+                    className="flex items-start gap-2.5 text-sm text-slate-200"
                   >
-                    <CheckCircle2 className="h-4 w-4 text-[#9BB4D0] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -241,12 +297,12 @@ export default function HomePage() {
         </section>
 
         {/* How It Works (3 Steps) */}
-        <section className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+        <section className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display font-bold text-[#162221] text-lg sm:text-xl">
+            <h2 className="font-bold text-slate-900 text-lg sm:text-xl">
               Cara Kerja dalam 3 Langkah
             </h2>
-            <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-[#D5DAE1] text-[#658ABB]">
+            <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
               Pelajar ↔ Orang Tua Real-Time
             </span>
           </div>
@@ -254,17 +310,17 @@ export default function HomePage() {
             {HOW_IT_WORKS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl bg-[#EEF1F6] border border-[#9BB4D0] p-4 space-y-2"
+                className="rounded-2xl bg-[#F7F9FC] border border-slate-200 p-4 space-y-2"
               >
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-lg bg-[#658ABB] text-white text-xs font-extrabold">
+                  <span className="px-2 py-0.5 rounded-lg bg-[#2563EB] text-white text-xs font-bold tabular-nums">
                     {item.step}
                   </span>
-                  <h3 className="font-display font-bold text-[#162221] text-sm">
+                  <h3 className="font-bold text-slate-900 text-sm">
                     {item.title}
                   </h3>
                 </div>
-                <p className="text-xs font-semibold text-[#52636E] leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -275,26 +331,26 @@ export default function HomePage() {
         {/* 2-Role Breakdown */}
         <section className="space-y-4">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#658ABB]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
               Dua Peran, Satu Ritme
             </span>
-            <h2 className="font-display font-bold text-[#162221] text-2xl">
+            <h2 className="font-bold text-slate-900 text-2xl mt-0.5">
               Dirancang khusus untuk Pelajar &amp; Orang Tua
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+            <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-9 w-9 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
                     <GraduationCap className="h-5 w-5" />
                   </div>
-                  <h3 className="font-display font-bold text-[#162221] text-lg">
+                  <h3 className="font-bold text-slate-900 text-lg">
                     Ruang Pelajar
                   </h3>
                 </div>
-                <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#EEF1F6] text-[#658ABB] border border-[#9BB4D0]">
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
                   Kokpit Landscape
                 </span>
               </div>
@@ -302,26 +358,26 @@ export default function HomePage() {
                 {STUDENT_FEATURES.map((feat) => (
                   <li
                     key={feat}
-                    className="flex items-start gap-2 text-sm font-semibold text-[#52636E]"
+                    className="flex items-start gap-2 text-sm text-slate-600"
                   >
-                    <CheckCircle2 className="h-4 w-4 text-[#658ABB] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
                     <span>{feat}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+            <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-9 w-9 rounded-xl bg-[#D5DAE1] text-[#52636E] flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
                     <Users className="h-5 w-5" />
                   </div>
-                  <h3 className="font-display font-bold text-[#162221] text-lg">
+                  <h3 className="font-bold text-slate-900 text-lg">
                     Dashboard Orang Tua
                   </h3>
                 </div>
-                <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#EEF1F6] text-[#52636E] border border-[#9BB4D0]">
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E]">
                   Portrait &amp; Landscape
                 </span>
               </div>
@@ -329,9 +385,9 @@ export default function HomePage() {
                 {PARENT_FEATURES.map((feat) => (
                   <li
                     key={feat}
-                    className="flex items-start gap-2 text-sm font-semibold text-[#52636E]"
+                    className="flex items-start gap-2 text-sm text-slate-600"
                   >
-                    <CheckCircle2 className="h-4 w-4 text-[#52636E] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -341,12 +397,12 @@ export default function HomePage() {
         </section>
 
         {/* FAQ */}
-        <section className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-6 space-y-4">
+        <section className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
               <HelpCircle className="h-5 w-5" />
             </div>
-            <h2 className="font-display font-bold text-[#162221] text-lg sm:text-xl">
+            <h2 className="font-bold text-slate-900 text-lg sm:text-xl">
               Pertanyaan yang Sering Ditanyakan
             </h2>
           </div>
@@ -355,15 +411,15 @@ export default function HomePage() {
             {FAQS.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-2xl bg-[#EEF1F6] border border-[#9BB4D0] px-4 py-3"
+                className="group rounded-2xl bg-[#F7F9FC] border border-slate-200 px-4 py-3"
               >
-                <summary className="cursor-pointer font-display font-bold text-sm text-[#162221] list-none flex items-center justify-between gap-3">
+                <summary className="cursor-pointer font-bold text-sm text-slate-900 list-none flex items-center justify-between gap-3">
                   <span>{item.q}</span>
-                  <span className="text-[#658ABB] font-extrabold text-base group-open:rotate-45 transition-transform">
+                  <span className="text-[#2563EB] font-bold text-base group-open:rotate-45 transition-transform">
                     +
                   </span>
                 </summary>
-                <p className="mt-2 text-xs sm:text-sm font-semibold text-[#52636E] leading-relaxed">
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
                   {item.a}
                 </p>
               </details>
@@ -372,12 +428,16 @@ export default function HomePage() {
         </section>
 
         {/* Closing CTA */}
-        <section className="rounded-[22px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_5px_0_#52636E] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
-          <div>
-            <h3 className="font-display font-bold text-lg sm:text-xl">
+        <section className="rounded-[22px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <Gift className="h-3.5 w-3.5" />
+              Mulai Kebiasaan Belajar Positif
+            </div>
+            <h3 className="font-display font-semibold text-lg sm:text-xl">
               Siap membangun kebiasaan belajar fokus bersama keluarga?
             </h3>
-            <p className="text-xs sm:text-sm font-semibold text-[#D5DAE1] mt-1">
+            <p className="text-xs sm:text-sm text-slate-300">
               Buat akun Pelajar atau Orang Tua dalam hitungan detik dan mulai
               sesi pertamamu.
             </p>
@@ -385,13 +445,13 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <Link
               href="/register"
-              className="px-5 py-2.5 rounded-2xl bg-[#658ABB] hover:bg-[#52636E] text-white text-xs sm:text-sm font-extrabold shadow-[0_4px_0_#2E3B3C] transition text-center"
+              className="px-5 py-2.5 rounded-2xl bg-[#2563EB] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-[0_4px_0_#1E40AF] transition text-center"
             >
               Buat Akun Gratis
             </Link>
             <Link
               href="/login"
-              className="px-5 py-2.5 rounded-2xl bg-[#2E3B3C] hover:bg-[#52636E] border-2 border-[#52636E] text-white text-xs sm:text-sm font-extrabold transition text-center"
+              className="px-5 py-2.5 rounded-2xl bg-[#1F2F3D] hover:bg-slate-800 border-2 border-slate-700 text-white text-xs sm:text-sm font-bold transition text-center"
             >
               Masuk
             </Link>
@@ -401,19 +461,19 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 pt-2 w-full">
-        <div className="rounded-2xl bg-white/80 border border-[#9BB4D0] px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-[#52636E]">
+        <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-medium text-slate-600">
           <div className="flex items-center gap-2">
-            <span className="font-display font-bold text-[#162221] text-sm">
+            <span className="font-display font-semibold text-slate-900 text-sm">
               FokusKeluarga
             </span>
             <span>•</span>
             <span>Traspac Competition 2027</span>
           </div>
-          <div className="flex items-center gap-4 font-extrabold">
-            <Link href="/login" className="hover:text-[#162221] transition">
+          <div className="flex items-center gap-4 font-bold">
+            <Link href="/login" className="hover:text-slate-900 transition">
               Masuk
             </Link>
-            <Link href="/register" className="text-[#658ABB] hover:text-[#162221] transition">
+            <Link href="/register" className="text-[#2563EB] hover:underline transition">
               Daftar Sekarang
             </Link>
           </div>

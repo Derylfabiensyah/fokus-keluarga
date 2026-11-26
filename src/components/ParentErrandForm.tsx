@@ -40,13 +40,13 @@ export function ParentErrandForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-5 space-y-4"
+      className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-5 space-y-4"
     >
       <div>
-        <h2 className="font-display font-bold text-[#162221] text-base">
+        <h2 className="font-bold text-slate-900 text-base">
           Buat Suruhan Baru
         </h2>
-        <p className="text-xs font-semibold text-[#52636E] mt-0.5">
+        <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
           {studentIsFocusing
             ? 'Anak sedang fokus. Suruhan Normal otomatis masuk Antrean Jeda.'
             : 'Kirim tugas rumah untuk dikerjakan anak.'}
@@ -54,7 +54,7 @@ export function ParentErrandForm({
       </div>
 
       <div>
-        <label className="block text-xs font-extrabold text-[#162221] mb-1">
+        <label className="block text-xs font-bold text-slate-700 mb-1">
           Judul Suruhan
         </label>
         <input
@@ -63,12 +63,12 @@ export function ParentErrandForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Tolong angkat jemuran / beli galon"
-          className="w-full rounded-xl border-2 border-[#9BB4D0] bg-[#EEF1F6] px-3.5 py-2.5 text-xs font-semibold text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
+          className="w-full rounded-xl border-2 border-slate-200 bg-[#F7F9FC] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
         />
       </div>
 
       <div>
-        <label className="block text-xs font-extrabold text-[#162221] mb-1">
+        <label className="block text-xs font-bold text-slate-700 mb-1">
           Catatan Tambahan (opsional)
         </label>
         <input
@@ -76,7 +76,7 @@ export function ParentErrandForm({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Dikerjakan nanti pas jam jeda ya"
-          className="w-full rounded-xl border-2 border-[#9BB4D0] bg-[#EEF1F6] px-3.5 py-2.5 text-xs font-semibold text-[#162221] placeholder:text-[#52636E] focus:outline-none focus:ring-2 focus:ring-[#658ABB]"
+          className="w-full rounded-xl border-2 border-slate-200 bg-[#F7F9FC] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
         />
       </div>
 
@@ -84,10 +84,10 @@ export function ParentErrandForm({
         <button
           type="button"
           onClick={() => setPriority('NORMAL')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-extrabold transition cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold transition cursor-pointer ${
             priority === 'NORMAL'
-              ? 'bg-[#658ABB] text-white shadow-[0_4px_0_#2E3B3C]'
-              : 'bg-[#EEF1F6] text-[#162221] border-2 border-[#9BB4D0] hover:bg-[#D5DAE1]'
+              ? 'bg-[#2563EB] text-white shadow-[0_4px_0_#1E40AF]'
+              : 'bg-[#F7F9FC] text-slate-700 border-2 border-slate-200 hover:bg-slate-100'
           }`}
         >
           <Clock className="h-3.5 w-3.5" />
@@ -96,10 +96,10 @@ export function ParentErrandForm({
         <button
           type="button"
           onClick={() => setPriority('URGENT')}
-          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-extrabold transition cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold transition cursor-pointer ${
             priority === 'URGENT'
-              ? 'bg-[#52636E] text-white shadow-[0_4px_0_#2E3B3C]'
-              : 'bg-[#EEF1F6] text-[#52636E] border-2 border-[#9BB4D0] hover:bg-[#D5DAE1]'
+              ? 'bg-[#EF4444] text-white shadow-[0_4px_0_#B91C1C]'
+              : 'bg-[#FEE2E2]/60 text-[#991B1B] border-2 border-red-200 hover:bg-[#FEE2E2]'
           }`}
         >
           <AlertTriangle className="h-3.5 w-3.5" />
@@ -108,7 +108,7 @@ export function ParentErrandForm({
       </div>
 
       <div>
-        <label className="block text-xs font-extrabold text-[#162221] mb-1.5">
+        <label className="block text-xs font-bold text-slate-700 mb-1.5">
           Hukuman Jika Tidak Dikerjakan
         </label>
         <div className="grid grid-cols-4 gap-2">
@@ -117,10 +117,10 @@ export function ParentErrandForm({
               key={pts}
               type="button"
               onClick={() => setPenaltyPoints(pts)}
-              className={`py-2 rounded-full text-xs font-extrabold transition cursor-pointer ${
+              className={`py-2 rounded-full text-xs font-bold tabular-nums transition cursor-pointer ${
                 penaltyPoints === pts
-                  ? 'bg-[#52636E] text-white shadow-[0_2px_0_#2E3B3C]'
-                  : 'bg-[#EEF1F6] text-[#52636E] hover:bg-[#D5DAE1]'
+                  ? 'bg-[#EF4444] text-white shadow-[0_2px_0_#B91C1C]'
+                  : 'bg-[#FEE2E2]/60 text-[#991B1B] hover:bg-[#FEE2E2]'
               }`}
             >
               -{pts} Poin
@@ -132,7 +132,11 @@ export function ParentErrandForm({
       <button
         type="submit"
         disabled={busy}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#162221] hover:bg-[#2E3B3C] text-white font-extrabold py-3 text-xs sm:text-sm shadow-[0_4px_0_#52636E] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+        className={`w-full flex items-center justify-center gap-2 rounded-2xl text-white font-bold py-3 text-xs sm:text-sm active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer ${
+          priority === 'URGENT'
+            ? 'bg-[#EF4444] hover:bg-red-600 shadow-[0_4px_0_#B91C1C]'
+            : 'bg-[#16222B] hover:bg-slate-800 shadow-[0_4px_0_#0F172A]'
+        }`}
       >
         <Send className="h-4 w-4" />
         {priority === 'URGENT'
