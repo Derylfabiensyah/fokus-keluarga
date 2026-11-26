@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LogIn, Sparkles } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 
 export default function LoginPage() {
@@ -35,12 +35,6 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
-  }
-
-  function fillDemo(demoEmail: string) {
-    setEmail(demoEmail);
-    setPassword('demo1234');
-    setError(null);
   }
 
   return (
@@ -115,33 +109,6 @@ export default function LoginPage() {
             </Link>
           </p>
         </form>
-
-        <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_4px_0_#9BB4D0] p-4 space-y-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#162221] uppercase tracking-wide">
-            <Sparkles className="h-3.5 w-3.5 text-[#658ABB]" />
-            Akun Demo untuk Juri &amp; Pengujian
-          </div>
-          <p className="text-xs font-semibold text-[#52636E]">
-            Klik tombol di bawah untuk mengisi email &amp; sandi demo (
-            <code className="font-mono font-bold text-[#162221]">demo1234</code>):
-          </p>
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => fillDemo('pelajar@demo.id')}
-              className="rounded-xl bg-[#EEF1F6] border-2 border-[#9BB4D0] px-3 py-2 text-xs font-extrabold text-[#658ABB] hover:bg-[#D5DAE1] transition cursor-pointer"
-            >
-              Isi Akun Pelajar
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemo('ortu@demo.id')}
-              className="rounded-xl bg-[#EEF1F6] border-2 border-[#9BB4D0] px-3 py-2 text-xs font-extrabold text-[#2E3B3C] hover:bg-[#D5DAE1] transition cursor-pointer"
-            >
-              Isi Akun Orang Tua
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
