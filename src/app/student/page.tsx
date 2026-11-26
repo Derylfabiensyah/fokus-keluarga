@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -14,6 +14,8 @@ import {
   Inbox,
   Smartphone,
   ChevronRight,
+  KeyRound,
+  X,
 } from 'lucide-react';
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import {
@@ -52,7 +54,23 @@ export default function StudentDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showCodeDialog, setShowCodeDialog] = useState(false);
+  const codePopoverRef = useRef<HTMLDivElement>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!showCodeDialog) return;
+    function handleOutsideClick(e: MouseEvent) {
+      if (
+        codePopoverRef.current &&
+        !codePopoverRef.current.contains(e.target as Node)
+      ) {
+        setShowCodeDialog(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [showCodeDialog]);
 
   const loadAll = useCallback(async () => {
     try {
@@ -360,20 +378,73 @@ export default function StudentDashboardPage() {
               {statusData.streak} HR
             </div>
             {statusData.joinCode && (
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                title="Salin kode gabung untuk orang tua"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF1F6] hover:bg-[#D5DAE1] border-2 border-[#9BB4D0] text-[#52636E] text-[11px] mobile-land:text-[10px] font-mono font-extrabold transition cursor-pointer whitespace-nowrap"
-              >
-                <span className="hidden sm:inline mobile-land:hidden">KODE:</span>{' '}
-                {statusData.joinCode}
-                {copied ? (
-                  <Check className="h-3 w-3 text-[#658ABB]" />
-                ) : (
-                  <Copy className="h-3 w-3" />
+              <div ref={codePopoverRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowCodeDialog((v) => !v)}
+                  aria-expanded={showCodeDialog}
+                  title="Lihat kode gabung untuk orang tua"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 text-[11px] mobile-land:text-[10px] font-extrabold transition cursor-pointer whitespace-nowrap ${
+                    showCodeDialog
+                      ? 'bg-[#658ABB] border-[#658ABB] text-white'
+                      : 'bg-[#EEF1F6] hover:bg-[#D5DAE1] border-[#9BB4D0] text-[#52636E]'
+                  }`}
+                >
+                  <KeyRound className="h-3 w-3" />
+                  <span>Kode</span>
+                  <span className="hidden sm:inline mobile-land:hidden">Ortu</span>
+                </button>
+
+                {showCodeDialog && (
+                  <div
+                    role="dialog"
+                    aria-label="Kode Gabung Orang Tua"
+                    className="absolute right-0 top-full mt-2 z-40 w-64 rounded-2xl bg-white border-2 border-[#9BB4D0] shadow-[0_6px_0_#9BB4D0] p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-[#162221]">
+                        Kode Gabung Orang Tua
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Tutup dialog kode"
+                        onClick={() => setShowCodeDialog(false)}
+                        className="text-[#52636E] hover:text-[#162221] p-0.5 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="rounded-xl bg-[#EEF1F6] border border-[#9BB4D0] px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="font-mono text-base font-extrabold tracking-widest text-[#162221]">
+                        {statusData.joinCode}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyCode}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#658ABB] hover:bg-[#52636E] text-white text-[11px] font-extrabold shadow-[0_2px_0_#2E3B3C] cursor-pointer transition"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="h-3 w-3" />
+                            Tersalin
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            Salin
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <p className="text-[11px] font-semibold text-[#52636E] leading-snug">
+                      Masukkan kode ini di akun Orang Tua untuk terhubung ke
+                      ruang belajar.
+                    </p>
+                  </div>
                 )}
-              </button>
+              </div>
             )}
             <button
               type="button"
