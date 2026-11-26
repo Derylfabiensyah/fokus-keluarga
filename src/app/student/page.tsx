@@ -509,7 +509,9 @@ export default function StudentDashboardPage() {
 
             <div className="rounded-[22px] bg-white border-2 border-[#9BB4D0] shadow-[0_5px_0_#9BB4D0] p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#658ABB]" />
+                <div className="h-8 w-8 rounded-xl bg-[#D5DAE1] text-[#658ABB] flex items-center justify-center shrink-0">
+                  <Sparkles className="h-4 w-4" />
+                </div>
                 <h2 className="font-display font-bold text-[#162221] text-sm sm:text-base">
                   Apresiasi dari Orang Tua
                 </h2>
