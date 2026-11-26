@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Flame,
@@ -338,9 +339,13 @@ export default function StudentDashboardPage() {
         {/* Fixed Slim Floating Pill Top Bar */}
         <header className="shrink-0 rounded-3xl sm:rounded-full bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] mobile-land:shadow-[0_3px_0_#e2e8f0] px-4 mobile-land:px-3 py-2.5 mobile-land:py-1.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full bg-sky-500 text-white flex items-center justify-center font-display font-bold text-sm mobile-land:text-xs shadow-[0_3px_0_#0284c7] shrink-0">
-              FK
-            </div>
+            <Image
+              src="/mascot-kancil.jpg"
+              alt="Logo FokusKeluarga"
+              width={36}
+              height={36}
+              className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full object-cover border-2 border-slate-200 shadow-[0_2px_0_#cbd5e1] shrink-0"
+            />
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-display font-bold text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
                 FokusKeluarga

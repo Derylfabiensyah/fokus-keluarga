@@ -13,6 +13,11 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'id',
     icons: [
       {
+        src: '/mascot-kancil.jpg',
+        sizes: '1024x1024',
+        type: 'image/jpeg',
+      },
+      {
         src: '/icon.svg',
         sizes: 'any',
         type: 'image/svg+xml',

@@ -19,6 +19,10 @@ export const metadata: Metadata = {
   description:
     'Aplikasi sinkronisasi status fokus belajar, pemecah tugas kecil, dan antrean suruhan orang tua secara real-time.',
   manifest: '/manifest.webmanifest',
+  icons: {
+    icon: '/mascot-kancil.jpg',
+    apple: '/mascot-kancil.jpg',
+  },
 };
 
 export const viewport: Viewport = {
