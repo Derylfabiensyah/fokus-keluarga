@@ -130,9 +130,9 @@ export default function LoginPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-2xl bg-[#FEE2E2] border-2 border-[#EF4444] text-[#991B1B] text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
+                className="rounded-2xl bg-red-50 border-2 border-red-300 text-red-700 text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
               >
-                <AlertTriangle className="h-4 w-4 text-[#EF4444] shrink-0 mt-0.5" />
+                <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
@@ -168,7 +168,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold py-3 text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-[#1D4ED8] text-white font-bold py-3 text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
             >
               <LogIn className="h-4 w-4" />
               {loading ? 'Memproses...' : 'Masuk Sekarang'}
@@ -192,7 +192,7 @@ export default function LoginPage() {
                 <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
                 Uji Cepat Juri (Masuk 1 Klik)
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#047857] bg-[#D1FAE5] px-2.5 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#065F46] bg-[#D1FAE5] border border-[#10B981] px-2.5 py-0.5 rounded-full">
                 <CheckCircle2 className="h-3 w-3" />
                 Siap Demo
               </span>
@@ -210,7 +210,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => void handleOneClickDemo('ortu@demo.id')}
-                className="rounded-xl bg-[#FEF3C7] hover:bg-amber-200 border border-amber-300 px-3 py-2.5 text-xs font-bold text-[#92400E] transition cursor-pointer disabled:opacity-60"
+                className="rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#F59E0B] px-3 py-2.5 text-xs font-bold text-amber-800 transition cursor-pointer disabled:opacity-60"
               >
                 Masuk Demo Orang Tua (Ibu Sari)
               </button>

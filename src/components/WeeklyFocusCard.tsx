@@ -49,7 +49,7 @@ export function WeeklyFocusCard({
     <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-8 w-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
             <BarChart3 className="h-4 w-4" />
           </div>
           <div className="min-w-0">
@@ -64,7 +64,7 @@ export function WeeklyFocusCard({
           <span
             className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full tabular-nums ${
               goalMet
-                ? 'bg-[#D1FAE5] text-[#047857]'
+                ? 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]'
                 : 'bg-[#DBEAFE] text-[#1E40AF]'
             }`}
           >

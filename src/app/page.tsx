@@ -102,7 +102,7 @@ export default function HomePage() {
             </Link>
             <Link
               href="/register"
-              className="px-4 py-2 text-xs sm:text-sm font-bold bg-[#2563EB] hover:bg-blue-700 text-white rounded-full shadow-[0_3px_0_#1E40AF] transition"
+              className="px-4 py-2 text-xs sm:text-sm font-bold bg-blue-600 hover:bg-[#1D4ED8] text-white rounded-full shadow-[0_3px_0_#1E40AF] transition"
             >
               Daftar Sekarang
             </Link>
@@ -130,7 +130,7 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#2563EB] hover:bg-blue-500 text-white font-bold text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-[#1D4ED8] text-white font-bold text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition"
               >
                 Daftar Sekarang
                 <ArrowRight className="h-4 w-4" />
@@ -173,7 +173,7 @@ export default function HomePage() {
                 <p className="font-display text-lg font-semibold text-blue-400 tabular-nums leading-none">
                   18:42
                 </p>
-                <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2563EB] text-white">
+                <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200">
                   AKTIF
                 </span>
               </div>
@@ -193,7 +193,7 @@ export default function HomePage() {
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
                   Layar Ibu Sari
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] tabular-nums">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] tabular-nums">
                   Streak 3 Hr • 45 Poin
                 </span>
               </div>
@@ -209,7 +209,7 @@ export default function HomePage() {
         {/* 3 Core Features with Distinct Semantic Colors */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="rounded-[22px] bg-white p-6 border-2 border-slate-200 hover:border-blue-300 shadow-[0_5px_0_#e2e8f0] transition">
-            <div className="h-11 w-11 rounded-2xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center mb-4">
+            <div className="h-11 w-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4">
               <Clock className="h-5 w-5" />
             </div>
             <h2 className="font-bold text-slate-900 text-lg">
@@ -222,7 +222,7 @@ export default function HomePage() {
           </div>
 
           <div className="rounded-[22px] bg-white p-6 border-2 border-slate-200 hover:border-amber-300 shadow-[0_5px_0_#e2e8f0] transition">
-            <div className="h-11 w-11 rounded-2xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center mb-4">
+            <div className="h-11 w-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
               <BellRing className="h-5 w-5" />
             </div>
             <h2 className="font-bold text-slate-900 text-lg">
@@ -235,7 +235,7 @@ export default function HomePage() {
           </div>
 
           <div className="rounded-[22px] bg-white p-6 border-2 border-slate-200 hover:border-emerald-300 shadow-[0_5px_0_#e2e8f0] transition">
-            <div className="h-11 w-11 rounded-2xl bg-[#D1FAE5] text-[#059669] flex items-center justify-center mb-4">
+            <div className="h-11 w-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
               <ListChecks className="h-5 w-5" />
             </div>
             <h2 className="font-bold text-slate-900 text-lg">
@@ -261,7 +261,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] text-xs font-bold">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEE2E2] border border-[#EF4444] text-[#991B1B] text-xs font-bold">
                 Belajar Biasa di Rumah
               </div>
               <ul className="space-y-3">
@@ -277,17 +277,17 @@ export default function HomePage() {
               </ul>
             </div>
 
-            <div className="rounded-[22px] bg-[#16222B] border-2 border-[#10B981]/60 shadow-[0_5px_0_#0F172A] p-6 text-white space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#10B981]/20 border border-[#10B981]/50 text-emerald-300 text-xs font-bold">
+            <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D1FAE5] border border-[#10B981] text-[#065F46] text-xs font-bold">
                 Dengan FokusKeluarga
               </div>
               <ul className="space-y-3">
                 {SOLUTIONS.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-sm text-slate-200"
+                    className="flex items-start gap-2.5 text-sm text-slate-600"
                   >
-                    <CheckCircle2 className="h-4 w-4 text-[#10B981] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -428,16 +428,16 @@ export default function HomePage() {
         </section>
 
         {/* Closing CTA */}
-        <section className="rounded-[22px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-white">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+        <section className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_6px_0_#e2e8f0] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E]">
               <Gift className="h-3.5 w-3.5" />
               Mulai Kebiasaan Belajar Positif
             </div>
-            <h3 className="font-display font-semibold text-lg sm:text-xl">
+            <h3 className="font-display font-semibold text-lg sm:text-xl text-slate-900">
               Siap membangun kebiasaan belajar fokus bersama keluarga?
             </h3>
-            <p className="text-xs sm:text-sm text-slate-300">
+            <p className="text-xs sm:text-sm text-slate-600">
               Buat akun Pelajar atau Orang Tua dalam hitungan detik dan mulai
               sesi pertamamu.
             </p>
@@ -445,13 +445,13 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <Link
               href="/register"
-              className="px-5 py-2.5 rounded-2xl bg-[#2563EB] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold shadow-[0_4px_0_#1E40AF] transition text-center"
+              className="px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold shadow-[0_4px_0_#1E40AF] transition text-center"
             >
               Buat Akun Gratis
             </Link>
             <Link
               href="/login"
-              className="px-5 py-2.5 rounded-2xl bg-[#1F2F3D] hover:bg-slate-800 border-2 border-slate-700 text-white text-xs sm:text-sm font-bold transition text-center"
+              className="px-5 py-2.5 rounded-2xl bg-[#F7F9FC] hover:bg-slate-100 border-2 border-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition text-center"
             >
               Masuk
             </Link>

@@ -4,7 +4,24 @@
 
 :root {
   --background: #f7f9fc;
-  --foreground: #111827;
+  --foreground: #0f172a;
+  --canvas-main: #f7f9fc;
+  --surface-card: #ffffff;
+  --surface-border: #e2e8f0;
+  --surface-focus: #16222b;
+  --action-primary: #2563eb;
+  --action-primary-hover: #1d4ed8;
+  --semantic-amber: #f59e0b;
+  --semantic-amber-tint: #fef3c7;
+  --semantic-amber-ink: #92400e;
+  --semantic-emerald: #10b981;
+  --semantic-emerald-tint: #d1fae5;
+  --semantic-emerald-ink: #065f46;
+  --semantic-red: #ef4444;
+  --semantic-red-tint: #fee2e2;
+  --semantic-red-ink: #991b1b;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
 }
 
 @theme inline {

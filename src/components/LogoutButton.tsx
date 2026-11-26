@@ -42,7 +42,7 @@ export function LogoutButton({
           aria-modal="true"
           aria-label="Konfirmasi keluar akun"
           onClick={() => !pending && setOpen(false)}
-          className="fixed inset-0 z-50 bg-[#16222B]/55 backdrop-blur-[1px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -70,7 +70,7 @@ export function LogoutButton({
                 type="button"
                 disabled={pending}
                 onClick={() => void handleConfirm()}
-                className="rounded-xl bg-[#EF4444] hover:bg-red-600 text-white py-2 text-xs font-bold shadow-[0_3px_0_#B91C1C] cursor-pointer transition disabled:opacity-60"
+                className="rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold shadow-[0_3px_0_#991B1B] cursor-pointer transition disabled:opacity-60"
               >
                 {pending ? 'Keluar...' : 'Ya, Keluar'}
               </button>

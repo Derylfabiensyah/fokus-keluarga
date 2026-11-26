@@ -123,7 +123,7 @@ export function MicroTaskList({
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white px-3 py-1.5 text-xs font-bold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-xl bg-blue-600 hover:bg-[#1D4ED8] text-white px-3 py-1.5 text-xs font-bold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition cursor-pointer whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             {showForm ? 'Tutup' : 'Baru'}
@@ -154,7 +154,7 @@ export function MicroTaskList({
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-[#2563EB] text-white py-2 text-xs font-bold shadow-[0_3px_0_#1E40AF] hover:bg-blue-700 disabled:opacity-60 transition cursor-pointer"
+            className="w-full rounded-xl bg-blue-600 hover:bg-[#1D4ED8] text-white py-2 text-xs font-bold shadow-[0_3px_0_#1E40AF] disabled:opacity-60 transition cursor-pointer"
           >
             Simpan Tugas &amp; Langkah Kecil
           </button>
@@ -212,7 +212,7 @@ export function MicroTaskList({
                   <span
                     className={`text-sm font-bold ${
                       task.isDone
-                        ? 'line-through text-[#047857]'
+                        ? 'line-through text-[#065F46]'
                         : 'text-slate-900'
                     }`}
                   >
@@ -238,7 +238,7 @@ export function MicroTaskList({
                       onClick={() => onToggleStep(task.id, step.id, !step.isDone)}
                       className={`flex items-center gap-2 w-full text-left text-xs rounded-xl px-2.5 py-1.5 border transition cursor-pointer ${
                         step.isDone
-                          ? 'bg-[#D1FAE5] border-emerald-200 text-[#047857] font-bold'
+                          ? 'bg-[#D1FAE5] border-[#10B981]/50 text-[#065F46] font-bold'
                           : 'bg-white border-slate-200 text-slate-700 font-medium hover:border-[#2563EB]'
                       }`}
                     >

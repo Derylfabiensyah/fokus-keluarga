@@ -35,27 +35,27 @@ type RewardsStatusResponse = {
 const EARN_WAYS = [
   {
     badge: '+15 Poin',
-    badgeClass: 'bg-[#DBEAFE] text-[#1E40AF]',
+    badgeClass: 'bg-[#DBEAFE] border border-[#2563EB]/40 text-[#1E40AF]',
     title: 'Selesaikan Sesi Fokus',
     desc: 'Nyalakan timer belajar dan selesaikan hingga tuntas tanpa membatalkan di tengah jalan.',
     icon: Timer,
-    iconBox: 'bg-[#DBEAFE] text-[#2563EB]',
+    iconBox: 'bg-blue-100 text-blue-600',
   },
   {
     badge: '+10 Poin',
-    badgeClass: 'bg-[#D1FAE5] text-[#047857]',
+    badgeClass: 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]',
     title: 'Bantu Antrean Jeda Ortu',
     desc: 'Kerjakan titipan suruhan rumah setelah sesi belajarmu selesai untuk bonus konsistensi.',
     icon: CheckCircle2,
-    iconBox: 'bg-[#D1FAE5] text-[#059669]',
+    iconBox: 'bg-emerald-100 text-emerald-600',
   },
   {
     badge: 'Streak Harian',
-    badgeClass: 'bg-[#FEF3C7] text-[#92400E]',
+    badgeClass: 'bg-amber-100 border border-[#F59E0B] text-amber-800',
     title: 'Jaga Ritme Belajar Tiap Hari',
     desc: 'Selesaikan minimal 1 sesi fokus setiap hari untuk menjaga nyala streak agar tidak putus.',
     icon: Flame,
-    iconBox: 'bg-[#FEF3C7] text-[#D97706]',
+    iconBox: 'bg-amber-100 text-amber-600',
   },
 ];
 
@@ -164,7 +164,7 @@ export default function StudentRewardsPage() {
         </p>
         <Link
           href="/student"
-          className="px-4 py-2 rounded-full bg-[#2563EB] text-white text-xs font-bold"
+          className="px-4 py-2 rounded-full bg-blue-600 hover:bg-[#1D4ED8] text-white text-xs font-bold"
         >
           Kembali ke Fokus
         </Link>
@@ -186,16 +186,16 @@ export default function StudentRewardsPage() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/student"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] mobile-land:text-[10px] font-bold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 hover:bg-[#1D4ED8] text-white text-[11px] mobile-land:text-[10px] font-bold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition whitespace-nowrap"
             >
               <ArrowLeft className="h-3 w-3" />
               Kembali ke Fokus
             </Link>
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] border-2 border-[#F59E0B] text-[#92400E] text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
               <Trophy className="h-3 w-3" />
               {statusData.points} POIN
             </div>
-            <div className="hidden sm:inline-flex mobile-land:hidden items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border-2 border-amber-300 text-amber-800 text-[11px] font-bold tabular-nums whitespace-nowrap">
+            <div className="hidden sm:inline-flex mobile-land:hidden items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 text-[11px] font-bold tabular-nums whitespace-nowrap">
               <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
               {statusData.streak} HR
             </div>
@@ -204,7 +204,7 @@ export default function StudentRewardsPage() {
         </header>
 
         {toast && (
-          <div className="shrink-0 rounded-2xl bg-[#16222B] border-2 border-[#2563EB] text-white text-xs sm:text-sm font-semibold px-4 py-2 shadow-[0_4px_0_#1E3A5F]">
+          <div className="shrink-0 rounded-2xl bg-white border-2 border-[#2563EB] text-slate-900 text-xs sm:text-sm font-semibold px-4 py-2 shadow-[0_4px_0_#DBEAFE]">
             {toast}
           </div>
         )}
@@ -248,7 +248,7 @@ export default function StudentRewardsPage() {
                     {targetPct}%
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[#16222B] overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[#1F2F3D] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-[#F59E0B] transition-all duration-300"
                     style={{ width: `${targetPct}%` }}
@@ -315,7 +315,7 @@ export default function StudentRewardsPage() {
                 </div>
                 <Link
                   href="/student"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold shadow-[0_3px_0_#1E40AF] transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-[0_3px_0_#1E40AF] transition"
                 >
                   <Timer className="h-3.5 w-3.5" />
                   Mulai Sesi Fokus

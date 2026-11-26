@@ -52,22 +52,22 @@ const STATUS_BADGE: Record<
 > = {
   FOCUSING: {
     label: 'SEDANG FOKUS BELAJAR',
-    badgeClass: 'bg-[#2563EB] text-white',
+    badgeClass: 'bg-blue-500/25 border border-blue-400/40 text-blue-200',
     helper: 'Sebaiknya titipkan suruhan ke Antrean Jeda agar tidak memotong fokus.',
   },
   PAUSED: {
     label: 'DIJEDA (URUSAN MENDESAK)',
-    badgeClass: 'bg-[#F59E0B] text-slate-950',
+    badgeClass: 'bg-amber-500/20 border border-amber-400/40 text-amber-300',
     helper: 'Anak menjeda sesi fokus sementara untuk menangani urusan mendesak.',
   },
   AVAILABLE: {
     label: 'TERSEDIA / SEDANG JEDA',
-    badgeClass: 'bg-[#10B981] text-white',
+    badgeClass: 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300',
     helper: 'Anak sedang tidak dalam sesi fokus dan siap mengerjakan antrean.',
   },
   OFFLINE: {
     label: 'OFFLINE',
-    badgeClass: 'bg-slate-700 text-slate-200',
+    badgeClass: 'bg-slate-700/80 border border-slate-600 text-slate-300',
     helper: 'Belum ada aktivitas fokus dalam 5 menit terakhir.',
   },
 };
@@ -281,7 +281,7 @@ export default function ParentDashboardPage() {
             ).
           </p>
           {toast && (
-            <div className="rounded-2xl bg-[#FEE2E2] border-2 border-[#EF4444] text-[#991B1B] text-xs font-semibold px-3.5 py-2.5">
+            <div className="rounded-2xl bg-red-50 border-2 border-red-300 text-red-700 text-xs font-semibold px-3.5 py-2.5">
               {toast}
             </div>
           )}
@@ -297,7 +297,7 @@ export default function ParentDashboardPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-2xl bg-[#2563EB] hover:bg-blue-700 text-white py-3 text-sm font-bold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 cursor-pointer"
+              className="w-full rounded-2xl bg-blue-600 hover:bg-[#1D4ED8] text-white py-3 text-sm font-bold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 cursor-pointer"
             >
               Gabung Sekarang
             </button>
@@ -336,7 +336,7 @@ export default function ParentDashboardPage() {
         </header>
 
         {toast && (
-          <div className="shrink-0 rounded-2xl bg-[#16222B] border-2 border-[#2563EB] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 shadow-[0_4px_0_#1E3A5F]">
+          <div className="shrink-0 rounded-2xl bg-white border-2 border-[#2563EB] text-slate-900 text-xs sm:text-sm font-semibold px-4 py-2.5 shadow-[0_4px_0_#DBEAFE]">
             {toast}
           </div>
         )}
@@ -404,9 +404,9 @@ export default function ParentDashboardPage() {
               type="button"
               disabled={busy}
               onClick={() => void handleSendAppreciation(QUICK_APPRECIATIONS[0])}
-              className="hidden mobile-land:flex items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] hover:bg-amber-400 text-slate-950 py-2 text-xs font-bold shadow-[0_3px_0_#B45309] active:translate-y-0.5 cursor-pointer"
+              className="hidden mobile-land:flex items-center justify-center gap-1.5 rounded-xl bg-[#FEF3C7] hover:bg-amber-200 text-[#92400E] py-2 text-xs font-bold shadow-[0_3px_0_#D97706] active:translate-y-0.5 cursor-pointer"
             >
-              <Heart className="h-3.5 w-3.5 fill-slate-950" />
+              <Heart className="h-3.5 w-3.5 fill-[#92400E]" />
               Kirim Semangat Cepat
             </button>
           </section>
@@ -432,8 +432,8 @@ export default function ParentDashboardPage() {
                   <span
                     className={`text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
                       statusData.queuedErrands.length === 0
-                        ? 'bg-[#D1FAE5] text-[#047857]'
-                        : 'bg-[#FEF3C7] text-[#92400E]'
+                        ? 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]'
+                        : 'bg-amber-100 border border-[#F59E0B] text-amber-800'
                     }`}
                   >
                     {statusData.queuedErrands.length} Menunggu
@@ -441,9 +441,9 @@ export default function ParentDashboardPage() {
                 </div>
 
                 {statusData.queuedErrands.length === 0 ? (
-                  <div className="rounded-2xl bg-[#D1FAE5]/45 border border-emerald-200 p-3.5 text-center space-y-1">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#047857]">
-                      <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+                  <div className="rounded-2xl bg-[#D1FAE5]/40 border border-[#10B981]/40 p-3.5 text-center space-y-1">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#065F46]">
+                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
                       Semua Suruhan Beres
                     </div>
                     <p className="text-xs text-slate-600">
@@ -465,7 +465,7 @@ export default function ParentDashboardPage() {
                                 <span
                                   className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                                     errand.priority === 'URGENT'
-                                      ? 'bg-[#EF4444] text-white'
+                                      ? 'bg-[#FEE2E2] border border-[#EF4444] text-[#991B1B]'
                                       : 'bg-[#DBEAFE] text-[#1E40AF]'
                                   }`}
                                 >
@@ -473,7 +473,7 @@ export default function ParentDashboardPage() {
                                     ? 'Mendesak'
                                     : 'Antrean Jeda'}
                                 </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] tabular-nums">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 tabular-nums">
                                   PENALTI -{penalty} POIN
                                 </span>
                               </div>
@@ -501,7 +501,7 @@ export default function ParentDashboardPage() {
                             type="button"
                             disabled={busy}
                             onClick={() => void handleMissErrand(errand.id, penalty)}
-                            className="w-full rounded-xl bg-[#EF4444] hover:bg-red-600 text-white py-2 text-xs font-bold tabular-nums shadow-[0_3px_0_#B91C1C] active:translate-y-0.5 transition cursor-pointer"
+                            className="w-full rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold tabular-nums shadow-[0_3px_0_#991B1B] active:translate-y-0.5 transition cursor-pointer"
                           >
                             Tidak Dikerjakan (-{penalty} Poin)
                           </button>
@@ -512,9 +512,9 @@ export default function ParentDashboardPage() {
                 )}
               </div>
 
-              <div className="rounded-[22px] bg-white border-2 border-amber-200 shadow-[0_5px_0_#FDE68A] p-5 space-y-3">
+              <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-5 space-y-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+                  <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
                     <Heart className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
                   </div>
                   <h2 className="font-bold text-slate-900 text-base">
@@ -528,7 +528,7 @@ export default function ParentDashboardPage() {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleSendAppreciation(msg)}
-                      className="rounded-full bg-[#FEF3C7]/60 border border-amber-300 px-3 py-1 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7] transition cursor-pointer"
+                      className="rounded-full bg-white hover:bg-amber-50 border border-amber-300 px-3 py-1 text-xs font-bold text-amber-800 transition cursor-pointer"
                     >
                       {msg}
                     </button>
@@ -546,12 +546,12 @@ export default function ParentDashboardPage() {
                     value={customMessage}
                     onChange={(e) => setCustomMessage(e.target.value)}
                     placeholder="Tulis pesan singkat..."
-                    className="flex-1 rounded-xl border-2 border-slate-200 bg-[#F7F9FC] px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#F59E0B]"
+                    className="flex-1 rounded-xl border-2 border-slate-200 bg-[#F7F9FC] px-3 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB]"
                   />
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-amber-600 text-slate-950 text-xs font-bold shadow-[0_3px_0_#B45309] active:translate-y-0.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 cursor-pointer"
                   >
                     Kirim
                   </button>

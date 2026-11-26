@@ -414,14 +414,14 @@ export default function StudentDashboardPage() {
             <Link
               href="/student/rewards"
               title="Buka detail poin & Toko Hadiah Keluarga"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] hover:bg-[#F59E0B] border-2 border-[#F59E0B] text-[#92400E] hover:text-white text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer"
             >
               <Trophy className="h-3 w-3" />
               <span>{statusData.points} POIN</span>
               <span className="hidden md:inline mobile-land:hidden">• Hadiah</span>
               <ChevronRight className="h-3 w-3" />
             </Link>
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border-2 border-amber-300 text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
+            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
               <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
               {statusData.streak} HR
             </div>
@@ -499,7 +499,7 @@ export default function StudentDashboardPage() {
         </header>
 
         {toast && (
-          <div className="shrink-0 rounded-2xl bg-[#16222B] border-2 border-[#2563EB] text-white text-xs sm:text-sm font-semibold px-4 py-2 shadow-[0_4px_0_#1E3A5F]">
+          <div className="shrink-0 rounded-2xl bg-white border-2 border-[#2563EB] text-slate-900 text-xs sm:text-sm font-semibold px-4 py-2 shadow-[0_4px_0_#DBEAFE]">
             {toast}
           </div>
         )}
@@ -520,28 +520,28 @@ export default function StudentDashboardPage() {
             {nextReward && (
               <Link
                 href="/student/rewards"
-                className="hidden lg:block mobile-land:hidden rounded-[22px] bg-[#FEF3C7] border-2 border-[#F59E0B] shadow-[0_5px_0_#D97706] p-4 space-y-2.5 hover:brightness-[0.98] transition"
+                className="hidden lg:block mobile-land:hidden rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] hover:border-amber-300 p-4 space-y-2.5 transition"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="h-7 w-7 rounded-lg bg-[#F59E0B] text-white flex items-center justify-center shrink-0">
+                    <div className="h-7 w-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                       <Gift className="h-4 w-4" />
                     </div>
-                    <span className="font-bold text-sm text-[#92400E]">
+                    <span className="font-bold text-sm text-slate-900">
                       Target Hadiah
                     </span>
                   </div>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-white/80 text-[#92400E] tabular-nums">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 tabular-nums">
                     {statusData.points}/{nextReward.costPoints} Poin
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-amber-200 overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-[#F59E0B] transition-all duration-300"
                     style={{ width: `${targetPct}%` }}
                   />
                 </div>
-                <p className="text-xs font-semibold text-[#92400E] leading-snug">
+                <p className="text-xs font-semibold text-slate-600 leading-snug">
                   {pointsShort === 0
                     ? `Poinmu sudah cukup untuk "${nextReward.title}"! Klik untuk tukar ›`
                     : `Tinggal ${pointsShort} poin lagi untuk "${nextReward.title}" ›`}
@@ -582,7 +582,7 @@ export default function StudentDashboardPage() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="h-8 w-8 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+                    <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
                       <Inbox className="h-4 w-4" />
                     </div>
                     <h2 className="font-bold text-slate-900 text-base leading-tight">
@@ -592,8 +592,8 @@ export default function StudentDashboardPage() {
                   <span
                     className={`text-xs font-bold px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
                       normalErrands.length === 0
-                        ? 'bg-[#D1FAE5] text-[#047857]'
-                        : 'bg-[#FEF3C7] text-[#92400E]'
+                        ? 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]'
+                        : 'bg-amber-100 border border-[#F59E0B] text-amber-800'
                     }`}
                   >
                     {normalErrands.length} Menunggu
@@ -608,9 +608,9 @@ export default function StudentDashboardPage() {
                 )}
 
                 {normalErrands.length === 0 ? (
-                  <div className="rounded-2xl bg-[#D1FAE5]/45 border border-emerald-200 p-4 text-center space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#047857]">
-                      <ShieldCheck className="h-4 w-4 text-[#10B981]" />
+                  <div className="rounded-2xl bg-[#D1FAE5]/40 border border-[#10B981]/40 p-4 text-center space-y-1.5">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#065F46]">
+                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
                       Status Aman • Bebas Gangguan
                     </div>
                     <p className="text-xs sm:text-sm text-slate-600">
@@ -634,7 +634,7 @@ export default function StudentDashboardPage() {
                               {errand.note}
                             </p>
                           )}
-                          <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] tabular-nums">
+                          <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] border border-[#EF4444] text-[#991B1B] tabular-nums">
                             TERLEWAT: -{errand.penaltyPoints ?? 10} POIN
                           </span>
                         </div>
@@ -642,7 +642,7 @@ export default function StudentDashboardPage() {
                           type="button"
                           disabled={busy}
                           onClick={() => void handleCompleteErrand(errand.id)}
-                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#10B981] hover:bg-emerald-600 text-white py-2 text-xs font-bold shadow-[0_3px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+                          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2 text-xs font-bold shadow-[0_3px_0_#047857] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Tandai Selesai (+10 Poin)
@@ -655,10 +655,10 @@ export default function StudentDashboardPage() {
             </div>
 
             {/* Warm Appreciation Card (Balanced 2-col layout) */}
-            <div className="rounded-[22px] bg-white border-2 border-amber-200 shadow-[0_5px_0_#FDE68A] p-4 sm:p-5 space-y-3">
+            <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
+                  <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                     <Sparkles className="h-4 w-4" />
                   </div>
                   <h2 className="font-bold text-slate-900 text-base">
@@ -668,7 +668,7 @@ export default function StudentDashboardPage() {
                 {nextReward && (
                   <Link
                     href="/student/rewards"
-                    className="lg:hidden mobile-land:inline-flex inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] tabular-nums"
+                    className="lg:hidden mobile-land:inline-flex inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 tabular-nums"
                   >
                     <Gift className="h-3 w-3" />
                     {pointsShort === 0

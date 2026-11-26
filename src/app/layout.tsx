@@ -41,7 +41,7 @@ export default function RootLayout({
       lang="id"
       className={`${fredoka.variable} ${jakarta.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F7F9FC] text-[#111827] font-sans">
+      <body className="min-h-full flex flex-col bg-[#F7F9FC] text-[#0F172A] font-sans">
         {children}
       </body>
     </html>

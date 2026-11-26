@@ -86,7 +86,7 @@ export function ParentErrandForm({
           onClick={() => setPriority('NORMAL')}
           className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold transition cursor-pointer ${
             priority === 'NORMAL'
-              ? 'bg-[#2563EB] text-white shadow-[0_4px_0_#1E40AF]'
+              ? 'bg-blue-600 text-white shadow-[0_4px_0_#1E40AF]'
               : 'bg-[#F7F9FC] text-slate-700 border-2 border-slate-200 hover:bg-slate-100'
           }`}
         >
@@ -98,8 +98,8 @@ export function ParentErrandForm({
           onClick={() => setPriority('URGENT')}
           className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl text-xs font-bold transition cursor-pointer ${
             priority === 'URGENT'
-              ? 'bg-[#EF4444] text-white shadow-[0_4px_0_#B91C1C]'
-              : 'bg-[#FEE2E2]/60 text-[#991B1B] border-2 border-red-200 hover:bg-[#FEE2E2]'
+              ? 'bg-red-600 text-white shadow-[0_4px_0_#991B1B]'
+              : 'bg-red-50 text-red-700 border-2 border-red-200 hover:bg-[#FEE2E2]'
           }`}
         >
           <AlertTriangle className="h-3.5 w-3.5" />
@@ -119,8 +119,8 @@ export function ParentErrandForm({
               onClick={() => setPenaltyPoints(pts)}
               className={`py-2 rounded-full text-xs font-bold tabular-nums transition cursor-pointer ${
                 penaltyPoints === pts
-                  ? 'bg-[#EF4444] text-white shadow-[0_2px_0_#B91C1C]'
-                  : 'bg-[#FEE2E2]/60 text-[#991B1B] hover:bg-[#FEE2E2]'
+                  ? 'bg-red-600 text-white shadow-[0_2px_0_#991B1B]'
+                  : 'bg-red-50 border border-red-200 text-[#991B1B] hover:bg-[#FEE2E2]'
               }`}
             >
               -{pts} Poin
@@ -134,8 +134,8 @@ export function ParentErrandForm({
         disabled={busy}
         className={`w-full flex items-center justify-center gap-2 rounded-2xl text-white font-bold py-3 text-xs sm:text-sm active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer ${
           priority === 'URGENT'
-            ? 'bg-[#EF4444] hover:bg-red-600 shadow-[0_4px_0_#B91C1C]'
-            : 'bg-[#16222B] hover:bg-slate-800 shadow-[0_4px_0_#0F172A]'
+            ? 'bg-red-600 hover:bg-red-700 shadow-[0_4px_0_#991B1B]'
+            : 'bg-blue-600 hover:bg-[#1D4ED8] shadow-[0_4px_0_#1E40AF]'
         }`}
       >
         <Send className="h-4 w-4" />
