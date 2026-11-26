@@ -8,7 +8,6 @@ import {
   Trophy,
   Copy,
   Check,
-  LogOut,
   Sparkles,
   CheckCircle2,
   Inbox,
@@ -25,6 +24,7 @@ import {
 import { MicroTaskList, type StudyTaskItem } from '@/components/MicroTaskList';
 import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import { LogoutButton } from '@/components/LogoutButton';
 
 type FamilyStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
@@ -446,14 +446,7 @@ export default function StudentDashboardPage() {
                 )}
               </div>
             )}
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-[#9BB4D0] bg-white text-[#52636E] hover:bg-[#EEF1F6] text-[11px] mobile-land:text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
-            >
-              <LogOut className="h-3 w-3" />
-              <span className="hidden sm:inline mobile-land:hidden">Keluar</span>
-            </button>
+            <LogoutButton onConfirm={handleLogout} />
           </div>
         </header>
 

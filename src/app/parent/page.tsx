@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  LogOut,
   Heart,
   Trash2,
   CheckCircle2,
@@ -14,6 +13,7 @@ import { ParentErrandForm } from '@/components/ParentErrandForm';
 import type { ErrandItem } from '@/components/UrgentBanner';
 import { FamilyRewardsCard } from '@/components/FamilyRewardsCard';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import { LogoutButton } from '@/components/LogoutButton';
 
 type ParentStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
@@ -329,14 +329,7 @@ export default function ParentDashboardPage() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 mobile-land:py-1 rounded-full border-2 border-[#9BB4D0] bg-white text-[#52636E] hover:bg-[#EEF1F6] text-xs mobile-land:text-[10px] font-extrabold cursor-pointer shrink-0"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Keluar
-          </button>
+          <LogoutButton onConfirm={handleLogout} />
         </header>
 
         {toast && (
