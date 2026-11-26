@@ -22,6 +22,7 @@ export function FocusBuddyMascot({
         alt="Maskot Focus Buddy Kancil dan Semut"
         width={size}
         height={size}
+        unoptimized
         className="w-full h-full object-cover"
       />
     </div>

@@ -344,6 +344,7 @@ export default function StudentDashboardPage() {
               alt="Logo FokusKeluarga"
               width={36}
               height={36}
+              unoptimized
               className="h-9 w-9 mobile-land:h-7 mobile-land:w-7 rounded-full object-cover border-2 border-slate-200 shadow-[0_2px_0_#cbd5e1] shrink-0"
             />
             <div className="flex items-center gap-2 min-w-0">
