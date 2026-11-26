@@ -348,7 +348,7 @@ export default function ParentDashboardPage() {
         {/* Responsive wrapper: Portrait/Desktop flows vertically; Mobile Landscape switches to Fixed Left Monitor + Scrollable Right Panel */}
         <div className="space-y-5 mobile-land:space-y-0 mobile-land:flex-1 mobile-land:min-h-0 mobile-land:flex mobile-land:flex-row mobile-land:gap-3.5">
           {/* Dark Hero Live Monitor (Top in Portrait/Desktop, Fixed Left in Mobile Landscape) */}
-          <section className="rounded-[24px] mobile-land:rounded-[18px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_6px_0_#52636E] mobile-land:shadow-[0_4px_0_#52636E] p-5 sm:p-6 mobile-land:p-3.5 text-white flex flex-col lg:flex-row mobile-land:flex-col lg:items-center mobile-land:items-stretch justify-between gap-4 mobile-land:gap-2.5 mobile-land:w-[265px] mobile-land:shrink-0 mobile-land:overflow-y-auto">
+          <section className="rounded-[24px] mobile-land:rounded-[18px] bg-[#162221] border-2 border-[#658ABB] shadow-[0_6px_0_#52636E] mobile-land:shadow-[0_4px_0_#52636E] p-5 sm:p-6 mobile-land:p-3.5 text-white flex flex-col lg:flex-row mobile-land:flex-col lg:items-center mobile-land:items-stretch justify-between gap-4 mobile-land:gap-2.5 mobile-land:w-[265px] mobile-land:shrink-0 mobile-land:overflow-y-auto no-scrollbar">
             <div className="flex items-start sm:items-center mobile-land:items-start gap-3.5">
               <div className="mobile-land:hidden">
                 <FocusBuddyMascot size={54} darkBg />
@@ -416,7 +416,7 @@ export default function ParentDashboardPage() {
           </section>
 
           {/* 3-Column Board (Desktop) / Single Column (Portrait) / Scrollable Right Panel (Mobile Landscape) */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 mobile-land:grid-cols-1 gap-5 mobile-land:gap-3.5 items-start mobile-land:flex-1 mobile-land:min-w-0 mobile-land:h-full mobile-land:overflow-y-auto mobile-land:pr-1 mobile-land:pb-3">
+          <div className="grid grid-cols-1 lg:grid-cols-3 mobile-land:grid-cols-1 gap-5 mobile-land:gap-3.5 items-start mobile-land:flex-1 mobile-land:min-w-0 mobile-land:h-full mobile-land:overflow-y-auto no-scrollbar mobile-land:pr-1 mobile-land:pb-3">
             {/* Column 1: Create New Errand */}
             <div>
               <ParentErrandForm

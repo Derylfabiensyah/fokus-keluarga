@@ -390,7 +390,7 @@ export default function StudentDashboardPage() {
         {/* Fixed Left Focus Tower + Scrollable Right Quest Panel */}
         <div className="flex-1 min-h-0 flex flex-row gap-3 sm:gap-4 lg:gap-6">
           {/* Fixed Left Focus Tower */}
-          <aside className="w-[260px] sm:w-[275px] md:w-[300px] lg:w-[360px] mobile-land:w-[270px] shrink-0 h-full overflow-y-auto pb-2">
+          <aside className="w-[260px] sm:w-[275px] md:w-[300px] lg:w-[360px] mobile-land:w-[270px] shrink-0 h-full overflow-y-auto no-scrollbar pb-2">
             <FocusTimerCard
               activeSession={statusData.activeSession}
               tasks={tasks}
@@ -401,7 +401,7 @@ export default function StudentDashboardPage() {
           </aside>
 
           {/* Independently Scrollable Right Panel (No Filter Pills) */}
-          <main className="flex-1 min-w-0 h-full overflow-y-auto pr-1 pb-4 space-y-4 mobile-land:space-y-3">
+          <main className="flex-1 min-w-0 h-full overflow-y-auto no-scrollbar pr-1 pb-4 space-y-4 mobile-land:space-y-3">
             <UrgentBanner
               urgentErrands={statusData.urgentErrands}
               hasActiveSession={statusData.activeSession?.status === 'ACTIVE'}
