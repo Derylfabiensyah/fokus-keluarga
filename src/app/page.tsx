@@ -265,7 +265,7 @@ export default function HomePage() {
         </section>
 
         {/* How It Works (3 Steps) */}
-        <section className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
+        <section id="cara-kerja" className="scroll-mt-6 rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-bold text-slate-900 text-lg sm:text-xl">
               Cara Kerja dalam 3 Langkah
@@ -297,7 +297,7 @@ export default function HomePage() {
         </section>
 
         {/* 2-Role Breakdown */}
-        <section className="space-y-4">
+        <section id="fitur" className="scroll-mt-6 space-y-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
               Dua Peran, Satu Ritme
@@ -365,7 +365,7 @@ export default function HomePage() {
         </section>
 
         {/* FAQ */}
-        <section className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
+        <section id="faq" className="scroll-mt-6 rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
               <HelpCircle className="h-5 w-5" />
@@ -428,23 +428,88 @@ export default function HomePage() {
       </main>
 
       {/* Footer */}
-      <footer className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 pt-2 w-full">
-        <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-medium text-slate-600">
-          <div className="flex items-center gap-2.5">
-            <BrandMascot2D size={32} />
-            <span className="font-display font-semibold text-slate-900 text-sm">
-              FokusKeluarga
-            </span>
-            <span>•</span>
-            <span>Traspac Competition 2027</span>
+      <footer className="w-full bg-[#16222B] text-white border-t-2 border-[#2563EB]/40 mt-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div className="md:col-span-5 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <BrandMascot2D size={36} />
+                <span className="font-display font-semibold text-white text-lg tracking-tight">
+                  FokusKeluarga
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-sm">
+                Platform sinkronisasi fokus belajar pelajar dan komunikasi
+                keluarga secara real-time tanpa memutus konsentrasi.
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-[#1F2F3D] border border-slate-700 text-blue-300">
+                Kancil &amp; Semut • Pelajar ↔ Orang Tua
+              </span>
+            </div>
+
+            <div className="md:col-span-4 space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Fitur &amp; Panduan
+              </h4>
+              <ul className="space-y-2 text-sm text-slate-300">
+                <li>
+                  <a href="#cara-kerja" className="hover:text-white transition">
+                    Cara Kerja 3 Langkah
+                  </a>
+                </li>
+                <li>
+                  <a href="#fitur" className="hover:text-white transition">
+                    Ruang Pelajar &amp; Dashboard Orang Tua
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq" className="hover:text-white transition">
+                    Pertanyaan Umum (FAQ)
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="md:col-span-3 space-y-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Akses Cepat
+              </h4>
+              <ul className="space-y-2 text-sm text-slate-300">
+                <li>
+                  <Link href="/login" className="hover:text-white transition">
+                    Masuk Akun
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/register"
+                    className="text-amber-300 hover:text-amber-200 font-semibold transition"
+                  >
+                    Daftar Keluarga Baru
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/student" className="hover:text-white transition">
+                    Ruang Pelajar
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/parent" className="hover:text-white transition">
+                    Dashboard Orang Tua
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div className="flex items-center gap-4 font-bold">
-            <Link href="/login" className="hover:text-slate-900 transition">
-              Masuk
-            </Link>
-            <Link href="/register" className="text-[#2563EB] hover:underline transition">
-              Daftar Sekarang
-            </Link>
+
+          <div className="border-t border-slate-700/80 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <span>
+              &copy; 2027 FokusKeluarga. Kebiasaan belajar positif bersama
+              keluarga.
+            </span>
+            <span className="font-semibold text-slate-300">
+              Traspac Competition 2027
+            </span>
           </div>
         </div>
       </footer>
