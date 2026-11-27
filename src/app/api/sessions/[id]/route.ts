@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
-import { pauseFocusSession, resumeFocusSession } from '@/lib/domain/focus';
+import {
+  pauseFocusSession,
+  resumeFocusSession,
+  evaluateSessionCompletion,
+} from '@/lib/domain/focus';
 import { calculatePointsAndStreak } from '@/lib/domain/points';
 
 const patchSessionSchema = z.object({
@@ -88,10 +92,40 @@ export async function PATCH(
           { status: 400 }
         );
       }
+
+      const completion = evaluateSessionCompletion(
+        {
+          status: existing.status,
+          durationMinutes: existing.durationMinutes,
+          endsAt: existing.endsAt,
+          remainingSeconds: existing.remainingSeconds,
+        },
+        now
+      );
+
       const student = await prisma.user.findUnique({
         where: { id: auth.userId },
         select: { points: true, streak: true, lastCompletedDate: true },
       });
+
+      if (!completion.eligibleForReward) {
+        const session = await prisma.focusSession.update({
+          where: { id: existing.id },
+          data: {
+            status: 'COMPLETED',
+            remainingSeconds: 0,
+            durationMinutes: completion.actualMinutes,
+          },
+        });
+        return NextResponse.json({
+          session,
+          points: student?.points ?? 0,
+          streak: student?.streak ?? 0,
+          actualMinutes: completion.actualMinutes,
+          rewardAwarded: false,
+        });
+      }
+
       const reward = calculatePointsAndStreak({
         currentPoints: student?.points ?? 0,
         currentStreak: student?.streak ?? 0,
@@ -103,13 +137,23 @@ export async function PATCH(
       const result = await prisma.$transaction(async (tx) => {
         const session = await tx.focusSession.update({
           where: { id: existing.id },
-          data: { status: 'COMPLETED', remainingSeconds: 0 },
+          data: {
+            status: 'COMPLETED',
+            remainingSeconds: 0,
+            durationMinutes: completion.actualMinutes,
+          },
         });
         const user = await tx.user.update({
           where: { id: auth.userId },
           data: reward,
         });
-        return { session, points: user.points, streak: user.streak };
+        return {
+          session,
+          points: user.points,
+          streak: user.streak,
+          actualMinutes: completion.actualMinutes,
+          rewardAwarded: true,
+        };
       });
 
       return NextResponse.json(result);

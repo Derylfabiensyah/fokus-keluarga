@@ -142,6 +142,7 @@ describe('tasks & focus sessions API', () => {
       familyId: 'fam-1',
       studentId: 'stu-1',
       status: 'ACTIVE',
+      durationMinutes: 25,
       endsAt: new Date(Date.now() + 300_000),
       remainingSeconds: 300,
     });
@@ -152,7 +153,12 @@ describe('tasks & focus sessions API', () => {
       lastCompletedDate: new Date(Date.now() - 86_400_000),
     });
 
-    const updatedSession = { id: 'ses-1', status: 'COMPLETED', remainingSeconds: 0 };
+    const updatedSession = {
+      id: 'ses-1',
+      status: 'COMPLETED',
+      remainingSeconds: 0,
+      durationMinutes: 20,
+    };
     const updatedUser = { id: 'stu-1', points: 55, streak: 3 };
 
     mockPrisma.$transaction.mockImplementation(async (cb) => {
@@ -179,8 +185,56 @@ describe('tasks & focus sessions API', () => {
 
     expect(res.status).toBe(200);
     expect(json.session.status).toBe('COMPLETED');
+    expect(json.actualMinutes).toBe(20);
+    expect(json.rewardAwarded).toBe(true);
     expect(json.points).toBe(55);
     expect(json.streak).toBe(3);
+  });
+
+  it('records actual minutes without awarding points when completed too early', async () => {
+    mockPrisma.focusSession.findFirst.mockResolvedValue({
+      id: 'ses-early',
+      familyId: 'fam-1',
+      studentId: 'stu-1',
+      status: 'ACTIVE',
+      durationMinutes: 60,
+      endsAt: new Date(Date.now() + 55 * 60_000),
+      remainingSeconds: 55 * 60,
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'stu-1',
+      points: 40,
+      streak: 2,
+      lastCompletedDate: new Date(Date.now() - 86_400_000),
+    });
+    mockPrisma.focusSession.update.mockResolvedValue({
+      id: 'ses-early',
+      status: 'COMPLETED',
+      remainingSeconds: 0,
+      durationMinutes: 5,
+    });
+
+    const req = new Request('http://localhost/api/sessions/ses-early', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'COMPLETE' }),
+    });
+
+    const res = await patchSession(req, {
+      params: Promise.resolve({ id: 'ses-early' }),
+    });
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mockPrisma.focusSession.update).toHaveBeenCalledWith({
+      where: { id: 'ses-early' },
+      data: { status: 'COMPLETED', remainingSeconds: 0, durationMinutes: 5 },
+    });
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    expect(json.actualMinutes).toBe(5);
+    expect(json.rewardAwarded).toBe(false);
+    expect(json.points).toBe(40);
+    expect(json.streak).toBe(2);
   });
 
   it('returns 404 when patching a StudyTask belonging to another family (IDOR)', async () => {

@@ -47,3 +47,49 @@ export function resumeFocusSession(
     endsAt,
   };
 }
+
+/**
+ * Computes actual elapsed focus duration and strict Opsi-1 reward eligibility.
+ * Requires reaching 00:00 or completing >= 80% of target (and >= 5 actual minutes).
+ */
+export function evaluateSessionCompletion(
+  session: {
+    status: 'ACTIVE' | 'PAUSED';
+    durationMinutes: number;
+    endsAt: Date;
+    remainingSeconds: number;
+  },
+  now: Date
+): {
+  actualMinutes: number;
+  elapsedSeconds: number;
+  plannedSeconds: number;
+  eligibleForReward: boolean;
+} {
+  const plannedSeconds = Math.max(0, session.durationMinutes * 60);
+  const currentRemaining =
+    session.status === 'PAUSED'
+      ? Math.max(0, session.remainingSeconds)
+      : Math.max(0, Math.ceil((session.endsAt.getTime() - now.getTime()) / 1000));
+
+  const elapsedSeconds = Math.max(0, plannedSeconds - currentRemaining);
+  const actualMinutes = Math.min(
+    session.durationMinutes,
+    Math.floor(elapsedSeconds / 60)
+  );
+
+  const minRequiredSeconds = Math.min(
+    plannedSeconds,
+    Math.max(300, Math.ceil(plannedSeconds * 0.8))
+  );
+  const eligibleForReward =
+    plannedSeconds > 0 &&
+    (currentRemaining === 0 || elapsedSeconds >= minRequiredSeconds);
+
+  return {
+    actualMinutes,
+    elapsedSeconds,
+    plannedSeconds,
+    eligibleForReward,
+  };
+}

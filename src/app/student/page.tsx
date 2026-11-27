@@ -211,8 +211,10 @@ export default function StudentDashboardPage() {
           };
         }
         const addedMinutes =
-          action === 'COMPLETE' && prev.activeSession
-            ? prev.activeSession.durationMinutes
+          action === 'COMPLETE'
+            ? typeof json.actualMinutes === 'number'
+              ? json.actualMinutes
+              : (json.session?.durationMinutes ?? 0)
             : 0;
         return {
           ...prev,
@@ -228,7 +230,17 @@ export default function StudentDashboardPage() {
       });
 
       if (action === 'COMPLETE') {
-        showToast('Mantap! Sesi selesai (+15 poin konsistensi).');
+        const recorded =
+          typeof json.actualMinutes === 'number'
+            ? json.actualMinutes
+            : (json.session?.durationMinutes ?? 0);
+        if (json.rewardAwarded === false) {
+          showToast(
+            `Sesi dicatat ${recorded} menit (tanpa poin — selesaikan minimal 80% target & min. 5m untuk +15 poin).`
+          );
+        } else {
+          showToast(`Mantap! Sesi ${recorded} menit selesai (+15 poin konsistensi).`);
+        }
       } else if (action === 'PAUSE') {
         showToast('Sesi dijeda tanpa penalti. Sisa waktu tersimpan.');
       }

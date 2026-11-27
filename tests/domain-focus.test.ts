@@ -3,6 +3,7 @@ import {
   deriveStudentStatus,
   pauseFocusSession,
   resumeFocusSession,
+  evaluateSessionCompletion,
 } from '@/lib/domain/focus';
 import { calculatePointsAndStreak } from '@/lib/domain/points';
 
@@ -75,5 +76,46 @@ describe('focus domain logic', () => {
       event: 'FOCUS_COMPLETE',
     });
     expect(gap).toMatchObject({ points: 50, streak: 1 });
+  });
+
+  it('records actual elapsed minutes and enforces >=80% (min 5m) completion for reward', () => {
+    // 60m session completed early with 55:00 remaining -> only 5m elapsed, no reward
+    const early = evaluateSessionCompletion(
+      {
+        status: 'ACTIVE',
+        durationMinutes: 60,
+        endsAt: new Date(now.getTime() + 55 * 60_000),
+        remainingSeconds: 55 * 60,
+      },
+      now
+    );
+    expect(early.actualMinutes).toBe(5);
+    expect(early.eligibleForReward).toBe(false);
+
+    // 60m session completed with 10:00 remaining -> 50m elapsed (>=80%), eligible
+    const eligible = evaluateSessionCompletion(
+      {
+        status: 'ACTIVE',
+        durationMinutes: 60,
+        endsAt: new Date(now.getTime() + 10 * 60_000),
+        remainingSeconds: 10 * 60,
+      },
+      now
+    );
+    expect(eligible.actualMinutes).toBe(50);
+    expect(eligible.eligibleForReward).toBe(true);
+
+    // 5m quick session completed at 00:00 -> 5m elapsed, eligible
+    const fullShort = evaluateSessionCompletion(
+      {
+        status: 'ACTIVE',
+        durationMinutes: 5,
+        endsAt: now,
+        remainingSeconds: 0,
+      },
+      now
+    );
+    expect(fullShort.actualMinutes).toBe(5);
+    expect(fullShort.eligibleForReward).toBe(true);
   });
 });
