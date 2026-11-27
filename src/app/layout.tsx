@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'FokusKeluarga — Sinkronisasi Fokus Pelajar & Orang Tua',
+  title: 'FokusKeluarga',
   description:
     'Aplikasi sinkronisasi status fokus belajar, pemecah tugas kecil, dan antrean suruhan orang tua secara real-time.',
   manifest: '/manifest.webmanifest',

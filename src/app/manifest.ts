@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'FokusKeluarga — Sinkronisasi Fokus Pelajar & Orang Tua',
+    name: 'FokusKeluarga',
     short_name: 'FokusKeluarga',
     description:
       'Aplikasi sinkronisasi status fokus pelajar dan antrean suruhan orang tua secara real-time.',
