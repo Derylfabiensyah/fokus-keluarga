@@ -51,6 +51,7 @@ export function FocusTimerCard({
   celebrationEvent,
   onPointsFloat,
   onOpenSummaryModal,
+  onCelebrationDone,
   restPresetTrigger,
 }: {
   activeSession: ActiveSessionData | null;
@@ -64,6 +65,7 @@ export function FocusTimerCard({
   celebrationEvent?: { id: number; pointsAwarded: number } | null;
   onPointsFloat?: () => void;
   onOpenSummaryModal?: () => void;
+  onCelebrationDone?: () => void;
   restPresetTrigger?: number;
 }) {
   const [duration, setDuration] = useState<number>(25);
@@ -89,13 +91,16 @@ export function FocusTimerCard({
 
   const cardRef = useRef<HTMLDivElement>(null);
   const autoCompletedIdRef = useRef<string | null>(null);
+  const playedCelebrationIdRef = useRef<number | null>(null);
   const onPointsFloatRef = useRef(onPointsFloat);
   const onOpenSummaryModalRef = useRef(onOpenSummaryModal);
+  const onCelebrationDoneRef = useRef(onCelebrationDone);
 
   useEffect(() => {
     onPointsFloatRef.current = onPointsFloat;
     onOpenSummaryModalRef.current = onOpenSummaryModal;
-  }, [onPointsFloat, onOpenSummaryModal]);
+    onCelebrationDoneRef.current = onCelebrationDone;
+  }, [onPointsFloat, onOpenSummaryModal, onCelebrationDone]);
 
   useEffect(() => {
     if (!activeSession || activeSession.status !== 'ACTIVE') return;
@@ -127,10 +132,13 @@ export function FocusTimerCard({
   }, [activeSession, remainingSeconds, busy, onAction]);
 
   useEffect(() => {
-    if (!celebrationEvent) return;
-    playCompletionChime();
+    if (!celebrationEvent || playedCelebrationIdRef.current === celebrationEvent.id) {
+      return;
+    }
 
     const tStart = window.setTimeout(() => {
+      playedCelebrationIdRef.current = celebrationEvent.id;
+      playCompletionChime();
       setCelebrating(true);
     }, 0);
 
@@ -174,6 +182,7 @@ export function FocusTimerCard({
       setCelebrating(false);
       setShowFloatingPoints(false);
       setHopMascot(false);
+      onCelebrationDoneRef.current?.();
     }, 2200);
 
     return () => {
@@ -182,6 +191,9 @@ export function FocusTimerCard({
       window.clearTimeout(tFloat);
       window.clearTimeout(tModal);
       window.clearTimeout(tEnd);
+      setCelebrating(false);
+      setShowFloatingPoints(false);
+      setHopMascot(false);
     };
   }, [celebrationEvent]);
 

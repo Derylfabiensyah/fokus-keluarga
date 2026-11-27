@@ -78,6 +78,10 @@ export default function StudentDashboardPage() {
     pointsAwarded: number;
     minutes: number;
   } | null>(null);
+  const [summaryModalData, setSummaryModalData] = useState<{
+    pointsAwarded: number;
+    minutes: number;
+  } | null>(null);
   const [showSummaryModal, setShowSummaryModal] = useState(false);
   const [restPresetTrigger, setRestPresetTrigger] = useState(0);
 
@@ -250,6 +254,10 @@ export default function StudentDashboardPage() {
         } else {
           setCelebrationEvent({
             id: Date.now(),
+            pointsAwarded: 15,
+            minutes: recorded,
+          });
+          setSummaryModalData({
             pointsAwarded: 15,
             minutes: recorded,
           });
@@ -560,6 +568,7 @@ export default function StudentDashboardPage() {
                 window.setTimeout(() => setPointsPop(false), 600);
               }}
               onOpenSummaryModal={() => setShowSummaryModal(true)}
+              onCelebrationDone={() => setCelebrationEvent(null)}
             />
 
             {/* Target Hadiah Card (Desktop Left Column below Timer, hidden in mobile landscape so timer keeps full room) */}
@@ -800,13 +809,13 @@ export default function StudentDashboardPage() {
                   Sesi Fokus Selesai!
                 </h2>
                 <p className="text-xs text-slate-300 tabular-nums">
-                  {celebrationEvent?.minutes
-                    ? `${celebrationEvent.minutes} menit fokus tercatat oleh Kancil & Semut.`
+                  {summaryModalData?.minutes
+                    ? `${summaryModalData.minutes} menit fokus tercatat oleh Kancil & Semut.`
                     : 'Kerja bagus! Konsistensimu terjaga.'}
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] text-xs font-extrabold tabular-nums">
-                    <Trophy className="h-3 w-3" />+{celebrationEvent?.pointsAwarded ?? 15} Poin
+                    <Trophy className="h-3 w-3" />+{summaryModalData?.pointsAwarded ?? 15} Poin
                   </span>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold tabular-nums">
                     <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
