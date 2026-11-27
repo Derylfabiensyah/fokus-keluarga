@@ -239,7 +239,7 @@ export function FamilyRewardsCard({
             </p>
           </div>
         </div>
-        <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 tabular-nums">
+        <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 tabular-nums">
           PROGRES: {studentPoints} / {nextTarget} POIN
         </span>
       </div>
@@ -356,7 +356,7 @@ export function FamilyRewardsCard({
                 className={`flex items-center justify-between gap-3 rounded-2xl border-2 p-3.5 transition ${
                   role === 'STUDENT'
                     ? canAfford
-                      ? 'bg-white border-emerald-300'
+                      ? 'bg-emerald-50/40 border-emerald-200'
                       : 'bg-slate-100 border-slate-200'
                     : 'bg-[#F7F9FC] border-slate-200'
                 }`}
@@ -373,7 +373,8 @@ export function FamilyRewardsCard({
                         {reward.title}
                       </p>
                       {role === 'STUDENT' && canAfford && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#D1FAE5] border border-[#10B981] text-[#065F46]">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                           Siap Ditukar
                         </span>
                       )}
@@ -384,7 +385,7 @@ export function FamilyRewardsCard({
                       </p>
                       {typeof reward.durationMinutes === 'number' &&
                         reward.durationMinutes > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[#92400E] tabular-nums">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 tabular-nums">
                             <Clock className="h-2.5 w-2.5" />
                             {reward.durationMinutes} menit
                           </span>

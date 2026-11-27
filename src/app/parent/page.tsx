@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Toaster, toast as sonnerToast } from 'sonner';
 import {
+  AlertCircle,
   Heart,
   Trash2,
   CheckCircle2,
@@ -61,31 +62,36 @@ type ParentStatusResponse = {
 
 const STATUS_BADGE: Record<
   ParentStatusResponse['derivedStatus'],
-  { label: string; badgeClass: string; helper: string }
+  { label: string; badgeClass: string; dotClass: string; helper: string }
 > = {
   FOCUSING: {
     label: 'SEDANG FOKUS BELAJAR',
-    badgeClass: 'bg-blue-500/25 border border-blue-400/40 text-blue-200',
+    badgeClass: 'bg-blue-500/25 text-blue-200',
+    dotClass: 'bg-blue-400',
     helper: 'Sebaiknya titipkan suruhan ke Antrean Jeda agar tidak memotong fokus.',
   },
   PAUSED: {
     label: 'DIJEDA (URUSAN MENDESAK)',
-    badgeClass: 'bg-amber-500/20 border border-amber-400/40 text-amber-300',
+    badgeClass: 'bg-amber-500/20 text-amber-300',
+    dotClass: 'bg-amber-400',
     helper: 'Anak menjeda sesi fokus sementara untuk menangani urusan mendesak.',
   },
   REWARD_ACTIVE: {
     label: 'SEDANG PAKAI HADIAH',
-    badgeClass: 'bg-amber-500/25 border border-amber-400/60 text-amber-200',
+    badgeClass: 'bg-amber-500/20 text-amber-300',
+    dotClass: 'bg-amber-400',
     helper: 'Anak sedang menikmati waktu hadiah. Komunikasi & suruhan berjalan normal.',
   },
   AVAILABLE: {
     label: 'TERSEDIA / SEDANG JEDA',
-    badgeClass: 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300',
+    dotClass: 'bg-emerald-400',
     helper: 'Anak sedang tidak dalam sesi fokus dan siap mengerjakan antrean.',
   },
   OFFLINE: {
     label: 'OFFLINE',
-    badgeClass: 'bg-slate-700/80 border border-slate-600 text-slate-300',
+    badgeClass: 'bg-slate-700/80 text-slate-300',
+    dotClass: 'bg-slate-400',
     helper: 'Belum ada aktivitas fokus dalam 5 menit terakhir.',
   },
 };
@@ -354,8 +360,9 @@ export default function ParentDashboardPage() {
             ).
           </p>
           {toast && (
-            <div className="rounded-2xl bg-red-50 border-2 border-red-300 text-red-700 text-xs font-semibold px-3.5 py-2.5">
-              {toast}
+            <div className="rounded-xl bg-red-50 border border-red-200/70 text-red-700 text-xs font-semibold px-4 py-3 flex items-start gap-2.5">
+              <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+              <span>{toast}</span>
             </div>
           )}
           <form onSubmit={handleJoinFamily} className="space-y-3">
@@ -451,8 +458,9 @@ export default function ParentDashboardPage() {
               </div>
               <div className="space-y-1 min-w-0">
                 <span
-                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${badge.badgeClass}`}
+                  className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${badge.badgeClass}`}
                 >
+                  <span className={`h-1.5 w-1.5 rounded-full ${badge.dotClass}`} />
                   {badge.label}
                 </span>
                 <h1 className="font-display font-semibold text-base sm:text-xl mobile-land:text-sm text-white leading-snug">
@@ -533,12 +541,19 @@ export default function ParentDashboardPage() {
                     Antrean &amp; Penalti
                   </h2>
                   <span
-                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
                       statusData.queuedErrands.length === 0
-                        ? 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]'
-                        : 'bg-amber-100 border border-[#F59E0B] text-amber-800'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-amber-100 text-amber-800'
                     }`}
                   >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        statusData.queuedErrands.length === 0
+                          ? 'bg-emerald-500'
+                          : 'bg-amber-500'
+                      }`}
+                    />
                     {statusData.queuedErrands.length} Menunggu
                   </span>
                 </div>
@@ -571,17 +586,24 @@ export default function ParentDashboardPage() {
                             <div>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span
-                                  className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                                  className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
                                     errand.priority === 'URGENT'
-                                      ? 'bg-[#FEE2E2] border border-[#EF4444] text-[#991B1B]'
-                                      : 'bg-[#DBEAFE] text-[#1E40AF]'
+                                      ? 'bg-red-100 text-red-700'
+                                      : 'bg-blue-100 text-[#1E40AF]'
                                   }`}
                                 >
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      errand.priority === 'URGENT'
+                                        ? 'bg-red-500'
+                                        : 'bg-blue-600'
+                                    }`}
+                                  />
                                   {errand.priority === 'URGENT'
                                     ? 'Mendesak'
                                     : 'Antrean Jeda'}
                                 </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-700 tabular-nums">
+                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 tabular-nums">
                                   PENALTI -{penalty} POIN
                                 </span>
                               </div>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
+  AlertCircle,
   BellRing,
   CheckCircle2,
   Clock,
@@ -123,9 +123,9 @@ export default function LoginPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-2xl bg-red-50 border-2 border-red-300 text-red-700 text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
+                className="rounded-xl bg-red-50 border border-red-200/70 text-red-700 text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
               >
-                <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
@@ -185,8 +185,8 @@ export default function LoginPage() {
                 <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
                 Uji Cepat Juri (Masuk 1 Klik)
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#065F46] bg-[#D1FAE5] border border-[#10B981] px-2.5 py-0.5 rounded-full">
-                <CheckCircle2 className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Siap Demo
               </span>
             </div>

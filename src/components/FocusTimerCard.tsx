@@ -327,18 +327,29 @@ export function FocusTimerCard({
           </button>
 
           <span
-            className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${
+            className={`shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${
               celebrating
-                ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
+                ? 'bg-emerald-500/20 text-emerald-300'
                 : isRewardMode
-                  ? 'bg-amber-500/25 border border-amber-400/60 text-amber-200'
+                  ? 'bg-amber-500/20 text-amber-300'
                   : activeSession?.status === 'ACTIVE'
-                    ? 'bg-blue-500/25 border border-blue-400/40 text-blue-200'
+                    ? 'bg-blue-500/25 text-blue-200'
                     : activeSession?.status === 'PAUSED'
-                      ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300'
-                      : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+                      ? 'bg-amber-500/20 text-amber-300'
+                      : 'bg-emerald-500/20 text-emerald-300'
             }`}
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                celebrating
+                  ? 'bg-emerald-400'
+                  : isRewardMode || activeSession?.status === 'PAUSED'
+                    ? 'bg-amber-400'
+                    : activeSession?.status === 'ACTIVE'
+                      ? 'bg-blue-400'
+                      : 'bg-emerald-400'
+              }`}
+            />
             {celebrating
               ? 'SELESAI'
               : isRewardMode

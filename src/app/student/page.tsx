@@ -540,7 +540,7 @@ export default function StudentDashboardPage() {
             <Link
               href="/student/rewards"
               title="Buka detail poin & Toko Hadiah Keluarga"
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer ${
                 pointsPop ? 'animate-badge-pop' : ''
               }`}
             >
@@ -549,7 +549,7 @@ export default function StudentDashboardPage() {
               <span className="hidden md:inline mobile-land:hidden">• Hadiah</span>
               <ChevronRight className="h-3 w-3" />
             </Link>
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
+            <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
               <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
               {statusData.streak} HR
             </div>
@@ -714,7 +714,7 @@ export default function StudentDashboardPage() {
                       Target Hadiah
                     </span>
                   </div>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 tabular-nums">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 tabular-nums">
                     {statusData.points}/{nextReward.costPoints} Poin
                   </span>
                 </div>
@@ -774,18 +774,25 @@ export default function StudentDashboardPage() {
                     </h2>
                   </div>
                   <span
-                    className={`text-xs font-bold px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full tabular-nums whitespace-nowrap shrink-0 ${
                       normalErrands.length === 0
-                        ? 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]'
-                        : 'bg-amber-100 border border-[#F59E0B] text-amber-800'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-amber-100 text-amber-800'
                     }`}
                   >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        normalErrands.length === 0
+                          ? 'bg-emerald-500'
+                          : 'bg-amber-500'
+                      }`}
+                    />
                     {normalErrands.length} Menunggu
                   </span>
                 </div>
 
                 {isFocusing && normalErrands.length > 0 && (
-                  <p className="text-xs sm:text-sm font-medium text-[#1E40AF] bg-[#DBEAFE]/60 rounded-2xl px-3.5 py-2 border border-blue-200">
+                  <p className="text-xs sm:text-sm font-medium text-[#1E40AF] bg-blue-50 rounded-xl px-3.5 py-2.5">
                     Tenang—suruhan ini disimpan dulu dan dikerjakan saat sesi
                     fokus selesai nanti.
                   </p>
@@ -823,7 +830,8 @@ export default function StudentDashboardPage() {
                               {errand.note}
                             </p>
                           )}
-                          <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] border border-[#EF4444] text-[#991B1B] tabular-nums">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 tabular-nums">
+                            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
                             TERLEWAT: -{errand.penaltyPoints ?? 10} POIN
                           </span>
                         </div>
@@ -857,7 +865,7 @@ export default function StudentDashboardPage() {
                 {nextReward && (
                   <Link
                     href="/student/rewards"
-                    className="lg:hidden mobile-land:inline-flex inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 tabular-nums"
+                    className="lg:hidden mobile-land:inline-flex inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 tabular-nums"
                   >
                     <Gift className="h-3 w-3" />
                     {pointsShort === 0
@@ -868,7 +876,7 @@ export default function StudentDashboardPage() {
               </div>
 
               {statusData.recentAppreciations.length === 0 ? (
-                <div className="rounded-2xl bg-[#FEF3C7]/45 border border-amber-200 px-4 py-3 text-sm text-slate-700">
+                <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-950">
                   Belum ada pesan apresiasi hari ini. Selesaikan satu sesi fokus
                   untuk mendapat dukungan hangat dari orang tua!
                 </div>
@@ -877,9 +885,9 @@ export default function StudentDashboardPage() {
                   {statusData.recentAppreciations.slice(0, 2).map((item) => (
                     <div
                       key={item.id}
-                      className="rounded-2xl bg-[#FEF3C7]/55 border border-amber-200 px-3.5 py-3"
+                      className="rounded-xl bg-amber-50 px-4 py-3.5"
                     >
-                      <p className="text-sm text-slate-900 font-semibold">
+                      <p className="text-sm text-amber-950 font-semibold">
                         &ldquo;{item.message}&rdquo;
                       </p>
                       <p className="text-xs font-bold text-[#92400E] mt-1">
@@ -888,7 +896,7 @@ export default function StudentDashboardPage() {
                     </div>
                   ))}
                   {statusData.recentAppreciations.length === 1 && (
-                    <div className="rounded-2xl bg-[#F7F9FC] border border-slate-200 px-3.5 py-3 flex flex-col justify-between gap-1">
+                    <div className="rounded-xl bg-slate-100 px-4 py-3.5 flex flex-col justify-between gap-1">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
                         Ringkasan Semangat
                       </p>
@@ -942,10 +950,10 @@ export default function StudentDashboardPage() {
                     : 'Kerja bagus! Konsistensimu terjaga.'}
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] text-xs font-extrabold tabular-nums">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold tabular-nums">
                     <Trophy className="h-3 w-3" />+{summaryModalData?.pointsAwarded ?? 15} Poin
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold tabular-nums">
                     <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
                     Streak {statusData.streak} Hr
                   </span>
@@ -990,9 +998,9 @@ export default function StudentDashboardPage() {
 
               {queuedTotal > 0 ? (
                 <div className="space-y-3">
-                  <div className="rounded-2xl bg-[#FEF3C7] border border-[#F59E0B] px-3.5 py-3 flex items-start gap-2.5">
-                    <Inbox className="h-4 w-4 text-[#92400E] shrink-0 mt-0.5" />
-                    <p className="text-xs sm:text-sm font-bold text-[#92400E] leading-snug">
+                  <div className="rounded-xl bg-amber-100/80 px-4 py-3 flex items-start gap-2.5">
+                    <Inbox className="h-4 w-4 text-amber-900 shrink-0 mt-0.5" />
+                    <p className="text-xs sm:text-sm font-bold text-amber-900 leading-snug">
                       Ada {queuedTotal} titipan dari {queuedParentName} di Antrean
                       Jeda
                     </p>
@@ -1027,7 +1035,7 @@ export default function StudentDashboardPage() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="rounded-2xl bg-[#D1FAE5]/60 border border-[#10B981]/50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#065F46]">
+                  <div className="rounded-xl bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-800">
                     Belum ada titipan di Antrean Jeda — kamu bebas istirahat sejenak!
                   </div>
                   <div className="flex gap-2">

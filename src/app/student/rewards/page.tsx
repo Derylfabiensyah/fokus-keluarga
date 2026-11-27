@@ -39,7 +39,7 @@ type RewardsStatusResponse = {
 const EARN_WAYS = [
   {
     badge: '+15 Poin',
-    badgeClass: 'bg-[#DBEAFE] border border-[#2563EB]/40 text-[#1E40AF]',
+    badgeClass: 'bg-blue-100 text-[#1E40AF]',
     title: 'Selesaikan Sesi Fokus',
     desc: 'Nyalakan timer belajar dan selesaikan hingga tuntas tanpa membatalkan di tengah jalan.',
     icon: Timer,
@@ -47,7 +47,7 @@ const EARN_WAYS = [
   },
   {
     badge: '+10 Poin',
-    badgeClass: 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]',
+    badgeClass: 'bg-emerald-100 text-emerald-800',
     title: 'Bantu Antrean Jeda Ortu',
     desc: 'Kerjakan titipan suruhan rumah setelah sesi belajarmu selesai untuk bonus konsistensi.',
     icon: CheckCircle2,
@@ -55,7 +55,7 @@ const EARN_WAYS = [
   },
   {
     badge: 'Streak Harian',
-    badgeClass: 'bg-amber-100 border border-[#F59E0B] text-amber-800',
+    badgeClass: 'bg-amber-100 text-amber-800',
     title: 'Jaga Ritme Belajar Tiap Hari',
     desc: 'Selesaikan minimal 1 sesi fokus setiap hari untuk menjaga nyala streak agar tidak putus.',
     icon: Flame,
@@ -198,11 +198,11 @@ export default function StudentRewardsPage() {
               <ArrowLeft className="h-3 w-3" />
               Kembali ke Fokus
             </Link>
-            <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
+            <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap">
               <Trophy className="h-3 w-3" />
               {statusData.points} POIN
             </div>
-            <div className="hidden sm:inline-flex mobile-land:hidden items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-[#F59E0B] text-amber-800 text-[11px] font-bold tabular-nums whitespace-nowrap">
+            <div className="hidden sm:inline-flex mobile-land:hidden items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold tabular-nums whitespace-nowrap">
               <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
               {statusData.streak} HR
             </div>

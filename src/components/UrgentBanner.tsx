@@ -36,7 +36,8 @@ export function UrgentBanner({
         </div>
         <div className="flex-1 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FEE2E2] border border-[#EF4444] text-[#991B1B]">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-red-100 text-red-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
               Mendesak • Orang Tua
             </span>
             {hasActiveSession && (
@@ -56,7 +57,7 @@ export function UrgentBanner({
             {urgentErrands.map((errand) => (
               <div
                 key={errand.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#F7F9FC] rounded-2xl p-3 border border-red-200"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-red-50 rounded-2xl p-3 border border-red-200/70"
               >
                 <div>
                   <p className="font-bold text-slate-900 text-sm sm:text-base">

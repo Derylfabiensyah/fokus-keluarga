@@ -226,7 +226,8 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEE2E2] border border-[#EF4444] text-[#991B1B] text-xs font-bold">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold">
+                <span className="h-2 w-2 rounded-full bg-red-500" />
                 Belajar Biasa di Rumah
               </div>
               <ul className="space-y-3">
@@ -243,7 +244,8 @@ export default function HomePage() {
             </div>
 
             <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-6 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D1FAE5] border border-[#10B981] text-[#065F46] text-xs font-bold">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 Dengan FokusKeluarga
               </div>
               <ul className="space-y-3">

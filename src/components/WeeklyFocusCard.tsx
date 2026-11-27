@@ -62,10 +62,10 @@ export function WeeklyFocusCard({
 
         <div className="flex items-center gap-2 shrink-0">
           <span
-            className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full tabular-nums ${
+            className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full tabular-nums ${
               goalMet
-                ? 'bg-[#D1FAE5] border border-[#10B981] text-[#065F46]'
-                : 'bg-[#DBEAFE] text-[#1E40AF]'
+                ? 'bg-emerald-100 text-emerald-800'
+                : 'bg-blue-100 text-[#1E40AF]'
             }`}
           >
             <Target className="h-3.5 w-3.5" />

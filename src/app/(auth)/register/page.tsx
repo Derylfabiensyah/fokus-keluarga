@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
+  AlertCircle,
   BellRing,
   Clock,
   Gift,
@@ -139,9 +139,9 @@ export default function RegisterPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-2xl bg-red-50 border-2 border-red-300 text-red-700 text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
+                className="rounded-xl bg-red-50 border border-red-200/70 text-red-700 text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
               >
-                <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
