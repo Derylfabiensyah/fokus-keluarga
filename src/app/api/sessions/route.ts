@@ -6,6 +6,7 @@ import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
 const startSessionSchema = z.object({
   durationMinutes: z.number().int().min(5).max(180),
   taskId: z.string().trim().min(1).optional(),
+  focusTitle: z.string().trim().min(1).max(120).optional(),
 });
 
 export async function GET() {
@@ -72,15 +73,50 @@ export async function POST(request: Request) {
       );
     }
 
-    if (data.taskId) {
+    let resolvedTaskId: string | null = data.taskId ?? null;
+    let createdTask: {
+      id: string;
+      title: string;
+      isDone: boolean;
+      steps: never[];
+    } | null = null;
+
+    if (resolvedTaskId) {
       const task = await prisma.studyTask.findFirst({
-        where: { id: data.taskId, familyId: auth.familyId, studentId: auth.userId },
+        where: { id: resolvedTaskId, familyId: auth.familyId, studentId: auth.userId },
       });
       if (!task) {
         return NextResponse.json(
           { error: 'Tugas belajar tidak ditemukan' },
           { status: 404 }
         );
+      }
+    } else if (data.focusTitle) {
+      const existingTask = await prisma.studyTask.findFirst({
+        where: {
+          familyId: auth.familyId,
+          studentId: auth.userId,
+          isDone: false,
+          title: { equals: data.focusTitle, mode: 'insensitive' },
+        },
+      });
+      if (existingTask) {
+        resolvedTaskId = existingTask.id;
+      } else {
+        const newTask = await prisma.studyTask.create({
+          data: {
+            familyId: auth.familyId,
+            studentId: auth.userId,
+            title: data.focusTitle,
+          },
+        });
+        resolvedTaskId = newTask.id;
+        createdTask = {
+          id: newTask.id,
+          title: newTask.title,
+          isDone: newTask.isDone,
+          steps: [],
+        };
       }
     }
 
@@ -91,7 +127,7 @@ export async function POST(request: Request) {
       data: {
         familyId: auth.familyId,
         studentId: auth.userId,
-        taskId: data.taskId ?? null,
+        taskId: resolvedTaskId,
         durationMinutes: data.durationMinutes,
         remainingSeconds,
         status: 'ACTIVE',
@@ -101,7 +137,10 @@ export async function POST(request: Request) {
       include: { task: { select: { id: true, title: true } } },
     });
 
-    return NextResponse.json({ session }, { status: 201 });
+    return NextResponse.json(
+      { session, ...(createdTask ? { createdTask } : {}) },
+      { status: 201 }
+    );
   } catch (error) {
     return handleRouteError(error);
   }

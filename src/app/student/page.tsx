@@ -137,18 +137,25 @@ export default function StudentDashboardPage() {
     window.setTimeout(() => setToast(null), 3000);
   }
 
-  async function handleStartSession(durationMinutes: number, taskId?: string) {
+  async function handleStartSession(durationMinutes: number, focusTitle?: string) {
     setBusy(true);
     try {
+      const cleanTitle = focusTitle?.trim();
       const res = await fetch('/api/sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ durationMinutes, taskId }),
+        body: JSON.stringify({
+          durationMinutes,
+          focusTitle: cleanTitle || undefined,
+        }),
       });
       const json = await res.json();
       if (!res.ok) {
         showToast(json.error ?? 'Gagal memulai sesi');
         return;
+      }
+      if (json.createdTask) {
+        setTasks((prev) => [json.createdTask, ...prev]);
       }
       setStatusData((prev) =>
         prev
@@ -511,7 +518,6 @@ export default function StudentDashboardPage() {
           <aside className="w-[260px] sm:w-[275px] md:w-[300px] lg:w-[360px] mobile-land:w-[270px] shrink-0 h-full overflow-y-auto no-scrollbar pb-2 space-y-4">
             <FocusTimerCard
               activeSession={statusData.activeSession}
-              tasks={tasks}
               busy={busy}
               onStart={handleStartSession}
               onAction={handleSessionAction}

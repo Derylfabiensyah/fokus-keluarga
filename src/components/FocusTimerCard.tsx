@@ -19,12 +19,6 @@ export type ActiveSessionData = {
   task?: { id: string; title: string } | null;
 };
 
-export type TaskOption = {
-  id: string;
-  title: string;
-  isDone: boolean;
-};
-
 const DISTRACTION_REASONS = [
   'Distraksi HP / Media Sosial',
   'Lelah / Butuh Istirahat',
@@ -41,15 +35,13 @@ function formatCountdown(totalSeconds: number): string {
 
 export function FocusTimerCard({
   activeSession,
-  tasks,
   busy,
   onStart,
   onAction,
 }: {
   activeSession: ActiveSessionData | null;
-  tasks: TaskOption[];
   busy: boolean;
-  onStart: (durationMinutes: number, taskId?: string) => Promise<void>;
+  onStart: (durationMinutes: number, focusTitle?: string) => Promise<void>;
   onAction: (
     sessionId: string,
     action: 'PAUSE' | 'RESUME' | 'COMPLETE' | 'CANCEL',
@@ -57,7 +49,7 @@ export function FocusTimerCard({
   ) => Promise<void>;
 }) {
   const [duration, setDuration] = useState<number>(25);
-  const [selectedTaskId, setSelectedTaskId] = useState<string>('');
+  const [focusTitle, setFocusTitle] = useState('');
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState(DISTRACTION_REASONS[0]);
@@ -86,8 +78,6 @@ export function FocusTimerCard({
   const radius = 82;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progress);
-
-  const activeTasks = tasks.filter((t) => !t.isDone);
 
   return (
     <div className="rounded-[24px] mobile-land:rounded-[18px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] mobile-land:shadow-[0_4px_0_#1E3A5F] p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between">
@@ -175,7 +165,7 @@ export function FocusTimerCard({
           <p className="font-bold text-base mobile-land:text-xs text-white leading-snug truncate">
             {activeSession
               ? activeSession.task?.title ?? 'Sesi Fokus Umum'
-              : 'Pilih Durasi & Tugas'}
+              : 'Atur Durasi & Fokus'}
           </p>
           <p className="text-xs mobile-land:text-[10px] font-medium text-slate-300 tabular-nums">
             {activeSession?.status === 'ACTIVE'
@@ -226,32 +216,34 @@ export function FocusTimerCard({
       </div>
 
       {!activeSession ? (
-        <div className="space-y-2.5 mobile-land:space-y-2">
-          {activeTasks.length > 0 && (
-            <select
-              value={selectedTaskId}
-              onChange={(e) => setSelectedTaskId(e.target.value)}
-              className="w-full rounded-xl border border-slate-600 bg-[#1F2F3D] px-3 py-2 mobile-land:py-1.5 text-xs mobile-land:text-[11px] font-medium text-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-            >
-              <option value="">Fokus umum (tanpa tugas spesifik)</option>
-              {activeTasks.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.title}
-                </option>
-              ))}
-            </select>
-          )}
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (busy) return;
+            await onStart(duration, focusTitle.trim() || undefined);
+            setFocusTitle('');
+          }}
+          className="space-y-2.5 mobile-land:space-y-2"
+        >
+          <input
+            type="text"
+            value={focusTitle}
+            onChange={(e) => setFocusTitle(e.target.value)}
+            maxLength={120}
+            aria-label="Judul fokus belajar"
+            placeholder="Mau fokus apa sekarang? (opsional)"
+            className="w-full rounded-xl border border-slate-600 bg-[#1F2F3D] px-3 py-2 mobile-land:py-1.5 text-xs mobile-land:text-[11px] font-medium text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/40"
+          />
 
           <button
-            type="button"
+            type="submit"
             disabled={busy}
-            onClick={() => onStart(duration, selectedTaskId || undefined)}
             className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-blue-600 hover:bg-[#1D4ED8] text-white font-bold py-3 mobile-land:py-2 text-sm mobile-land:text-xs shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
           >
             <Play className="h-4 w-4 fill-current" />
             Mulai Fokus Sekarang
           </button>
-        </div>
+        </form>
       ) : (
         <div className="space-y-2">
           <button

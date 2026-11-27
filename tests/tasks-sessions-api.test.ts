@@ -71,6 +71,56 @@ describe('tasks & focus sessions API', () => {
     expect(res.status).toBe(409);
   });
 
+  it('creates a new StudyTask when starting a FocusSession with custom focusTitle', async () => {
+    mockPrisma.focusSession.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.focusSession.findFirst.mockResolvedValue(null);
+    mockPrisma.studyTask.findFirst.mockResolvedValue(null);
+    mockPrisma.studyTask.create.mockResolvedValue({
+      id: 'task-new',
+      title: 'Baca Bab 4 Sejarah',
+      isDone: false,
+    });
+    mockPrisma.focusSession.create.mockResolvedValue({
+      id: 'ses-new',
+      status: 'ACTIVE',
+      durationMinutes: 25,
+      remainingSeconds: 1500,
+      task: { id: 'task-new', title: 'Baca Bab 4 Sejarah' },
+    });
+
+    const req = new Request('http://localhost/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        durationMinutes: 25,
+        focusTitle: 'Baca Bab 4 Sejarah',
+      }),
+    });
+
+    const res = await createSession(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(mockPrisma.studyTask.create).toHaveBeenCalledWith({
+      data: {
+        familyId: 'fam-1',
+        studentId: 'stu-1',
+        title: 'Baca Bab 4 Sejarah',
+      },
+    });
+    expect(mockPrisma.focusSession.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ taskId: 'task-new' }),
+      })
+    );
+    expect(json.createdTask).toEqual({
+      id: 'task-new',
+      title: 'Baca Bab 4 Sejarah',
+      isDone: false,
+      steps: [],
+    });
+  });
+
   it('returns 404 when patching a FocusSession belonging to another family (IDOR)', async () => {
     mockPrisma.focusSession.findFirst.mockResolvedValue(null);
 
