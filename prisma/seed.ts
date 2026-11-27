@@ -106,12 +106,14 @@ async function main() {
           createdById: parent.id,
           title: 'Waktu Main Game 1 Jam',
           costPoints: 30,
+          durationMinutes: 60,
         },
         {
           familyId: family.id,
           createdById: parent.id,
           title: 'Bebas Tugas Rumah 1x',
           costPoints: 50,
+          durationMinutes: null,
         },
       ],
     });

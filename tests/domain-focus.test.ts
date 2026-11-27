@@ -6,6 +6,10 @@ import {
   evaluateSessionCompletion,
 } from '@/lib/domain/focus';
 import { calculatePointsAndStreak } from '@/lib/domain/points';
+import {
+  detectDurationMinutesFromTitle,
+  getRemainingRewardSeconds,
+} from '@/lib/domain/reward-duration';
 
 describe('focus domain logic', () => {
   const now = new Date('2026-12-01T10:00:00Z');
@@ -117,5 +121,39 @@ describe('focus domain logic', () => {
     );
     expect(fullShort.actualMinutes).toBe(5);
     expect(fullShort.eligibleForReward).toBe(true);
+  });
+
+  it('derives REWARD_ACTIVE only when reward claim is ACTIVE and unexpired', () => {
+    const endsAtFuture = new Date('2026-12-01T10:30:00Z');
+    const endsAtPast = new Date('2026-12-01T09:50:00Z');
+
+    expect(
+      deriveStudentStatus(null, now, now, {
+        status: 'ACTIVE',
+        endsAt: endsAtFuture,
+      })
+    ).toBe('REWARD_ACTIVE');
+
+    expect(
+      deriveStudentStatus(null, now, now, {
+        status: 'ACTIVE',
+        endsAt: endsAtPast,
+      })
+    ).toBe('AVAILABLE');
+  });
+
+  it('detects optional reward duration from title strings without forcing non-timed rewards', () => {
+    expect(detectDurationMinutesFromTitle('Main game 1 jam')).toBe(60);
+    expect(detectDurationMinutesFromTitle('Scroll medsos 30 menit')).toBe(30);
+    expect(detectDurationMinutesFromTitle('Main PS 1 jam 30 menit')).toBe(90);
+    expect(detectDurationMinutesFromTitle('Bebas Tugas Rumah 1x')).toBeNull();
+    expect(detectDurationMinutesFromTitle('Beli Es Krim')).toBeNull();
+
+    expect(
+      getRemainingRewardSeconds(
+        new Date(now.getTime() + 90_000),
+        now.getTime()
+      )
+    ).toBe(90);
   });
 });

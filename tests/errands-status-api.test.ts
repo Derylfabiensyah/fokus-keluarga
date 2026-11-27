@@ -23,6 +23,11 @@ const { mockRequireAuth, mockPrisma } = vi.hoisted(() => ({
       findMany: vi.fn(),
       updateMany: vi.fn(),
     },
+    rewardClaim: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      updateMany: vi.fn(),
+    },
     appreciation: {
       findMany: vi.fn(),
       create: vi.fn(),
@@ -52,6 +57,10 @@ describe('errands & family status API', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPrisma.user.update.mockResolvedValue({});
+    mockPrisma.focusSession.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.rewardClaim.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.rewardClaim.findFirst.mockResolvedValue(null);
+    mockPrisma.rewardClaim.findMany.mockResolvedValue([]);
   });
 
   it('returns 403 when a STUDENT attempts to create a ParentErrand', async () => {
@@ -164,6 +173,21 @@ describe('errands & family status API', () => {
       lastActiveAt: new Date(Date.now() - 10 * 60_000),
     });
     mockPrisma.focusSession.findFirst.mockResolvedValue(null);
+    mockPrisma.rewardClaim.findFirst.mockResolvedValue({
+      id: 'clm-game',
+      rewardTitle: 'Main game 1 jam',
+      durationMinutes: 60,
+      status: 'ACTIVE',
+      endsAt: new Date(Date.now() + 2_400_000),
+    });
+
+    const resReward = await getFamilyStatus();
+    const jsonReward = await resReward.json();
+    expect(resReward.status).toBe(200);
+    expect(jsonReward.derivedStatus).toBe('REWARD_ACTIVE');
+    expect(jsonReward.activeRewardClaim.id).toBe('clm-game');
+
+    mockPrisma.rewardClaim.findFirst.mockResolvedValue(null);
 
     const res2 = await getFamilyStatus();
     const json2 = await res2.json();

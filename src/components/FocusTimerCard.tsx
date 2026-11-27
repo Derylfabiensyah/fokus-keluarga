@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  Gift,
 } from 'lucide-react';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
 import {
@@ -19,6 +20,7 @@ import {
   unlockChimeAudio,
   playCompletionChime,
 } from '@/lib/chime';
+import { getRemainingRewardSeconds } from '@/lib/domain/reward-duration';
 
 export type ActiveSessionData = {
   id: string;
@@ -27,6 +29,15 @@ export type ActiveSessionData = {
   remainingSeconds: number;
   endsAt: string;
   task?: { id: string; title: string } | null;
+};
+
+export type ActiveRewardClaimData = {
+  id: string;
+  rewardTitle: string;
+  durationMinutes: number | null;
+  startedAt: string | null;
+  endsAt: string | null;
+  status: 'ACTIVE';
 };
 
 const DISTRACTION_REASONS = [
@@ -45,9 +56,12 @@ function formatCountdown(totalSeconds: number): string {
 
 export function FocusTimerCard({
   activeSession,
+  activeRewardClaim,
   busy,
   onStart,
   onAction,
+  onCompleteReward,
+  onStartFocusFromReward,
   celebrationEvent,
   onPointsFloat,
   onOpenSummaryModal,
@@ -55,12 +69,18 @@ export function FocusTimerCard({
   restPresetTrigger,
 }: {
   activeSession: ActiveSessionData | null;
+  activeRewardClaim?: ActiveRewardClaimData | null;
   busy: boolean;
   onStart: (durationMinutes: number, focusTitle?: string) => Promise<void>;
   onAction: (
     sessionId: string,
     action: 'PAUSE' | 'RESUME' | 'COMPLETE' | 'CANCEL',
     cancelReason?: string
+  ) => Promise<void>;
+  onCompleteReward?: (claimId: string, isAutoExpire?: boolean) => Promise<void>;
+  onStartFocusFromReward?: (
+    durationMinutes: number,
+    focusTitle?: string
   ) => Promise<void>;
   celebrationEvent?: { id: number; pointsAwarded: number } | null;
   onPointsFloat?: () => void;
@@ -80,6 +100,7 @@ export function FocusTimerCard({
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState(DISTRACTION_REASONS[0]);
+  const [showSwitchToFocusConfirm, setShowSwitchToFocusConfirm] = useState(false);
   const muted = useSyncExternalStore(
     subscribeChimeMuted,
     getChimeMuted,
@@ -91,24 +112,36 @@ export function FocusTimerCard({
 
   const cardRef = useRef<HTMLDivElement>(null);
   const autoCompletedIdRef = useRef<string | null>(null);
+  const autoCompletedRewardIdRef = useRef<string | null>(null);
   const playedCelebrationIdRef = useRef<number | null>(null);
   const onPointsFloatRef = useRef(onPointsFloat);
   const onOpenSummaryModalRef = useRef(onOpenSummaryModal);
   const onCelebrationDoneRef = useRef(onCelebrationDone);
+  const onCompleteRewardRef = useRef(onCompleteReward);
 
   useEffect(() => {
     onPointsFloatRef.current = onPointsFloat;
     onOpenSummaryModalRef.current = onOpenSummaryModal;
     onCelebrationDoneRef.current = onCelebrationDone;
-  }, [onPointsFloat, onOpenSummaryModal, onCelebrationDone]);
+    onCompleteRewardRef.current = onCompleteReward;
+  }, [onPointsFloat, onOpenSummaryModal, onCelebrationDone, onCompleteReward]);
+
+  const hasRunningFocus = activeSession?.status === 'ACTIVE';
+  const hasRunningReward = !activeSession && Boolean(activeRewardClaim?.endsAt);
 
   useEffect(() => {
-    if (!activeSession || activeSession.status !== 'ACTIVE') return;
+    if (!hasRunningFocus && !hasRunningReward) return;
+    const tImmediate = window.setTimeout(() => {
+      setNowMs(Date.now());
+    }, 0);
     const id = window.setInterval(() => {
       setNowMs(Date.now());
     }, 1000);
-    return () => window.clearInterval(id);
-  }, [activeSession]);
+    return () => {
+      window.clearTimeout(tImmediate);
+      window.clearInterval(id);
+    };
+  }, [hasRunningFocus, hasRunningReward]);
 
   const remainingSeconds = !activeSession
     ? duration * 60
@@ -118,6 +151,18 @@ export function FocusTimerCard({
           0,
           Math.ceil((new Date(activeSession.endsAt).getTime() - nowMs) / 1000)
         );
+
+  const isRewardMode = !activeSession && Boolean(activeRewardClaim?.endsAt);
+  const rewardTotalSeconds = Math.max(
+    1,
+    (activeRewardClaim?.durationMinutes ?? 1) * 60
+  );
+  const rewardRemainingSeconds = isRewardMode
+    ? Math.min(
+        rewardTotalSeconds,
+        getRemainingRewardSeconds(activeRewardClaim?.endsAt, nowMs)
+      )
+    : 0;
 
   useEffect(() => {
     if (
@@ -130,6 +175,19 @@ export function FocusTimerCard({
       void onAction(activeSession.id, 'COMPLETE');
     }
   }, [activeSession, remainingSeconds, busy, onAction]);
+
+  useEffect(() => {
+    if (
+      isRewardMode &&
+      activeRewardClaim &&
+      rewardRemainingSeconds === 0 &&
+      !busy &&
+      autoCompletedRewardIdRef.current !== activeRewardClaim.id
+    ) {
+      autoCompletedRewardIdRef.current = activeRewardClaim.id;
+      void onCompleteRewardRef.current?.(activeRewardClaim.id, true);
+    }
+  }, [isRewardMode, activeRewardClaim, rewardRemainingSeconds, busy]);
 
   useEffect(() => {
     if (!celebrationEvent || playedCelebrationIdRef.current === celebrationEvent.id) {
@@ -201,9 +259,14 @@ export function FocusTimerCard({
     ? Math.max(1, activeSession.durationMinutes * 60)
     : Math.max(1, duration * 60);
   const progress = Math.min(1, Math.max(0, remainingSeconds / totalSeconds));
+  const rewardProgress = Math.min(
+    1,
+    Math.max(0, rewardRemainingSeconds / rewardTotalSeconds)
+  );
   const radius = 82;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progress);
+  const rewardStrokeDashoffset = circumference * (1 - rewardProgress);
   const elapsedSeconds = Math.max(0, totalSeconds - remainingSeconds);
   const elapsedMinutes = Math.floor(elapsedSeconds / 60);
   const minRequiredSeconds = Math.min(
@@ -216,7 +279,11 @@ export function FocusTimerCard({
   return (
     <div
       ref={cardRef}
-      className="relative rounded-[24px] mobile-land:rounded-[18px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] mobile-land:shadow-[0_4px_0_#1E3A5F] p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between"
+      className={`relative rounded-[24px] mobile-land:rounded-[18px] bg-[#16222B] border-2 p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between transition-colors duration-500 ${
+        isRewardMode
+          ? 'border-[#F59E0B]/80 shadow-[0_6px_0_#78350F] mobile-land:shadow-[0_4px_0_#78350F]'
+          : 'border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] mobile-land:shadow-[0_4px_0_#1E3A5F]'
+      }`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -230,7 +297,11 @@ export function FocusTimerCard({
             <h2 className="font-bold text-base mobile-land:text-xs text-white truncate">
               Kancil &amp; Semut
             </h2>
-            <p className="text-xs mobile-land:text-[10px] font-medium text-blue-300 truncate">
+            <p
+              className={`text-xs mobile-land:text-[10px] font-medium truncate ${
+                isRewardMode ? 'text-amber-300' : 'text-blue-300'
+              }`}
+            >
               Tersinkron ke HP Orang Tua
             </p>
           </div>
@@ -259,20 +330,24 @@ export function FocusTimerCard({
             className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${
               celebrating
                 ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
-                : activeSession?.status === 'ACTIVE'
-                  ? 'bg-blue-500/25 border border-blue-400/40 text-blue-200'
-                  : activeSession?.status === 'PAUSED'
-                    ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300'
-                    : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+                : isRewardMode
+                  ? 'bg-amber-500/25 border border-amber-400/60 text-amber-200'
+                  : activeSession?.status === 'ACTIVE'
+                    ? 'bg-blue-500/25 border border-blue-400/40 text-blue-200'
+                    : activeSession?.status === 'PAUSED'
+                      ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300'
+                      : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
             }`}
           >
             {celebrating
               ? 'SELESAI'
-              : activeSession?.status === 'ACTIVE'
-                ? 'AKTIF'
-                : activeSession?.status === 'PAUSED'
-                  ? 'JEDA'
-                  : 'SIAP'}
+              : isRewardMode
+                ? 'MODE HADIAH'
+                : activeSession?.status === 'ACTIVE'
+                  ? 'AKTIF'
+                  : activeSession?.status === 'PAUSED'
+                    ? 'JEDA'
+                    : 'SIAP'}
           </span>
         </div>
       </div>
@@ -302,16 +377,24 @@ export function FocusTimerCard({
               stroke={
                 celebrating
                   ? '#10B981'
-                  : activeSession?.status === 'PAUSED'
+                  : isRewardMode
                     ? '#F59E0B'
-                    : activeSession?.status === 'ACTIVE'
-                      ? '#2563EB'
-                      : '#10B981'
+                    : activeSession?.status === 'PAUSED'
+                      ? '#F59E0B'
+                      : activeSession?.status === 'ACTIVE'
+                        ? '#2563EB'
+                        : '#10B981'
               }
               strokeWidth="16"
               strokeLinecap="round"
               strokeDasharray={circumference}
-              strokeDashoffset={celebrating ? 0 : strokeDashoffset}
+              strokeDashoffset={
+                celebrating
+                  ? 0
+                  : isRewardMode
+                    ? rewardStrokeDashoffset
+                    : strokeDashoffset
+              }
               className="transition-all transition-colors duration-500"
             />
           </svg>
@@ -325,6 +408,15 @@ export function FocusTimerCard({
                 />
                 <span className="text-[11px] mobile-land:text-[9px] font-bold text-emerald-300 mt-0.5 mobile-land:mt-0">
                   Selesai!
+                </span>
+              </>
+            ) : isRewardMode ? (
+              <>
+                <span className="font-display text-4xl mobile-land:text-2xl font-semibold tracking-tight text-amber-300 tabular-nums">
+                  {formatCountdown(rewardRemainingSeconds)}
+                </span>
+                <span className="text-[11px] mobile-land:text-[9px] font-medium text-amber-200 mt-0.5 mobile-land:mt-0">
+                  Sisa waktu hadiah
                 </span>
               </>
             ) : (
@@ -345,21 +437,33 @@ export function FocusTimerCard({
         </div>
 
         <div className="text-center space-y-1 mobile-land:space-y-0.5 min-w-0 w-full">
-          <p className="font-bold text-base mobile-land:text-xs text-white leading-snug truncate">
-            {activeSession
-              ? activeSession.task?.title ?? 'Sesi Fokus Umum'
-              : 'Atur Durasi & Fokus'}
+          <p className="font-bold text-base mobile-land:text-xs text-white leading-snug truncate flex items-center justify-center gap-1.5">
+            {isRewardMode && activeRewardClaim ? (
+              <>
+                <Gift className="h-4 w-4 text-amber-400 shrink-0" />
+                <span className="truncate">{activeRewardClaim.rewardTitle}</span>
+              </>
+            ) : activeSession ? (
+              activeSession.task?.title ?? 'Sesi Fokus Umum'
+            ) : (
+              'Atur Durasi & Fokus'
+            )}
           </p>
           <p className="text-xs mobile-land:text-[10px] font-medium text-slate-300 tabular-nums">
-            {activeSession?.status === 'ACTIVE'
-              ? `Selesai ${new Date(activeSession.endsAt).toLocaleTimeString('id-ID', {
+            {isRewardMode && activeRewardClaim?.endsAt
+              ? `Selesai ${new Date(activeRewardClaim.endsAt).toLocaleTimeString('id-ID', {
                   hour: '2-digit',
                   minute: '2-digit',
-                })} • +15 Poin`
-              : 'Selesai sesi +15 Poin'}
+                })} • 0 Poin (Mode Hadiah)`
+              : activeSession?.status === 'ACTIVE'
+                ? `Selesai ${new Date(activeSession.endsAt).toLocaleTimeString('id-ID', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })} • +15 Poin`
+                : 'Selesai sesi +15 Poin'}
           </p>
 
-          {!activeSession && (
+          {!activeSession && !isRewardMode && (
             <div className="flex flex-wrap mobile-land:flex-nowrap items-center justify-center gap-1.5 mobile-land:gap-1 pt-1 mobile-land:pt-1">
               {[15, 25, 45, 60].map((preset) => (
                 <button
@@ -398,7 +502,86 @@ export function FocusTimerCard({
         </div>
       </div>
 
-      {!activeSession ? (
+      {isRewardMode && activeRewardClaim ? (
+        <div className="space-y-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void onCompleteReward?.(activeRewardClaim.id, false)}
+            className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-slate-950 font-bold py-2.5 mobile-land:py-2 text-sm mobile-land:text-xs shadow-[0_4px_0_#B45309] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            Selesai Waktu Hadiah
+          </button>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setShowSwitchToFocusConfirm((prev) => !prev)}
+            className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-[#1F2F3D] hover:bg-blue-950/70 text-blue-200 border border-blue-500/40 font-bold py-2 mobile-land:py-1.5 text-xs shadow-[0_3px_0_#0F172A] active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer"
+          >
+            <Play className="h-3.5 w-3.5 fill-current" />
+            Mulai Fokus Belajar
+          </button>
+
+          {showSwitchToFocusConfirm && (
+            <div className="rounded-xl border border-amber-400/50 bg-[#1F2F3D] p-3 space-y-2.5">
+              <p className="text-[11px] font-bold text-amber-200 leading-snug">
+                Selesaikan waktu hadiah lebih awal dan mulai fokus belajar?
+              </p>
+              <div className="flex flex-wrap items-center gap-1">
+                {[15, 25, 45, 60].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setDuration(preset)}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums cursor-pointer ${
+                      duration === preset
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-[#16222B] text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    {preset}m
+                  </button>
+                ))}
+              </div>
+              <input
+                type="text"
+                value={focusTitle}
+                onChange={(e) => setFocusTitle(e.target.value)}
+                maxLength={120}
+                placeholder="Judul fokus (opsional)"
+                className="w-full rounded-lg border border-slate-600 bg-[#16222B] px-2.5 py-1.5 text-xs text-white placeholder:text-slate-400"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSwitchToFocusConfirm(false)}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-slate-700 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    unlockChimeAudio();
+                    await onStartFocusFromReward?.(
+                      duration,
+                      focusTitle.trim() || undefined
+                    );
+                    setFocusTitle('');
+                    setShowSwitchToFocusConfirm(false);
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                >
+                  Ya, Mulai Fokus
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : !activeSession ? (
         <form
           onSubmit={async (e) => {
             e.preventDefault();

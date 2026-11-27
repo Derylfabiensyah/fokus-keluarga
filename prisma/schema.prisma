@@ -34,6 +34,8 @@ enum ErrandStatus {
 enum RewardClaimStatus {
   PENDING
   APPROVED
+  ACTIVE
+  COMPLETED
 }
 
 model Family {
@@ -163,9 +165,10 @@ model FamilyReward {
   family      Family        @relation(fields: [familyId], references: [id], onDelete: Cascade)
   createdById String
   createdBy   User          @relation("CreatedRewards", fields: [createdById], references: [id], onDelete: Cascade)
-  title       String
-  costPoints  Int
-  isActive    Boolean       @default(true)
+  title           String
+  costPoints      Int
+  durationMinutes Int?
+  isActive        Boolean       @default(true)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   claims      RewardClaim[]
@@ -182,10 +185,13 @@ model RewardClaim {
   studentId   String
   student     User              @relation("StudentClaims", fields: [studentId], references: [id], onDelete: Cascade)
   rewardTitle String
-  pointsSpent Int
-  status      RewardClaimStatus @default(PENDING)
-  approvedAt  DateTime?
-  createdAt   DateTime          @default(now())
+  pointsSpent     Int
+  status          RewardClaimStatus @default(PENDING)
+  approvedAt      DateTime?
+  durationMinutes Int?
+  startedAt       DateTime?
+  endsAt          DateTime?
+  createdAt       DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 
   @@index([familyId, status])

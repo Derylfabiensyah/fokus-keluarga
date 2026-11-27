@@ -29,13 +29,21 @@ type ParentStatusResponse = {
   familyName?: string;
   joinCode: string | null;
   studentName: string | null;
-  derivedStatus: 'FOCUSING' | 'PAUSED' | 'AVAILABLE' | 'OFFLINE';
+  derivedStatus: 'FOCUSING' | 'PAUSED' | 'REWARD_ACTIVE' | 'AVAILABLE' | 'OFFLINE';
   activeSession: {
     id: string;
     status: 'ACTIVE' | 'PAUSED';
     endsAt: string;
     remainingSeconds: number;
     task?: { id: string; title: string } | null;
+  } | null;
+  activeRewardClaim?: {
+    id: string;
+    rewardTitle: string;
+    durationMinutes: number | null;
+    startedAt: string | null;
+    endsAt: string | null;
+    status: 'ACTIVE';
   } | null;
   queuedErrands: ErrandItem[];
   doneErrands: ErrandItem[];
@@ -65,6 +73,11 @@ const STATUS_BADGE: Record<
     badgeClass: 'bg-amber-500/20 border border-amber-400/40 text-amber-300',
     helper: 'Anak menjeda sesi fokus sementara untuk menangani urusan mendesak.',
   },
+  REWARD_ACTIVE: {
+    label: 'SEDANG PAKAI HADIAH',
+    badgeClass: 'bg-amber-500/25 border border-amber-400/60 text-amber-200',
+    helper: 'Anak sedang menikmati waktu hadiah. Komunikasi & suruhan berjalan normal.',
+  },
   AVAILABLE: {
     label: 'TERSEDIA / SEDANG JEDA',
     badgeClass: 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300',
@@ -92,6 +105,7 @@ export default function ParentDashboardPage() {
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [customMessage, setCustomMessage] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number | null>(null);
   const prevStatusRef = useRef<{
     status: ParentStatusResponse['derivedStatus'];
     todayFocusMinutes: number;
@@ -139,6 +153,7 @@ export default function ParentDashboardPage() {
           status: json.derivedStatus,
           todayFocusMinutes: json.todayFocusMinutes,
         };
+        setNowMs(Date.now());
         setStatusData(json);
         setSyncVersion((v) => v + 1);
       }
@@ -150,6 +165,20 @@ export default function ParentDashboardPage() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const shouldTickMonitor =
+    statusData?.derivedStatus === 'FOCUSING' ||
+    statusData?.derivedStatus === 'REWARD_ACTIVE';
+
+  useEffect(() => {
+    if (!shouldTickMonitor) return;
+    const tImmediate = window.setTimeout(() => setNowMs(Date.now()), 0);
+    const id = window.setInterval(() => setNowMs(Date.now()), 15_000);
+    return () => {
+      window.clearTimeout(tImmediate);
+      window.clearInterval(id);
+    };
+  }, [shouldTickMonitor]);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -359,6 +388,28 @@ export default function ParentDashboardPage() {
   }
 
   const badge = STATUS_BADGE[statusData.derivedStatus];
+  const focusRemainingMins = statusData.activeSession
+    ? nowMs === null
+      ? Math.max(0, Math.ceil(statusData.activeSession.remainingSeconds / 60))
+      : Math.max(
+          0,
+          Math.ceil(
+            (new Date(statusData.activeSession.endsAt).getTime() - nowMs) /
+              60_000
+          )
+        )
+    : 0;
+  const rewardRemainingMins = statusData.activeRewardClaim
+    ? nowMs !== null && statusData.activeRewardClaim.endsAt
+      ? Math.max(
+          0,
+          Math.ceil(
+            (new Date(statusData.activeRewardClaim.endsAt).getTime() - nowMs) /
+              60_000
+          )
+        )
+      : (statusData.activeRewardClaim.durationMinutes ?? 0)
+    : 0;
 
   return (
     <div className="min-h-screen mobile-land:h-dvh mobile-land:overflow-hidden mobile-land:flex mobile-land:flex-col bg-[#F7F9FC] pb-12 mobile-land:pb-2">
@@ -409,18 +460,24 @@ export default function ParentDashboardPage() {
                   {statusData.derivedStatus === 'FOCUSING' &&
                   statusData.activeSession?.task
                     ? ` • ${statusData.activeSession.task.title}`
-                    : ''}
+                    : statusData.derivedStatus === 'REWARD_ACTIVE' &&
+                        statusData.activeRewardClaim
+                      ? ` • ${statusData.activeRewardClaim.rewardTitle}`
+                      : ''}
                 </h1>
                 <p className="text-xs mobile-land:text-[10px] text-slate-300 tabular-nums">
-                  {statusData.derivedStatus === 'FOCUSING' &&
-                  statusData.activeSession
-                    ? `Selesai ${new Date(
-                        statusData.activeSession.endsAt
-                      ).toLocaleTimeString('id-ID', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })} WIB`
-                    : badge.helper}
+                  {statusData.derivedStatus === 'REWARD_ACTIVE' &&
+                  statusData.activeRewardClaim
+                    ? `SEDANG PAKAI HADIAH · ${statusData.activeRewardClaim.rewardTitle} (Sisa ${rewardRemainingMins}m)`
+                    : statusData.derivedStatus === 'FOCUSING' &&
+                        statusData.activeSession
+                      ? `Sisa ${focusRemainingMins}m • Selesai ${new Date(
+                          statusData.activeSession.endsAt
+                        ).toLocaleTimeString('id-ID', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })} WIB`
+                      : badge.helper}
                 </p>
               </div>
             </div>

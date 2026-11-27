@@ -17,11 +17,14 @@ import {
   X,
   ShieldCheck,
   Gift,
+  Clock,
+  Play,
 } from 'lucide-react';
 import { RealtimeSyncProvider } from '@/components/RealtimeSyncProvider';
 import {
   FocusTimerCard,
   type ActiveSessionData,
+  type ActiveRewardClaimData,
 } from '@/components/FocusTimerCard';
 import { MicroTaskList, type StudyTaskItem } from '@/components/MicroTaskList';
 import { UrgentBanner, type ErrandItem } from '@/components/UrgentBanner';
@@ -44,8 +47,15 @@ type FamilyStatusResponse = {
   familyName?: string;
   joinCode: string | null;
   studentName: string | null;
-  derivedStatus: 'FOCUSING' | 'PAUSED' | 'AVAILABLE' | 'OFFLINE';
+  derivedStatus: 'FOCUSING' | 'PAUSED' | 'REWARD_ACTIVE' | 'AVAILABLE' | 'OFFLINE';
   activeSession: ActiveSessionData | null;
+  activeRewardClaim?: ActiveRewardClaimData | null;
+  approvedRewardClaims?: Array<{
+    id: string;
+    rewardTitle: string;
+    durationMinutes: number | null;
+    status: 'APPROVED';
+  }>;
   queuedErrands: ErrandItem[];
   urgentErrands: ErrandItem[];
   points: number;
@@ -150,7 +160,11 @@ export default function StudentDashboardPage() {
     window.setTimeout(() => setToast(null), 3000);
   }
 
-  async function handleStartSession(durationMinutes: number, focusTitle?: string) {
+  async function handleStartSession(
+    durationMinutes: number,
+    focusTitle?: string,
+    endActiveReward?: boolean
+  ) {
     setBusy(true);
     try {
       const cleanTitle = focusTitle?.trim();
@@ -160,6 +174,7 @@ export default function StudentDashboardPage() {
         body: JSON.stringify({
           durationMinutes,
           focusTitle: cleanTitle || undefined,
+          endActiveReward: endActiveReward || undefined,
         }),
       });
       const json = await res.json();
@@ -176,10 +191,72 @@ export default function StudentDashboardPage() {
               ...prev,
               derivedStatus: 'FOCUSING',
               activeSession: json.session,
+              activeRewardClaim: endActiveReward ? null : prev.activeRewardClaim,
             }
           : prev
       );
       showToast('Sesi fokus dimulai! Statusmu kini terlihat oleh orang tua.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleStartRewardClaim(claimId: string) {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/rewards/claims/${claimId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'START' }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error ?? 'Gagal memulai waktu hadiah');
+        return;
+      }
+      if (json.claim) {
+        setStatusData((prev) =>
+          prev
+            ? {
+                ...prev,
+                derivedStatus: 'REWARD_ACTIVE',
+                activeRewardClaim: json.claim,
+                approvedRewardClaims: (prev.approvedRewardClaims ?? []).filter(
+                  (c) => c.id !== claimId
+                ),
+              }
+            : prev
+        );
+        showToast(`Mode Hadiah "${json.claim.rewardTitle}" dimulai!`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleCompleteRewardClaim(claimId: string) {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/rewards/claims/${claimId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'COMPLETE' }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error ?? 'Gagal mengakhiri waktu hadiah');
+        return;
+      }
+      setStatusData((prev) =>
+        prev
+          ? {
+              ...prev,
+              derivedStatus: 'AVAILABLE',
+              activeRewardClaim: null,
+            }
+          : prev
+      );
+      showToast('Waktu Hadiah Selesai—terima kasih sudah menepati batas waktu!');
     } finally {
       setBusy(false);
     }
@@ -396,6 +473,9 @@ export default function StudentDashboardPage() {
   const normalErrands = statusData.queuedErrands.filter(
     (e) => e.priority === 'NORMAL'
   );
+  const approvedDurationClaims = (statusData.approvedRewardClaims ?? []).filter(
+    (c) => typeof c.durationMinutes === 'number' && c.durationMinutes > 0
+  );
   const queuedTotal = normalErrands.length + statusData.urgentErrands.length;
   const queuedParentName =
     normalErrands[0]?.createdBy?.name ??
@@ -558,9 +638,14 @@ export default function StudentDashboardPage() {
           <aside className="w-[260px] sm:w-[275px] md:w-[300px] lg:w-[360px] mobile-land:w-[270px] shrink-0 h-full overflow-y-auto no-scrollbar pb-2 space-y-4">
             <FocusTimerCard
               activeSession={statusData.activeSession}
+              activeRewardClaim={statusData.activeRewardClaim ?? null}
               busy={busy}
               onStart={handleStartSession}
               onAction={handleSessionAction}
+              onCompleteReward={handleCompleteRewardClaim}
+              onStartFocusFromReward={(dur, title) =>
+                handleStartSession(dur, title, true)
+              }
               celebrationEvent={celebrationEvent}
               restPresetTrigger={restPresetTrigger}
               onPointsFloat={() => {
@@ -570,6 +655,49 @@ export default function StudentDashboardPage() {
               onOpenSummaryModal={() => setShowSummaryModal(true)}
               onCelebrationDone={() => setCelebrationEvent(null)}
             />
+
+            {!statusData.activeSession &&
+              !statusData.activeRewardClaim &&
+              approvedDurationClaims.length > 0 && (
+                <div className="rounded-[22px] bg-[#FEF3C7] border-2 border-[#F59E0B] shadow-[0_5px_0_#D97706] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#92400E]">
+                      <Gift className="h-4 w-4 text-[#D97706]" />
+                      Voucher Hadiah Siap
+                    </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 text-[#92400E] tabular-nums">
+                      {approvedDurationClaims.length} siap
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {approvedDurationClaims.map((claim) => (
+                      <div
+                        key={claim.id}
+                        className="rounded-xl bg-white border border-amber-300 px-3 py-2 flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 truncate">
+                            {claim.rewardTitle}
+                          </p>
+                          <p className="text-[11px] font-semibold text-[#92400E] flex items-center gap-1 tabular-nums">
+                            <Clock className="h-3 w-3" />
+                            {claim.durationMinutes} menit
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleStartRewardClaim(claim.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-slate-950 text-[11px] font-bold shadow-[0_2px_0_#B45309] active:translate-y-0.5 cursor-pointer shrink-0"
+                        >
+                          <Play className="h-3 w-3 fill-current" />
+                          Mulai Waktu Hadiah
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             {/* Target Hadiah Card (Desktop Left Column below Timer, hidden in mobile landscape so timer keeps full room) */}
             {nextReward && (

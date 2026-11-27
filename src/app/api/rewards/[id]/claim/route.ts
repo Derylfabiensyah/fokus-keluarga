@@ -53,6 +53,7 @@ export async function POST(
           studentId: auth.userId,
           rewardTitle: reward.title,
           pointsSpent: reward.costPoints,
+          durationMinutes: reward.durationMinutes ?? null,
           status: 'PENDING',
         },
       });

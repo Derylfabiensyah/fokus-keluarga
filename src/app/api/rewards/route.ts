@@ -6,6 +6,13 @@ import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
 const createRewardSchema = z.object({
   title: z.string().trim().min(1, 'Nama hadiah wajib diisi').max(120),
   costPoints: z.number().int().min(5, 'Minimal 5 poin').max(1000, 'Maksimal 1000 poin'),
+  durationMinutes: z
+    .number()
+    .int()
+    .min(1, 'Durasi minimal 1 menit')
+    .max(480, 'Durasi maksimal 480 menit')
+    .nullable()
+    .optional(),
 });
 
 export async function GET() {
@@ -15,6 +22,16 @@ export async function GET() {
       throw new AuthError('Akun belum terhubung ke Ruang Keluarga', 400);
     }
 
+    const now = new Date();
+    await prisma.rewardClaim.updateMany({
+      where: {
+        familyId: auth.familyId,
+        status: 'ACTIVE',
+        endsAt: { lte: now },
+      },
+      data: { status: 'COMPLETED' },
+    });
+
     const [rewards, claims] = await Promise.all([
       prisma.familyReward.findMany({
         where: { familyId: auth.familyId, isActive: true },
@@ -22,8 +39,8 @@ export async function GET() {
       }),
       prisma.rewardClaim.findMany({
         where: { familyId: auth.familyId },
-        orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
-        take: 15,
+        orderBy: [{ createdAt: 'desc' }],
+        take: 25,
       }),
     ]);
 
@@ -49,6 +66,7 @@ export async function POST(request: Request) {
         createdById: auth.userId,
         title: data.title,
         costPoints: data.costPoints,
+        durationMinutes: data.durationMinutes ?? null,
       },
     });
 

@@ -30,6 +30,8 @@ export async function GET() {
         joinCode: null,
         derivedStatus: 'OFFLINE',
         activeSession: null,
+        activeRewardClaim: null,
+        approvedRewardClaims: [],
         queuedErrands: [],
         urgentErrands: [],
         doneErrands: [],
@@ -47,23 +49,10 @@ export async function GET() {
     const sevenDaysStart = new Date(startOfDay);
     sevenDaysStart.setDate(sevenDaysStart.getDate() - 6);
 
-    const [
-      ,
-      family,
-      ,
-      student,
-      activeSession,
-      allErrands,
-      completedSessionsWeek,
-      recentAppreciations,
-    ] = await Promise.all([
+    await Promise.all([
       prisma.user.update({
         where: { id: auth.userId },
         data: { lastActiveAt: now },
-      }),
-      prisma.family.findUnique({
-        where: { id: auth.familyId },
-        select: { id: true, name: true, joinCode: true },
       }),
       prisma.focusSession.updateMany({
         where: {
@@ -75,6 +64,32 @@ export async function GET() {
           status: 'COMPLETED',
           remainingSeconds: 0,
         },
+      }),
+      prisma.rewardClaim.updateMany({
+        where: {
+          familyId: auth.familyId,
+          status: 'ACTIVE',
+          endsAt: { lte: now },
+        },
+        data: {
+          status: 'COMPLETED',
+        },
+      }),
+    ]);
+
+    const [
+      family,
+      student,
+      activeSession,
+      activeRewardClaim,
+      approvedRewardClaims,
+      allErrands,
+      completedSessionsWeek,
+      recentAppreciations,
+    ] = await Promise.all([
+      prisma.family.findUnique({
+        where: { id: auth.familyId },
+        select: { id: true, name: true, joinCode: true },
       }),
       prisma.user.findFirst({
         where: { familyId: auth.familyId, role: 'STUDENT' },
@@ -93,6 +108,22 @@ export async function GET() {
         },
         include: { task: { select: { id: true, title: true } } },
         orderBy: { createdAt: 'desc' },
+      }),
+      prisma.rewardClaim.findFirst({
+        where: {
+          familyId: auth.familyId,
+          status: 'ACTIVE',
+          endsAt: { gt: now },
+        },
+        orderBy: { startedAt: 'desc' },
+      }),
+      prisma.rewardClaim.findMany({
+        where: {
+          familyId: auth.familyId,
+          status: 'APPROVED',
+        },
+        orderBy: { approvedAt: 'desc' },
+        take: 10,
       }),
       prisma.parentErrand.findMany({
         where: { familyId: auth.familyId },
@@ -125,7 +156,10 @@ export async function GET() {
         ? { status: activeSession.status, endsAt: activeSession.endsAt }
         : null,
       student?.lastActiveAt ?? null,
-      now
+      now,
+      activeRewardClaim
+        ? { status: activeRewardClaim.status, endsAt: activeRewardClaim.endsAt }
+        : null
     );
 
     const queuedErrands = allErrands.filter((e) => e.status === 'QUEUED');
@@ -167,6 +201,8 @@ export async function GET() {
       studentName: student?.name ?? 'Pelajar',
       derivedStatus,
       activeSession,
+      activeRewardClaim,
+      approvedRewardClaims,
       queuedErrands,
       urgentErrands,
       doneErrands,

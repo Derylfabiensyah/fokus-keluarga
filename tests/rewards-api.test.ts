@@ -18,6 +18,11 @@ const { mockRequireAuth, mockPrisma } = vi.hoisted(() => ({
       findFirst: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
+    },
+    focusSession: {
+      findFirst: vi.fn(),
+      updateMany: vi.fn(),
     },
     $transaction: vi.fn(),
   },
@@ -44,6 +49,8 @@ describe('family rewards & point redemption API', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPrisma.user.update.mockResolvedValue({});
+    mockPrisma.rewardClaim.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.focusSession.updateMany.mockResolvedValue({ count: 0 });
   });
 
   it('returns 403 when a STUDENT attempts to create a FamilyReward', async () => {
@@ -148,5 +155,173 @@ describe('family rewards & point redemption API', () => {
       { params: Promise.resolve({ claimId: 'clm-other' }) }
     );
     expect(res.status).toBe(404);
+  });
+
+  it('allows PARENT to create a reward with optional durationMinutes and snapshots it on claim', async () => {
+    mockRequireAuth.mockResolvedValue({
+      userId: 'par-1',
+      role: 'PARENT',
+      familyId: 'fam-1',
+      name: 'Ibu Sari',
+    });
+    mockPrisma.familyReward.create.mockResolvedValue({
+      id: 'rew-game',
+      title: 'Main game 1 jam',
+      costPoints: 30,
+      durationMinutes: 60,
+    });
+
+    const createRes = await createReward(
+      new Request('http://localhost/api/rewards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: 'Main game 1 jam',
+          costPoints: 30,
+          durationMinutes: 60,
+        }),
+      })
+    );
+    expect(createRes.status).toBe(201);
+    expect(mockPrisma.familyReward.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ durationMinutes: 60 }),
+    });
+
+    mockRequireAuth.mockResolvedValue({
+      userId: 'stu-1',
+      role: 'STUDENT',
+      familyId: 'fam-1',
+      name: 'Raka',
+    });
+    mockPrisma.familyReward.findFirst.mockResolvedValue({
+      id: 'rew-game',
+      familyId: 'fam-1',
+      title: 'Main game 1 jam',
+      costPoints: 30,
+      durationMinutes: 60,
+      isActive: true,
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({ id: 'stu-1', points: 45 });
+
+    const claimCreateMock = vi.fn().mockResolvedValue({
+      id: 'clm-game',
+      rewardTitle: 'Main game 1 jam',
+      pointsSpent: 30,
+      durationMinutes: 60,
+      status: 'PENDING',
+    });
+    mockPrisma.$transaction.mockImplementation(async (cb) =>
+      cb({
+        user: { update: vi.fn().mockResolvedValue({ id: 'stu-1', points: 15 }) },
+        rewardClaim: { create: claimCreateMock },
+      })
+    );
+
+    const claimRes = await claimReward(
+      new Request('http://localhost/api/rewards/rew-game/claim', { method: 'POST' }),
+      { params: Promise.resolve({ id: 'rew-game' }) }
+    );
+    expect(claimRes.status).toBe(201);
+    expect(claimCreateMock).toHaveBeenCalledWith({
+      data: expect.objectContaining({ durationMinutes: 60 }),
+    });
+  });
+
+  it('supports START (with 409 conflict guard) and COMPLETE (0 focus points) on timed RewardClaim', async () => {
+    mockRequireAuth.mockResolvedValue({
+      userId: 'stu-1',
+      role: 'STUDENT',
+      familyId: 'fam-1',
+      name: 'Raka',
+    });
+
+    // Edge case #4: another reward already ACTIVE -> 409
+    mockPrisma.rewardClaim.findFirst
+      .mockResolvedValueOnce({
+        id: 'clm-2',
+        familyId: 'fam-1',
+        studentId: 'stu-1',
+        rewardTitle: 'Scroll Medsos 30 Menit',
+        durationMinutes: 30,
+        status: 'APPROVED',
+      })
+      .mockResolvedValueOnce({
+        id: 'clm-1',
+        status: 'ACTIVE',
+      });
+    mockPrisma.focusSession.findFirst.mockResolvedValue(null);
+
+    const conflictRes = await approveClaim(
+      new Request('http://localhost/api/rewards/claims/clm-2', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'START' }),
+      }),
+      { params: Promise.resolve({ claimId: 'clm-2' }) }
+    );
+    expect(conflictRes.status).toBe(409);
+
+    // Valid START -> ACTIVE with startedAt & endsAt
+    mockPrisma.rewardClaim.findFirst
+      .mockResolvedValueOnce({
+        id: 'clm-2',
+        familyId: 'fam-1',
+        studentId: 'stu-1',
+        rewardTitle: 'Scroll Medsos 30 Menit',
+        durationMinutes: 30,
+        status: 'APPROVED',
+      })
+      .mockResolvedValueOnce(null);
+    mockPrisma.focusSession.findFirst.mockResolvedValue(null);
+    mockPrisma.rewardClaim.update.mockResolvedValue({
+      id: 'clm-2',
+      status: 'ACTIVE',
+      durationMinutes: 30,
+    });
+
+    const startRes = await approveClaim(
+      new Request('http://localhost/api/rewards/claims/clm-2', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'START' }),
+      }),
+      { params: Promise.resolve({ claimId: 'clm-2' }) }
+    );
+    expect(startRes.status).toBe(200);
+    expect(mockPrisma.rewardClaim.update).toHaveBeenCalledWith({
+      where: { id: 'clm-2' },
+      data: expect.objectContaining({
+        status: 'ACTIVE',
+        startedAt: expect.any(Date),
+        endsAt: expect.any(Date),
+      }),
+    });
+
+    // COMPLETE -> COMPLETED without modifying student points
+    mockPrisma.rewardClaim.findFirst.mockResolvedValueOnce({
+      id: 'clm-2',
+      familyId: 'fam-1',
+      studentId: 'stu-1',
+      rewardTitle: 'Scroll Medsos 30 Menit',
+      durationMinutes: 30,
+      status: 'ACTIVE',
+    });
+    mockPrisma.rewardClaim.update.mockResolvedValue({
+      id: 'clm-2',
+      status: 'COMPLETED',
+    });
+
+    const completeRes = await approveClaim(
+      new Request('http://localhost/api/rewards/claims/clm-2', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'COMPLETE' }),
+      }),
+      { params: Promise.resolve({ claimId: 'clm-2' }) }
+    );
+    expect(completeRes.status).toBe(200);
+    expect(mockPrisma.user.update).not.toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ points: expect.anything() }) })
+    );
   });
 });

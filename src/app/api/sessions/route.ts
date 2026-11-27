@@ -7,6 +7,7 @@ const startSessionSchema = z.object({
   durationMinutes: z.number().int().min(5).max(180),
   taskId: z.string().trim().min(1).optional(),
   focusTitle: z.string().trim().min(1).max(120).optional(),
+  endActiveReward: z.boolean().optional(),
 });
 
 export async function GET() {
@@ -45,18 +46,58 @@ export async function POST(request: Request) {
       data: { lastActiveAt: now },
     });
 
-    await prisma.focusSession.updateMany({
+    await Promise.all([
+      prisma.focusSession.updateMany({
+        where: {
+          familyId: auth.familyId,
+          studentId: auth.userId,
+          status: 'ACTIVE',
+          endsAt: { lte: now },
+        },
+        data: {
+          status: 'COMPLETED',
+          remainingSeconds: 0,
+        },
+      }),
+      prisma.rewardClaim.updateMany({
+        where: {
+          familyId: auth.familyId,
+          studentId: auth.userId,
+          status: 'ACTIVE',
+          endsAt: { lte: now },
+        },
+        data: {
+          status: 'COMPLETED',
+        },
+      }),
+    ]);
+
+    const activeReward = await prisma.rewardClaim.findFirst({
       where: {
         familyId: auth.familyId,
         studentId: auth.userId,
         status: 'ACTIVE',
-        endsAt: { lte: now },
-      },
-      data: {
-        status: 'COMPLETED',
-        remainingSeconds: 0,
+        endsAt: { gt: now },
       },
     });
+
+    if (activeReward) {
+      if (data.endActiveReward) {
+        await prisma.rewardClaim.update({
+          where: { id: activeReward.id },
+          data: { status: 'COMPLETED' },
+        });
+      } else {
+        return NextResponse.json(
+          {
+            error:
+              'Waktu hadiah sedang berjalan. Selesaikan waktu hadiah lebih awal untuk mulai fokus belajar?',
+            code: 'ACTIVE_REWARD_CONFLICT',
+          },
+          { status: 409 }
+        );
+      }
+    }
 
     const existingActive = await prisma.focusSession.findFirst({
       where: {

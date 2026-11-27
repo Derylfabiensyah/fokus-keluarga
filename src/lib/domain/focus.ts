@@ -1,19 +1,32 @@
 export type FocusSessionStatus = 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'CANCELLED';
 
-export type DerivedStudentStatus = 'FOCUSING' | 'PAUSED' | 'AVAILABLE' | 'OFFLINE';
+export type DerivedStudentStatus =
+  | 'FOCUSING'
+  | 'PAUSED'
+  | 'REWARD_ACTIVE'
+  | 'AVAILABLE'
+  | 'OFFLINE';
 
 const OFFLINE_THRESHOLD_MS = 5 * 60 * 1000;
 
 export function deriveStudentStatus(
   session: { status: FocusSessionStatus; endsAt: Date } | null,
   lastActiveAt: Date | null,
-  now: Date
+  now: Date,
+  activeRewardClaim?: { status: string; endsAt: Date | null } | null
 ): DerivedStudentStatus {
   if (session?.status === 'ACTIVE' && session.endsAt.getTime() > now.getTime()) {
     return 'FOCUSING';
   }
   if (session?.status === 'PAUSED') {
     return 'PAUSED';
+  }
+  if (
+    activeRewardClaim?.status === 'ACTIVE' &&
+    activeRewardClaim.endsAt &&
+    activeRewardClaim.endsAt.getTime() > now.getTime()
+  ) {
+    return 'REWARD_ACTIVE';
   }
   if (!lastActiveAt || now.getTime() - lastActiveAt.getTime() > OFFLINE_THRESHOLD_MS) {
     return 'OFFLINE';

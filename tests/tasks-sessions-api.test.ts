@@ -21,6 +21,11 @@ const { mockRequireAuth, mockPrisma } = vi.hoisted(() => ({
       create: vi.fn(),
       update: vi.fn(),
     },
+    rewardClaim: {
+      findFirst: vi.fn(),
+      updateMany: vi.fn(),
+      update: vi.fn(),
+    },
     $transaction: vi.fn(),
   },
 }));
@@ -51,6 +56,8 @@ describe('tasks & focus sessions API', () => {
       name: 'Raka',
     });
     mockPrisma.user.update.mockResolvedValue({});
+    mockPrisma.rewardClaim.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.rewardClaim.findFirst.mockResolvedValue(null);
   });
 
   it('returns 409 Conflict when starting a second active/paused FocusSession', async () => {
@@ -250,5 +257,49 @@ describe('tasks & focus sessions API', () => {
       params: Promise.resolve({ id: 'task-other' }),
     });
     expect(res.status).toBe(404);
+  });
+
+  it('guards starting focus during an active reward unless endActiveReward is confirmed', async () => {
+    mockPrisma.focusSession.updateMany.mockResolvedValue({ count: 0 });
+    mockPrisma.focusSession.findFirst.mockResolvedValue(null);
+    mockPrisma.rewardClaim.findFirst.mockResolvedValue({
+      id: 'clm-active',
+      status: 'ACTIVE',
+      endsAt: new Date(Date.now() + 600_000),
+    });
+
+    const conflictRes = await createSession(
+      new Request('http://localhost/api/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ durationMinutes: 25 }),
+      })
+    );
+    expect(conflictRes.status).toBe(409);
+
+    mockPrisma.rewardClaim.update.mockResolvedValue({
+      id: 'clm-active',
+      status: 'COMPLETED',
+    });
+    mockPrisma.focusSession.create.mockResolvedValue({
+      id: 'ses-after-reward',
+      status: 'ACTIVE',
+      durationMinutes: 25,
+      remainingSeconds: 1500,
+      task: null,
+    });
+
+    const confirmedRes = await createSession(
+      new Request('http://localhost/api/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ durationMinutes: 25, endActiveReward: true }),
+      })
+    );
+    expect(confirmedRes.status).toBe(201);
+    expect(mockPrisma.rewardClaim.update).toHaveBeenCalledWith({
+      where: { id: 'clm-active' },
+      data: { status: 'COMPLETED' },
+    });
   });
 });

@@ -30,7 +30,7 @@ type RewardsStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
   familyId: string | null;
   studentName: string | null;
-  derivedStatus: 'FOCUSING' | 'PAUSED' | 'AVAILABLE' | 'OFFLINE';
+  derivedStatus: 'FOCUSING' | 'PAUSED' | 'REWARD_ACTIVE' | 'AVAILABLE' | 'OFFLINE';
   points: number;
   streak: number;
   todayFocusMinutes: number;
@@ -132,7 +132,9 @@ export default function StudentRewardsPage() {
       ? 'Fokus'
       : statusData.derivedStatus === 'PAUSED'
         ? 'Jeda'
-        : 'Siap';
+        : statusData.derivedStatus === 'REWARD_ACTIVE'
+          ? 'Hadiah'
+          : 'Siap';
 
   const sortedRewards = [...rewards].sort((a, b) => a.costPoints - b.costPoints);
   const nextReward =
@@ -297,6 +299,7 @@ export default function StudentRewardsPage() {
               role="STUDENT"
               studentPoints={statusData.points}
               refreshTrigger={syncVersion}
+              onStartReward={() => router.push('/student')}
               onAfterChange={(msg, nextPoints) => {
                 if (typeof nextPoints === 'number') {
                   setStatusData((prev) =>
