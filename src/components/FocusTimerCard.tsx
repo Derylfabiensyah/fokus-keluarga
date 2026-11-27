@@ -1,14 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Play,
   Pause,
+  Check,
   CheckCircle2,
   XCircle,
   RotateCcw,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { FocusBuddyMascot } from '@/components/FocusBuddyMascot';
+import {
+  getChimeMuted,
+  setChimeMuted,
+  subscribeChimeMuted,
+  unlockChimeAudio,
+  playCompletionChime,
+} from '@/lib/chime';
 
 export type ActiveSessionData = {
   id: string;
@@ -38,6 +48,10 @@ export function FocusTimerCard({
   busy,
   onStart,
   onAction,
+  celebrationEvent,
+  onPointsFloat,
+  onOpenSummaryModal,
+  restPresetTrigger,
 }: {
   activeSession: ActiveSessionData | null;
   busy: boolean;
@@ -47,12 +61,41 @@ export function FocusTimerCard({
     action: 'PAUSE' | 'RESUME' | 'COMPLETE' | 'CANCEL',
     cancelReason?: string
   ) => Promise<void>;
+  celebrationEvent?: { id: number; pointsAwarded: number } | null;
+  onPointsFloat?: () => void;
+  onOpenSummaryModal?: () => void;
+  restPresetTrigger?: number;
 }) {
   const [duration, setDuration] = useState<number>(25);
+  const [prevRestTrigger, setPrevRestTrigger] = useState(restPresetTrigger);
+  if (restPresetTrigger !== prevRestTrigger) {
+    setPrevRestTrigger(restPresetTrigger);
+    if (restPresetTrigger && restPresetTrigger > 0) {
+      setDuration(5);
+    }
+  }
   const [focusTitle, setFocusTitle] = useState('');
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState(DISTRACTION_REASONS[0]);
+  const muted = useSyncExternalStore(
+    subscribeChimeMuted,
+    getChimeMuted,
+    () => false
+  );
+  const [celebrating, setCelebrating] = useState(false);
+  const [showFloatingPoints, setShowFloatingPoints] = useState(false);
+  const [hopMascot, setHopMascot] = useState(false);
+
+  const cardRef = useRef<HTMLDivElement>(null);
+  const autoCompletedIdRef = useRef<string | null>(null);
+  const onPointsFloatRef = useRef(onPointsFloat);
+  const onOpenSummaryModalRef = useRef(onOpenSummaryModal);
+
+  useEffect(() => {
+    onPointsFloatRef.current = onPointsFloat;
+    onOpenSummaryModalRef.current = onOpenSummaryModal;
+  }, [onPointsFloat, onOpenSummaryModal]);
 
   useEffect(() => {
     if (!activeSession || activeSession.status !== 'ACTIVE') return;
@@ -71,6 +114,77 @@ export function FocusTimerCard({
           Math.ceil((new Date(activeSession.endsAt).getTime() - nowMs) / 1000)
         );
 
+  useEffect(() => {
+    if (
+      activeSession?.status === 'ACTIVE' &&
+      remainingSeconds === 0 &&
+      !busy &&
+      autoCompletedIdRef.current !== activeSession.id
+    ) {
+      autoCompletedIdRef.current = activeSession.id;
+      void onAction(activeSession.id, 'COMPLETE');
+    }
+  }, [activeSession, remainingSeconds, busy, onAction]);
+
+  useEffect(() => {
+    if (!celebrationEvent) return;
+    playCompletionChime();
+
+    const tStart = window.setTimeout(() => {
+      setCelebrating(true);
+    }, 0);
+
+    const tConfetti = window.setTimeout(() => {
+      if (
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return;
+      }
+      const rect = cardRef.current?.getBoundingClientRect();
+      const origin = rect
+        ? {
+            x: (rect.left + rect.width / 2) / window.innerWidth,
+            y: (rect.top + rect.height / 2) / window.innerHeight,
+          }
+        : { x: 0.5, y: 0.5 };
+      void import('canvas-confetti').then((mod) => {
+        const confetti = mod.default;
+        confetti({
+          particleCount: 60,
+          spread: 60,
+          origin,
+          colors: ['#2563EB', '#F59E0B', '#10B981'],
+          disableForReducedMotion: true,
+        });
+      });
+    }, 200);
+
+    const tFloat = window.setTimeout(() => {
+      setShowFloatingPoints(true);
+      setHopMascot(true);
+      onPointsFloatRef.current?.();
+    }, 600);
+
+    const tModal = window.setTimeout(() => {
+      onOpenSummaryModalRef.current?.();
+    }, 1400);
+
+    const tEnd = window.setTimeout(() => {
+      setCelebrating(false);
+      setShowFloatingPoints(false);
+      setHopMascot(false);
+    }, 2200);
+
+    return () => {
+      window.clearTimeout(tStart);
+      window.clearTimeout(tConfetti);
+      window.clearTimeout(tFloat);
+      window.clearTimeout(tModal);
+      window.clearTimeout(tEnd);
+    };
+  }, [celebrationEvent]);
+
   const totalSeconds = activeSession
     ? Math.max(1, activeSession.durationMinutes * 60)
     : Math.max(1, duration * 60);
@@ -88,13 +202,16 @@ export function FocusTimerCard({
     remainingSeconds === 0 || elapsedSeconds >= minRequiredSeconds;
 
   return (
-    <div className="rounded-[24px] mobile-land:rounded-[18px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] mobile-land:shadow-[0_4px_0_#1E3A5F] p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between">
+    <div
+      ref={cardRef}
+      className="relative rounded-[24px] mobile-land:rounded-[18px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_6px_0_#1E3A5F] mobile-land:shadow-[0_4px_0_#1E3A5F] p-5 mobile-land:p-3 text-white space-y-4 mobile-land:space-y-2 flex flex-col justify-between"
+    >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="mobile-land:hidden shrink-0">
+          <div className={`mobile-land:hidden shrink-0 ${hopMascot ? 'animate-mascot-hop' : ''}`}>
             <FocusBuddyMascot size={48} darkBg />
           </div>
-          <div className="hidden mobile-land:block shrink-0">
+          <div className={`hidden mobile-land:block shrink-0 ${hopMascot ? 'animate-mascot-hop' : ''}`}>
             <FocusBuddyMascot size={34} darkBg />
           </div>
           <div className="min-w-0">
@@ -107,26 +224,55 @@ export function FocusTimerCard({
           </div>
         </div>
 
-        <span
-          className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-            activeSession?.status === 'ACTIVE'
-              ? 'bg-blue-500/25 border border-blue-400/40 text-blue-200'
-              : activeSession?.status === 'PAUSED'
-                ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300'
-                : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
-          }`}
-        >
-          {activeSession?.status === 'ACTIVE'
-            ? 'AKTIF'
-            : activeSession?.status === 'PAUSED'
-              ? 'JEDA'
-              : 'SIAP'}
-        </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setChimeMuted(!muted);
+            }}
+            aria-label={
+              muted ? 'Nyalakan suara chime selesai' : 'Matikan suara chime selesai'
+            }
+            title={muted ? 'Suara chime mati' : 'Suara chime aktif'}
+            className="p-1.5 rounded-full bg-[#1F2F3D] hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition cursor-pointer"
+          >
+            {muted ? (
+              <VolumeX className="h-3.5 w-3.5" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          <span
+            className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${
+              celebrating
+                ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200'
+                : activeSession?.status === 'ACTIVE'
+                  ? 'bg-blue-500/25 border border-blue-400/40 text-blue-200'
+                  : activeSession?.status === 'PAUSED'
+                    ? 'bg-amber-500/20 border border-amber-400/40 text-amber-300'
+                    : 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+            }`}
+          >
+            {celebrating
+              ? 'SELESAI'
+              : activeSession?.status === 'ACTIVE'
+                ? 'AKTIF'
+                : activeSession?.status === 'PAUSED'
+                  ? 'JEDA'
+                  : 'SIAP'}
+          </span>
+        </div>
       </div>
 
       {/* Centered vertical Ring + Task info across all viewports */}
       <div className="flex flex-col items-center justify-center gap-3 mobile-land:gap-1.5 py-1 mobile-land:py-0">
         <div className="relative w-[176px] h-[176px] mobile-land:w-[104px] mobile-land:h-[104px] shrink-0 flex items-center justify-center">
+          {showFloatingPoints && (
+            <div className="pointer-events-none absolute -top-2 left-1/2 z-20 px-3 py-1 rounded-full bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] text-xs font-extrabold shadow-sm animate-float-points tabular-nums whitespace-nowrap">
+              +{celebrationEvent?.pointsAwarded ?? 15} Poin
+            </div>
+          )}
           <svg className="w-full h-full -rotate-90" viewBox="0 0 200 200">
             <circle
               cx="100"
@@ -142,30 +288,47 @@ export function FocusTimerCard({
               r={radius}
               fill="none"
               stroke={
-                activeSession?.status === 'PAUSED'
-                  ? '#F59E0B'
-                  : activeSession?.status === 'ACTIVE'
-                    ? '#2563EB'
-                    : '#10B981'
+                celebrating
+                  ? '#10B981'
+                  : activeSession?.status === 'PAUSED'
+                    ? '#F59E0B'
+                    : activeSession?.status === 'ACTIVE'
+                      ? '#2563EB'
+                      : '#10B981'
               }
               strokeWidth="16"
               strokeLinecap="round"
               strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              className="transition-all duration-500"
+              strokeDashoffset={celebrating ? 0 : strokeDashoffset}
+              className="transition-all transition-colors duration-500"
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="font-display text-4xl mobile-land:text-2xl font-semibold tracking-tight text-white tabular-nums">
-              {formatCountdown(remainingSeconds)}
-            </span>
-            <span className="text-[11px] mobile-land:text-[9px] font-medium text-slate-300 mt-0.5 mobile-land:mt-0">
-              {activeSession?.status === 'PAUSED'
-                ? 'Dijeda sementara'
-                : activeSession
-                  ? 'Sisa waktu'
-                  : 'Menit fokus'}
-            </span>
+            {celebrating ? (
+              <>
+                <Check
+                  className="h-14 w-14 mobile-land:h-9 mobile-land:w-9 text-[#10B981] animate-check-fade"
+                  strokeWidth={3}
+                  aria-label="Sesi fokus selesai"
+                />
+                <span className="text-[11px] mobile-land:text-[9px] font-bold text-emerald-300 mt-0.5 mobile-land:mt-0">
+                  Selesai!
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="font-display text-4xl mobile-land:text-2xl font-semibold tracking-tight text-white tabular-nums">
+                  {formatCountdown(remainingSeconds)}
+                </span>
+                <span className="text-[11px] mobile-land:text-[9px] font-medium text-slate-300 mt-0.5 mobile-land:mt-0">
+                  {activeSession?.status === 'PAUSED'
+                    ? 'Dijeda sementara'
+                    : activeSession
+                      ? 'Sisa waktu'
+                      : 'Menit fokus'}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
@@ -228,6 +391,7 @@ export function FocusTimerCard({
           onSubmit={async (e) => {
             e.preventDefault();
             if (busy) return;
+            unlockChimeAudio();
             await onStart(duration, focusTitle.trim() || undefined);
             setFocusTitle('');
           }}

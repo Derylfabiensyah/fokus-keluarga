@@ -70,7 +70,16 @@ export default function StudentDashboardPage() {
   const [copied, setCopied] = useState(false);
   const [showCodeDialog, setShowCodeDialog] = useState(false);
   const codePopoverRef = useRef<HTMLDivElement>(null);
+  const antreanRef = useRef<HTMLDivElement>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [pointsPop, setPointsPop] = useState(false);
+  const [celebrationEvent, setCelebrationEvent] = useState<{
+    id: number;
+    pointsAwarded: number;
+    minutes: number;
+  } | null>(null);
+  const [showSummaryModal, setShowSummaryModal] = useState(false);
+  const [restPresetTrigger, setRestPresetTrigger] = useState(0);
 
   useEffect(() => {
     if (!showCodeDialog) return;
@@ -239,7 +248,11 @@ export default function StudentDashboardPage() {
             `Sesi dicatat ${recorded} menit (tanpa poin — selesaikan minimal 80% target & min. 5m untuk +15 poin).`
           );
         } else {
-          showToast(`Mantap! Sesi ${recorded} menit selesai (+15 poin konsistensi).`);
+          setCelebrationEvent({
+            id: Date.now(),
+            pointsAwarded: 15,
+            minutes: recorded,
+          });
         }
       } else if (action === 'PAUSE') {
         showToast('Sesi dijeda tanpa penalti. Sisa waktu tersimpan.');
@@ -375,6 +388,11 @@ export default function StudentDashboardPage() {
   const normalErrands = statusData.queuedErrands.filter(
     (e) => e.priority === 'NORMAL'
   );
+  const queuedTotal = normalErrands.length + statusData.urgentErrands.length;
+  const queuedParentName =
+    normalErrands[0]?.createdBy?.name ??
+    statusData.urgentErrands[0]?.createdBy?.name ??
+    'Orang Tua';
   const isFocusing = statusData.derivedStatus === 'FOCUSING';
   const sortedRewards = [...rewards].sort((a, b) => a.costPoints - b.costPoints);
   const nextReward =
@@ -434,7 +452,9 @@ export default function StudentDashboardPage() {
             <Link
               href="/student/rewards"
               title="Buka detail poin & Toko Hadiah Keluarga"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 border border-[#F59E0B] text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer ${
+                pointsPop ? 'animate-badge-pop' : ''
+              }`}
             >
               <Trophy className="h-3 w-3" />
               <span>{statusData.points} POIN</span>
@@ -533,6 +553,13 @@ export default function StudentDashboardPage() {
               busy={busy}
               onStart={handleStartSession}
               onAction={handleSessionAction}
+              celebrationEvent={celebrationEvent}
+              restPresetTrigger={restPresetTrigger}
+              onPointsFloat={() => {
+                setPointsPop(true);
+                window.setTimeout(() => setPointsPop(false), 600);
+              }}
+              onOpenSummaryModal={() => setShowSummaryModal(true)}
             />
 
             {/* Target Hadiah Card (Desktop Left Column below Timer, hidden in mobile landscape so timer keeps full room) */}
@@ -595,6 +622,7 @@ export default function StudentDashboardPage() {
               />
 
               <div
+                ref={antreanRef}
                 className={`rounded-[22px] border-2 bg-white shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-3.5 transition ${
                   isFocusing ? 'border-slate-200' : 'border-blue-300'
                 }`}
@@ -747,6 +775,149 @@ export default function StudentDashboardPage() {
           </main>
         </div>
       </div>
+
+      {/* Modal Ringkasan "Sesi Fokus Selesai!" */}
+      {showSummaryModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="session-complete-title"
+          className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4"
+        >
+          <div className="w-full max-w-md rounded-[24px] bg-white border-2 border-slate-200 shadow-2xl overflow-hidden animate-modal-in">
+            {/* Dark Header #16222B with 3D Kancil & Semut */}
+            <div className="bg-[#16222B] px-5 py-4 text-white flex items-center gap-3.5 relative">
+              <Mascot3DStage
+                size={84}
+                darkSurface
+                className="w-[84px] h-auto shrink-0"
+              />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <h2
+                  id="session-complete-title"
+                  className="font-display text-xl font-semibold text-white leading-tight"
+                >
+                  Sesi Fokus Selesai!
+                </h2>
+                <p className="text-xs text-slate-300 tabular-nums">
+                  {celebrationEvent?.minutes
+                    ? `${celebrationEvent.minutes} menit fokus tercatat oleh Kancil & Semut.`
+                    : 'Kerja bagus! Konsistensimu terjaga.'}
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] text-xs font-extrabold tabular-nums">
+                    <Trophy className="h-3 w-3" />+{celebrationEvent?.pointsAwarded ?? 15} Poin
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold tabular-nums">
+                    <Flame className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
+                    Streak {statusData.streak} Hr
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup ringkasan sesi"
+                onClick={() => setShowSummaryModal(false)}
+                className="absolute top-3 right-3 text-slate-400 hover:text-white p-1 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Body: Reward Progress + Automatic Antrean Jeda Check */}
+            <div className="p-5 space-y-4">
+              {nextReward && (
+                <div className="rounded-2xl bg-[#F7F9FC] border border-slate-200 p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Gift className="h-3.5 w-3.5 text-[#F59E0B]" />
+                      Progres Hadiah Terdekat
+                    </span>
+                    <span className="tabular-nums text-amber-800">
+                      {statusData.points}/{nextReward.costPoints} Poin
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#F59E0B] transition-all duration-300"
+                      style={{ width: `${targetPct}%` }}
+                    />
+                  </div>
+                  <p className="text-xs font-semibold text-slate-700 leading-snug">
+                    {pointsShort === 0
+                      ? `Poinmu sekarang ${statusData.points}/${nextReward.costPoints} — ${nextReward.title} siap ditukar!`
+                      : `Poinmu sekarang ${statusData.points}/${nextReward.costPoints} — tinggal ${pointsShort} poin lagi untuk ${nextReward.title}.`}
+                  </p>
+                </div>
+              )}
+
+              {queuedTotal > 0 ? (
+                <div className="space-y-3">
+                  <div className="rounded-2xl bg-[#FEF3C7] border border-[#F59E0B] px-3.5 py-3 flex items-start gap-2.5">
+                    <Inbox className="h-4 w-4 text-[#92400E] shrink-0 mt-0.5" />
+                    <p className="text-xs sm:text-sm font-bold text-[#92400E] leading-snug">
+                      Ada {queuedTotal} titipan dari {queuedParentName} di Antrean
+                      Jeda
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowSummaryModal(false);
+                        window.setTimeout(() => {
+                          antreanRef.current?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center',
+                          });
+                        }, 80);
+                      }}
+                      className="flex-1 rounded-2xl bg-blue-600 hover:bg-[#1D4ED8] text-white font-bold py-2.5 px-4 text-xs sm:text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition cursor-pointer"
+                    >
+                      Lihat Antrean Jeda
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRestPresetTrigger((v) => v + 1);
+                        setShowSummaryModal(false);
+                      }}
+                      className="sm:w-auto rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold py-2.5 px-4 text-xs sm:text-sm transition cursor-pointer"
+                    >
+                      Istirahat 5m
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="rounded-2xl bg-[#D1FAE5]/60 border border-[#10B981]/50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#065F46]">
+                    Belum ada titipan di Antrean Jeda — kamu bebas istirahat sejenak!
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRestPresetTrigger((v) => v + 1);
+                        setShowSummaryModal(false);
+                      }}
+                      className="flex-1 rounded-2xl bg-blue-600 hover:bg-[#1D4ED8] text-white font-bold py-2.5 px-4 text-xs sm:text-sm shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition cursor-pointer"
+                    >
+                      Istirahat 5m
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowSummaryModal(false)}
+                      className="rounded-2xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold py-2.5 px-4 text-xs sm:text-sm transition cursor-pointer"
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

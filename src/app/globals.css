@@ -62,3 +62,97 @@ body::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+@keyframes float-points-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.92);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -34px) scale(1);
+  }
+}
+
+@keyframes mascot-hop {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-7px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes check-fade-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes modal-fade-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-float-points {
+  animation: float-points-up 700ms ease-out forwards;
+}
+
+.animate-mascot-hop {
+  animation: mascot-hop 700ms ease-out 1;
+}
+
+.animate-badge-pop {
+  animation: badge-pop 500ms ease-out 1;
+}
+
+.animate-check-fade {
+  animation: check-fade-in 300ms ease-out forwards;
+}
+
+.animate-modal-in {
+  animation: modal-fade-in 220ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-points,
+  .animate-mascot-hop,
+  .animate-badge-pop,
+  .animate-check-fade,
+  .animate-modal-in {
+    animation: none !important;
+  }
+}

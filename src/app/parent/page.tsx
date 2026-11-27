@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Toaster, toast as sonnerToast } from 'sonner';
 import {
   Heart,
   Trash2,
@@ -91,6 +92,11 @@ export default function ParentDashboardPage() {
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [customMessage, setCustomMessage] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const prevStatusRef = useRef<{
+    status: ParentStatusResponse['derivedStatus'];
+    todayFocusMinutes: number;
+  } | null>(null);
+  const sendQuickCheerRef = useRef<(() => void) | null>(null);
 
   const loadAll = useCallback(async () => {
     try {
@@ -105,6 +111,34 @@ export default function ParentDashboardPage() {
           router.replace('/student');
           return;
         }
+        const prev = prevStatusRef.current;
+        if (prev?.status === 'FOCUSING' && json.derivedStatus === 'AVAILABLE') {
+          const mins = Math.max(
+            0,
+            json.todayFocusMinutes - prev.todayFocusMinutes
+          );
+          const childName = json.studentName ?? 'Anak';
+          sonnerToast.success(
+            mins > 0
+              ? `${childName} selesai ${mins}m fokus!`
+              : `${childName} selesai sesi fokus!`,
+            {
+              duration: 6000,
+              description:
+                'Antrean jeda sudah bisa dikerjakan — kirim semangat sekarang?',
+              action: {
+                label: 'Kirim Semangat',
+                onClick: () => {
+                  sendQuickCheerRef.current?.();
+                },
+              },
+            }
+          );
+        }
+        prevStatusRef.current = {
+          status: json.derivedStatus,
+          todayFocusMinutes: json.todayFocusMinutes,
+        };
         setStatusData(json);
         setSyncVersion((v) => v + 1);
       }
@@ -255,6 +289,12 @@ export default function ParentDashboardPage() {
     }
   }
 
+  useEffect(() => {
+    sendQuickCheerRef.current = () => {
+      void handleSendAppreciation(QUICK_APPRECIATIONS[0]);
+    };
+  });
+
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
@@ -322,6 +362,7 @@ export default function ParentDashboardPage() {
 
   return (
     <div className="min-h-screen mobile-land:h-dvh mobile-land:overflow-hidden mobile-land:flex mobile-land:flex-col bg-[#F7F9FC] pb-12 mobile-land:pb-2">
+      <Toaster position="top-right" richColors />
       <RealtimeSyncProvider familyId={statusData.familyId} onSync={loadAll} />
 
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 mobile-land:pt-2 space-y-5 mobile-land:space-y-2.5 mobile-land:flex-1 mobile-land:min-h-0 mobile-land:flex mobile-land:flex-col">
@@ -359,7 +400,7 @@ export default function ParentDashboardPage() {
               </div>
               <div className="space-y-1 min-w-0">
                 <span
-                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badge.badgeClass}`}
+                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${badge.badgeClass}`}
                 >
                   {badge.label}
                 </span>
