@@ -64,9 +64,6 @@ export default function LoginPage() {
             <Link href="/" className="font-display font-semibold text-xl tracking-tight text-white">
               FokusKeluarga
             </Link>
-            <span className="text-[11px] font-bold text-blue-300">
-              Traspac 2027
-            </span>
           </div>
 
           <div className="flex flex-col items-center text-center space-y-3">

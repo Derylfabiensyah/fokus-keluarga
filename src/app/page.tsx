@@ -90,9 +90,6 @@ export default function HomePage() {
             <span className="font-display font-semibold tracking-tight text-slate-900 text-xl">
               FokusKeluarga
             </span>
-            <span className="hidden sm:inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1E40AF]">
-              Traspac Competition 2027
-            </span>
           </div>
           <div className="flex items-center gap-2.5">
             <Link
@@ -506,9 +503,6 @@ export default function HomePage() {
             <span>
               &copy; 2027 FokusKeluarga. Kebiasaan belajar positif bersama
               keluarga.
-            </span>
-            <span className="font-semibold text-slate-300">
-              Traspac Competition 2027
             </span>
           </div>
         </div>
