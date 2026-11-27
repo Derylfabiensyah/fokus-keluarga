@@ -99,7 +99,7 @@ export function FocusTimerCard({
           </div>
           <div className="min-w-0">
             <h2 className="font-bold text-base mobile-land:text-xs text-white truncate">
-              Kancil &amp; Semut • {activeSession ? 'Aktif' : 'Siap'}
+              Kancil &amp; Semut
             </h2>
             <p className="text-xs mobile-land:text-[10px] font-medium text-blue-300 truncate">
               Tersinkron ke HP Orang Tua
