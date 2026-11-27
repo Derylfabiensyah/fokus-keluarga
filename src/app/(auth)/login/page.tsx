@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   BellRing,
-  CheckCircle2,
   Clock,
   Gift,
   LogIn,
