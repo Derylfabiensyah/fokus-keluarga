@@ -465,11 +465,17 @@ export default function ParentDashboardPage() {
                 <FocusBuddyMascot size={36} darkBg />
               </div>
               <div className="space-y-1 min-w-0">
-                <span
-                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${badge.badgeClass}`}
-                >
-                  {badge.label}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${badge.badgeClass}`}
+                  >
+                    {badge.label}
+                  </span>
+                  <span className="text-[11px] mobile-land:text-[10px] font-semibold text-slate-300 truncate">
+                    {statusData.familyName ?? 'Ruang Keluarga'}
+                    {statusData.joinCode ? ` • Kode: ${statusData.joinCode}` : ''}
+                  </span>
+                </div>
                 <h1 className="font-display font-semibold text-base sm:text-xl mobile-land:text-sm text-white leading-snug">
                   {statusData.studentName}
                   {statusData.derivedStatus === 'FOCUSING' &&

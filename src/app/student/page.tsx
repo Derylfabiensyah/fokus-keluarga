@@ -638,8 +638,11 @@ export default function StudentDashboardPage() {
                     </div>
 
                     <p className="text-xs text-slate-600 leading-snug">
-                      Masukkan kode ini di akun Orang Tua untuk terhubung ke
-                      ruang belajar.
+                      Masukkan kode ini di akun Orang Tua untuk terhubung ke{' '}
+                      <strong className="text-slate-900">
+                        {statusData.familyName ?? 'Ruang Keluarga'}
+                      </strong>
+                      .
                     </p>
                   </div>
                 )}
