@@ -50,12 +50,6 @@ export default function LoginPage() {
     await submitCredentials(email, password);
   }
 
-  async function handleOneClickDemo(demoEmail: string) {
-    setEmail(demoEmail);
-    setPassword('demo1234');
-    await submitCredentials(demoEmail, 'demo1234');
-  }
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8 sm:py-12 bg-[#F7F9FC] bg-dot-grid">
       <div className="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -178,38 +172,6 @@ export default function LoginPage() {
               </Link>
             </p>
           </form>
-
-          {/* 1-Click Quick Demo Login Card for Evaluators */}
-          <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_4px_0_#e2e8f0] p-4 sm:p-5 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase tracking-wide">
-                <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
-                Uji Cepat Juri (Masuk 1 Klik)
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Siap Demo
-              </span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void handleOneClickDemo('pelajar@demo.id')}
-                className="rounded-xl bg-[#DBEAFE] hover:bg-blue-200 border border-blue-300 px-3 py-2.5 text-xs font-bold text-[#1E40AF] transition cursor-pointer disabled:opacity-60"
-              >
-                Masuk Demo Pelajar (Raka)
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void handleOneClickDemo('ortu@demo.id')}
-                className="rounded-xl bg-amber-100 hover:bg-amber-200 border border-[#F59E0B] px-3 py-2.5 text-xs font-bold text-amber-800 transition cursor-pointer disabled:opacity-60"
-              >
-                Masuk Demo Orang Tua (Ibu Sari)
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

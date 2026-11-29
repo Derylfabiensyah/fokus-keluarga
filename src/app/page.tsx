@@ -9,7 +9,6 @@ import {
   GraduationCap,
   Users,
   HelpCircle,
-  Zap,
   Gift,
 } from 'lucide-react';
 import { BrandMascot2D, Mascot3DStage } from '@/components/FocusBuddyMascot';
@@ -111,10 +110,6 @@ export default function HomePage() {
         {/* Hero with Live Sync Preview */}
         <section className="rounded-[28px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_8px_0_#1E3A5F] p-6 sm:p-10 text-white grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F2F3D] border border-slate-700 text-blue-300 text-xs font-bold">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              Sinkronisasi Fokus Pelajar &amp; Orang Tua Real-Time
-            </div>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
               Belajar fokus tanpa memutus komunikasi dengan orang tua.
             </h1>
@@ -152,16 +147,6 @@ export default function HomePage() {
             />
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1E2E3B] border border-slate-600 text-xs font-bold text-slate-100">
               <span>Kancil &amp; Semut • Cerdik Fokus, Tekun Bersama</span>
-            </div>
-            <div className="w-full max-w-sm rounded-xl bg-[#1E2E3B]/90 border border-slate-700/80 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-              <span className="inline-flex items-center gap-1.5 text-blue-200 tabular-nums">
-                <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
-                Raka • 18:42 AKTIF
-              </span>
-              <span className="inline-flex items-center gap-1 text-amber-300 tabular-nums">
-                <Zap className="h-3 w-3 text-[#F59E0B] fill-[#F59E0B]" />
-                Antrean Ibu Sari • 45 Poin
-              </span>
             </div>
           </div>
         </section>
@@ -439,9 +424,6 @@ export default function HomePage() {
                 Platform sinkronisasi fokus belajar pelajar dan komunikasi
                 keluarga secara real-time tanpa memutus konsentrasi.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-[#1F2F3D] border border-slate-700 text-blue-300">
-                Kancil &amp; Semut • Pelajar ↔ Orang Tua
-              </span>
             </div>
 
             <div className="md:col-span-4 space-y-3">
