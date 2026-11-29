@@ -9,7 +9,6 @@ import {
   Clock,
   Gift,
   LogIn,
-  Sparkles,
 } from 'lucide-react';
 import { Mascot3DStage } from '@/components/FocusBuddyMascot';
 import { clearClientCache } from '@/lib/client-cache';
@@ -70,7 +69,6 @@ export default function LoginPage() {
               className="w-[210px] sm:w-[236px] h-auto mx-auto"
             />
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E2E3B] border border-slate-600 text-[11px] font-bold text-slate-100">
-              <Sparkles className="h-3 w-3 text-[#F59E0B]" />
               <span>Kancil &amp; Semut • Cerdik Fokus, Tekun Bersama</span>
             </div>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">

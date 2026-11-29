@@ -334,7 +334,7 @@ export function FocusTimerCard({
           </button>
 
           <span
-            className={`shrink-0 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${
+            className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${
               celebrating
                 ? 'bg-emerald-500/20 text-emerald-300'
                 : isRewardMode
@@ -346,17 +346,6 @@ export function FocusTimerCard({
                       : 'bg-emerald-500/20 text-emerald-300'
             }`}
           >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                celebrating
-                  ? 'bg-emerald-400'
-                  : isRewardMode || activeSession?.status === 'PAUSED'
-                    ? 'bg-amber-400'
-                    : activeSession?.status === 'ACTIVE'
-                      ? 'bg-blue-400'
-                      : 'bg-emerald-400'
-              }`}
-            />
             {celebrating
               ? 'SELESAI'
               : isRewardMode

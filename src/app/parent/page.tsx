@@ -69,36 +69,31 @@ type ParentStatusResponse = {
 
 const STATUS_BADGE: Record<
   ParentStatusResponse['derivedStatus'],
-  { label: string; badgeClass: string; dotClass: string; helper: string }
+  { label: string; badgeClass: string; helper: string }
 > = {
   FOCUSING: {
     label: 'SEDANG FOKUS BELAJAR',
     badgeClass: 'bg-blue-500/25 text-blue-200',
-    dotClass: 'bg-blue-400',
     helper: 'Sebaiknya titipkan suruhan ke Antrean Jeda agar tidak memotong fokus.',
   },
   PAUSED: {
     label: 'DIJEDA (URUSAN MENDESAK)',
     badgeClass: 'bg-amber-500/20 text-amber-300',
-    dotClass: 'bg-amber-400',
     helper: 'Anak menjeda sesi fokus sementara untuk menangani urusan mendesak.',
   },
   REWARD_ACTIVE: {
     label: 'SEDANG PAKAI HADIAH',
     badgeClass: 'bg-amber-500/20 text-amber-300',
-    dotClass: 'bg-amber-400',
     helper: 'Anak sedang menikmati waktu hadiah. Komunikasi & suruhan berjalan normal.',
   },
   AVAILABLE: {
     label: 'TERSEDIA / SEDANG JEDA',
     badgeClass: 'bg-emerald-500/20 text-emerald-300',
-    dotClass: 'bg-emerald-400',
     helper: 'Anak sedang tidak dalam sesi fokus dan siap mengerjakan antrean.',
   },
   OFFLINE: {
     label: 'OFFLINE',
     badgeClass: 'bg-slate-700/80 text-slate-300',
-    dotClass: 'bg-slate-400',
     helper: 'Belum ada aktivitas fokus dalam 5 menit terakhir.',
   },
 };
@@ -470,9 +465,8 @@ export default function ParentDashboardPage() {
               </div>
               <div className="space-y-1 min-w-0">
                 <span
-                  className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${badge.badgeClass}`}
+                  className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full transition-colors duration-500 ${badge.badgeClass}`}
                 >
-                  <span className={`h-1.5 w-1.5 rounded-full ${badge.dotClass}`} />
                   {badge.label}
                 </span>
                 <h1 className="font-display font-semibold text-base sm:text-xl mobile-land:text-sm text-white leading-snug">
