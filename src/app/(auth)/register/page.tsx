@@ -13,6 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { Mascot3DStage } from '@/components/FocusBuddyMascot';
+import { clearClientCache } from '@/lib/client-cache';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -47,7 +48,8 @@ export default function RegisterPage() {
         setError(data.error ?? 'Pendaftaran gagal');
         return;
       }
-      router.push(role === 'STUDENT' ? '/student' : '/parent');
+      clearClientCache();
+      router.replace(role === 'STUDENT' ? '/student' : '/parent');
       router.refresh();
     } catch {
       setError('Tidak dapat terhubung ke server');

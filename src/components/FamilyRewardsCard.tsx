@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Mascot3DStage } from '@/components/FocusBuddyMascot';
 import { detectDurationMinutesFromTitle } from '@/lib/domain/reward-duration';
+import { CACHE_KEYS, getCached, setCached } from '@/lib/client-cache';
 
 export type RewardItem = {
   id: string;
@@ -80,13 +81,19 @@ export function FamilyRewardsCard({
   onAfterChange: (message?: string, nextPoints?: number) => void;
   onStartReward?: (claim: ClaimItem) => void;
 }) {
-  const [rewards, setRewards] = useState<RewardItem[]>([]);
-  const [claims, setClaims] = useState<ClaimItem[]>([]);
+  const [rewards, setRewards] = useState<RewardItem[]>(
+    () => getCached<{ rewards?: RewardItem[] }>(CACHE_KEYS.REWARDS)?.rewards ?? []
+  );
+  const [claims, setClaims] = useState<ClaimItem[]>(
+    () => getCached<{ claims?: ClaimItem[] }>(CACHE_KEYS.REWARDS)?.claims ?? []
+  );
   const [title, setTitle] = useState('');
   const [costPoints, setCostPoints] = useState(30);
   const [durationInput, setDurationInput] = useState('');
   const [durationTouched, setDurationTouched] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(
+    () => getCached<{ rewards?: RewardItem[] }>(CACHE_KEYS.REWARDS) === null
+  );
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -95,6 +102,7 @@ export function FamilyRewardsCard({
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!active || !json) return;
+        setCached(CACHE_KEYS.REWARDS, json);
         setRewards(json.rewards ?? []);
         setClaims(json.claims ?? []);
       })

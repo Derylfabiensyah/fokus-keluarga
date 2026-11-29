@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Mascot3DStage } from '@/components/FocusBuddyMascot';
+import { clearClientCache } from '@/lib/client-cache';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,7 +35,8 @@ export default function LoginPage() {
         setError(data.error ?? 'Gagal masuk. Periksa kembali email dan password.');
         return;
       }
-      router.push(data.user.role === 'STUDENT' ? '/student' : '/parent');
+      clearClientCache();
+      router.replace(data.user.role === 'STUDENT' ? '/student' : '/parent');
       router.refresh();
     } catch {
       setError('Tidak dapat terhubung ke server');

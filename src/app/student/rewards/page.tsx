@@ -19,6 +19,13 @@ import {
   Mascot3DStage,
 } from '@/components/FocusBuddyMascot';
 import { LogoutButton } from '@/components/LogoutButton';
+import { RewardsSkeleton } from '@/components/DashboardSkeletons';
+import {
+  CACHE_KEYS,
+  clearClientCache,
+  getCached,
+  setCached,
+} from '@/lib/client-cache';
 
 type RewardSummaryItem = {
   id: string;
@@ -65,10 +72,18 @@ const EARN_WAYS = [
 
 export default function StudentRewardsPage() {
   const router = useRouter();
-  const [statusData, setStatusData] = useState<RewardsStatusResponse | null>(null);
-  const [rewards, setRewards] = useState<RewardSummaryItem[]>([]);
+  const [statusData, setStatusData] = useState<RewardsStatusResponse | null>(() => {
+    const cached = getCached<RewardsStatusResponse>(CACHE_KEYS.STATUS);
+    return cached?.viewerRole === 'STUDENT' ? cached : null;
+  });
+  const [rewards, setRewards] = useState<RewardSummaryItem[]>(
+    () => getCached<{ rewards?: RewardSummaryItem[] }>(CACHE_KEYS.REWARDS)?.rewards ?? []
+  );
   const [syncVersion, setSyncVersion] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    const cached = getCached<RewardsStatusResponse>(CACHE_KEYS.STATUS);
+    return cached?.viewerRole !== 'STUDENT';
+  });
   const [toast, setToast] = useState<string | null>(null);
 
   function showToast(msg: string) {
@@ -83,6 +98,7 @@ export default function StudentRewardsPage() {
         fetch('/api/rewards'),
       ]);
       if (statusRes.status === 401) {
+        clearClientCache();
         router.replace('/login');
         return;
       }
@@ -92,10 +108,12 @@ export default function StudentRewardsPage() {
           router.replace('/parent');
           return;
         }
+        setCached(CACHE_KEYS.STATUS, json);
         setStatusData(json);
       }
       if (rewardsRes.ok) {
         const rewardsJson = await rewardsRes.json();
+        setCached(CACHE_KEYS.REWARDS, rewardsJson);
         setRewards(rewardsJson.rewards ?? []);
       }
       setSyncVersion((v) => v + 1);
@@ -115,16 +133,13 @@ export default function StudentRewardsPage() {
   }, [loadStatus]);
 
   async function handleLogout() {
+    clearClientCache();
     await fetch('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
   }
 
   if (loading || !statusData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F9FC] text-sm font-bold text-slate-500">
-        Memuat detail poin &amp; toko hadiah...
-      </div>
-    );
+    return <RewardsSkeleton />;
   }
 
   const statusLabel =
@@ -193,6 +208,7 @@ export default function StudentRewardsPage() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/student"
+              prefetch={true}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 hover:bg-[#1D4ED8] text-white text-[11px] mobile-land:text-[10px] font-bold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition whitespace-nowrap"
             >
               <ArrowLeft className="h-3 w-3" />

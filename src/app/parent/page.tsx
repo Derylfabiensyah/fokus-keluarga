@@ -22,6 +22,13 @@ import {
 } from '@/components/FocusBuddyMascot';
 import { LogoutButton } from '@/components/LogoutButton';
 import { WeeklyFocusCard, type WeeklyFocusPoint } from '@/components/WeeklyFocusCard';
+import { ParentSkeleton } from '@/components/DashboardSkeletons';
+import {
+  CACHE_KEYS,
+  clearClientCache,
+  getCached,
+  setCached,
+} from '@/lib/client-cache';
 
 type ParentStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
@@ -104,9 +111,15 @@ const QUICK_APPRECIATIONS = [
 
 export default function ParentDashboardPage() {
   const router = useRouter();
-  const [statusData, setStatusData] = useState<ParentStatusResponse | null>(null);
+  const [statusData, setStatusData] = useState<ParentStatusResponse | null>(() => {
+    const cached = getCached<ParentStatusResponse>(CACHE_KEYS.STATUS);
+    return cached?.viewerRole === 'PARENT' ? cached : null;
+  });
   const [syncVersion, setSyncVersion] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    const cached = getCached<ParentStatusResponse>(CACHE_KEYS.STATUS);
+    return cached?.viewerRole !== 'PARENT';
+  });
   const [busy, setBusy] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -122,6 +135,7 @@ export default function ParentDashboardPage() {
     try {
       const statusRes = await fetch('/api/family/status');
       if (statusRes.status === 401) {
+        clearClientCache();
         router.replace('/login');
         return;
       }
@@ -131,6 +145,7 @@ export default function ParentDashboardPage() {
           router.replace('/student');
           return;
         }
+        setCached(CACHE_KEYS.STATUS, json);
         const prev = prevStatusRef.current;
         if (prev?.status === 'FOCUSING' && json.derivedStatus === 'AVAILABLE') {
           const mins = Math.max(
@@ -331,16 +346,13 @@ export default function ParentDashboardPage() {
   });
 
   async function handleLogout() {
+    clearClientCache();
     await fetch('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
   }
 
   if (loading || !statusData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F9FC] text-sm font-bold text-slate-500">
-        Memuat pantauan orang tua...
-      </div>
-    );
+    return <ParentSkeleton />;
   }
 
   if (statusData.needsFamilyJoin) {

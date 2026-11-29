@@ -34,6 +34,13 @@ import {
   WeeklyFocusCard,
   type WeeklyFocusPoint,
 } from '@/components/WeeklyFocusCard';
+import { StudentSkeleton } from '@/components/DashboardSkeletons';
+import {
+  CACHE_KEYS,
+  clearClientCache,
+  getCached,
+  setCached,
+} from '@/lib/client-cache';
 
 type RewardTarget = {
   id: string;
@@ -72,10 +79,20 @@ type FamilyStatusResponse = {
 
 export default function StudentDashboardPage() {
   const router = useRouter();
-  const [statusData, setStatusData] = useState<FamilyStatusResponse | null>(null);
-  const [tasks, setTasks] = useState<StudyTaskItem[]>([]);
-  const [rewards, setRewards] = useState<RewardTarget[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [statusData, setStatusData] = useState<FamilyStatusResponse | null>(() => {
+    const cached = getCached<FamilyStatusResponse>(CACHE_KEYS.STATUS);
+    return cached?.viewerRole === 'STUDENT' ? cached : null;
+  });
+  const [tasks, setTasks] = useState<StudyTaskItem[]>(
+    () => getCached<StudyTaskItem[]>(CACHE_KEYS.TASKS) ?? []
+  );
+  const [rewards, setRewards] = useState<RewardTarget[]>(
+    () => getCached<{ rewards?: RewardTarget[] }>(CACHE_KEYS.REWARDS)?.rewards ?? []
+  );
+  const [loading, setLoading] = useState(() => {
+    const cached = getCached<FamilyStatusResponse>(CACHE_KEYS.STATUS);
+    return cached?.viewerRole !== 'STUDENT';
+  });
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showCodeDialog, setShowCodeDialog] = useState(false);
@@ -118,6 +135,7 @@ export default function StudentDashboardPage() {
       ]);
 
       if (statusRes.status === 401) {
+        clearClientCache();
         router.replace('/login');
         return;
       }
@@ -128,16 +146,20 @@ export default function StudentDashboardPage() {
           router.replace('/parent');
           return;
         }
+        setCached(CACHE_KEYS.STATUS, statusJson);
         setStatusData(statusJson);
       }
 
       if (tasksRes.ok) {
         const tasksJson = await tasksRes.json();
-        setTasks(tasksJson.tasks ?? []);
+        const nextTasks = tasksJson.tasks ?? [];
+        setCached(CACHE_KEYS.TASKS, nextTasks);
+        setTasks(nextTasks);
       }
 
       if (rewardsRes.ok) {
         const rewardsJson = await rewardsRes.json();
+        setCached(CACHE_KEYS.REWARDS, rewardsJson);
         setRewards(rewardsJson.rewards ?? []);
       }
     } finally {
@@ -454,6 +476,7 @@ export default function StudentDashboardPage() {
   }
 
   async function handleLogout() {
+    clearClientCache();
     await fetch('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
   }
@@ -466,11 +489,7 @@ export default function StudentDashboardPage() {
   }
 
   if (loading || !statusData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F7F9FC] text-sm font-bold text-slate-500">
-        Memuat ruang fokus pelajar...
-      </div>
-    );
+    return <StudentSkeleton />;
   }
 
   const normalErrands = statusData.queuedErrands.filter(
@@ -542,6 +561,7 @@ export default function StudentDashboardPage() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/student/rewards"
+              prefetch={true}
               title="Buka detail poin & Toko Hadiah Keluarga"
               className={`inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] mobile-land:text-[10px] font-bold tabular-nums whitespace-nowrap transition cursor-pointer ${
                 pointsPop ? 'animate-badge-pop' : ''
