@@ -18,14 +18,14 @@ async function main() {
   const student = await prisma.user.upsert({
     where: { email: 'pelajar@demo.id' },
     update: {
-      name: 'Raka (Pelajar)',
+      name: 'Raka',
       role: 'STUDENT',
       familyId: family.id,
       passwordHash,
       lastActiveAt: new Date(),
     },
     create: {
-      name: 'Raka (Pelajar)',
+      name: 'Raka',
       email: 'pelajar@demo.id',
       passwordHash,
       role: 'STUDENT',
