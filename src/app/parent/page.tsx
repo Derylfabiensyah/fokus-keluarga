@@ -32,6 +32,7 @@ import {
 
 type ParentStatusResponse = {
   viewerRole?: 'STUDENT' | 'PARENT';
+  viewerName?: string;
   needsFamilyJoin?: boolean;
   familyId: string | null;
   familyName?: string;
@@ -436,10 +437,10 @@ export default function ParentDashboardPage() {
           <div className="flex flex-wrap items-center gap-2.5 min-w-0">
             <BrandMascot2D size={32} className="mobile-land:w-6" />
             <span className="font-display font-semibold tracking-tight text-slate-900 text-sm sm:text-base mobile-land:text-xs truncate">
-              FokusKeluarga — Orang Tua
+              FokusKeluarga
             </span>
             <span className="text-[11px] mobile-land:text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#1E40AF] whitespace-nowrap">
-              {statusData.familyName ?? 'Keluarga'} • {statusData.joinCode}
+              {statusData.viewerName ?? 'Orang Tua'}
             </span>
           </div>
 

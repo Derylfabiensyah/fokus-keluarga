@@ -24,6 +24,7 @@ export async function GET() {
       });
       return NextResponse.json({
         viewerRole: auth.role,
+        viewerName: auth.name,
         needsFamilyJoin: true,
         familyId: null,
         studentName: null,
@@ -196,6 +197,7 @@ export async function GET() {
 
     return NextResponse.json({
       viewerRole: auth.role,
+      viewerName: auth.name,
       needsFamilyJoin: false,
       familyId: family.id,
       familyName: family.name,
