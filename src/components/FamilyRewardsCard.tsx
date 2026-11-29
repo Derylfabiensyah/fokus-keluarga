@@ -94,6 +94,7 @@ export function FamilyRewardsCard({
   const [isLoading, setIsLoading] = useState(
     () => getCached<{ rewards?: RewardItem[] }>(CACHE_KEYS.REWARDS) === null
   );
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -154,11 +155,16 @@ export function FamilyRewardsCard({
 
   async function handleDeleteReward(id: string) {
     const prevRewards = rewards;
-    setRewards((prev) => prev.filter((r) => r.id !== id));
+    const nextRewards = rewards.filter((r) => r.id !== id);
+    setRewards(nextRewards);
     const res = await fetch(`/api/rewards/${id}`, { method: 'DELETE' });
     if (!res.ok) {
       setRewards(prevRewards);
+      onAfterChange('Gagal menghapus hadiah.');
+      return;
     }
+    setCached(CACHE_KEYS.REWARDS, { rewards: nextRewards, claims });
+    onAfterChange('Hadiah berhasil dihapus.');
   }
 
   async function handleClaimReward(reward: RewardItem) {
@@ -444,12 +450,34 @@ export function FamilyRewardsCard({
                   >
                     {canAfford ? 'Tukar' : `${studentPoints}/${reward.costPoints}`}
                   </button>
+                ) : confirmDeleteId === reward.id ? (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setConfirmDeleteId(null);
+                        void handleDeleteReward(reward.id);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
                     aria-label="Hapus hadiah"
                     disabled={busy}
-                    onClick={() => void handleDeleteReward(reward.id)}
+                    onClick={() => setConfirmDeleteId(reward.id)}
                     className="text-slate-400 hover:text-[#EF4444] p-1 cursor-pointer shrink-0"
                   >
                     <Trash2 className="h-4 w-4" />
