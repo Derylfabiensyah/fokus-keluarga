@@ -302,4 +302,38 @@ describe('tasks & focus sessions API', () => {
       data: { status: 'COMPLETED' },
     });
   });
+
+  it('handles duplicate COMPLETE at 00:00 idempotently without 400 error or double points', async () => {
+    mockPrisma.focusSession.findFirst.mockResolvedValue({
+      id: 'ses-done',
+      familyId: 'fam-1',
+      studentId: 'stu-1',
+      status: 'COMPLETED',
+      durationMinutes: 25,
+      endsAt: new Date(Date.now() - 1000),
+      remainingSeconds: 0,
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'stu-1',
+      points: 60,
+      streak: 3,
+    });
+
+    const req = new Request('http://localhost/api/sessions/ses-done', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'COMPLETE' }),
+    });
+
+    const res = await patchSession(req, {
+      params: Promise.resolve({ id: 'ses-done' }),
+    });
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.alreadyCompleted).toBe(true);
+    expect(json.rewardAwarded).toBe(false);
+    expect(json.points).toBe(60);
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
 });

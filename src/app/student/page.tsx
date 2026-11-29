@@ -301,7 +301,7 @@ export default function StudentDashboardPage() {
           };
         }
         const addedMinutes =
-          action === 'COMPLETE'
+          action === 'COMPLETE' && !json.alreadyCompleted
             ? typeof json.actualMinutes === 'number'
               ? json.actualMinutes
               : (json.session?.durationMinutes ?? 0)
@@ -320,6 +320,9 @@ export default function StudentDashboardPage() {
       });
 
       if (action === 'COMPLETE') {
+        if (json.alreadyCompleted) {
+          return;
+        }
         const recorded =
           typeof json.actualMinutes === 'number'
             ? json.actualMinutes

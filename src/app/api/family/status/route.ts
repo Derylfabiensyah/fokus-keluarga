@@ -49,6 +49,8 @@ export async function GET() {
     const sevenDaysStart = new Date(startOfDay);
     sevenDaysStart.setDate(sevenDaysStart.getDate() - 6);
 
+    const staleSessionCutoff = new Date(now.getTime() - 2 * 60_000);
+
     await Promise.all([
       prisma.user.update({
         where: { id: auth.userId },
@@ -58,7 +60,7 @@ export async function GET() {
         where: {
           familyId: auth.familyId,
           status: 'ACTIVE',
-          endsAt: { lte: now },
+          endsAt: { lte: staleSessionCutoff },
         },
         data: {
           status: 'COMPLETED',

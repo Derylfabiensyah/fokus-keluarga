@@ -76,7 +76,7 @@ export function Mascot3DStage({
       width={size}
       height={Math.round(size * (887 / 824))}
       priority={priority}
-      className={`h-auto object-contain select-none ${
+      className={`h-auto object-contain select-none [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)] ${
         darkSurface
           ? 'drop-shadow-[0_12px_24px_rgba(0,0,0,0.28)]'
           : 'drop-shadow-[0_8px_16px_rgba(15,23,42,0.10)]'

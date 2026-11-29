@@ -3,7 +3,6 @@ import {
   Clock,
   ListChecks,
   BellRing,
-  Sparkles,
   ArrowRight,
   CheckCircle2,
   XCircle,
@@ -113,7 +112,7 @@ export default function HomePage() {
         <section className="rounded-[28px] bg-[#16222B] border-2 border-[#2563EB]/60 shadow-[0_8px_0_#1E3A5F] p-6 sm:p-10 text-white grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           <div className="lg:col-span-7 space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#1F2F3D] border border-slate-700 text-blue-300 text-xs font-bold">
-              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               Sinkronisasi Fokus Pelajar &amp; Orang Tua Real-Time
             </div>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
@@ -152,7 +151,6 @@ export default function HomePage() {
               className="w-[230px] sm:w-[280px] h-auto mx-auto"
             />
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1E2E3B] border border-slate-600 text-xs font-bold text-slate-100">
-              <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
               <span>Kancil &amp; Semut • Cerdik Fokus, Tekun Bersama</span>
             </div>
             <div className="w-full max-w-sm rounded-xl bg-[#1E2E3B]/90 border border-slate-700/80 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">

@@ -86,6 +86,7 @@ export function FamilyRewardsCard({
   const [costPoints, setCostPoints] = useState(30);
   const [durationInput, setDurationInput] = useState('');
   const [durationTouched, setDurationTouched] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -97,7 +98,10 @@ export function FamilyRewardsCard({
         setRewards(json.rewards ?? []);
         setClaims(json.claims ?? []);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -274,53 +278,47 @@ export function FamilyRewardsCard({
             placeholder="Nama hadiah (mis. Main game 1 jam)"
             className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
               <label
                 htmlFor="reward-cost-points"
-                className="text-xs font-bold text-slate-600 shrink-0"
+                className="block text-[11px] font-bold text-slate-600 mb-1"
               >
-                Harga
+                Harga (Poin)
               </label>
-              <div className="flex items-center gap-1.5">
-                <input
-                  id="reward-cost-points"
-                  type="number"
-                  aria-label="Biaya poin hadiah"
-                  min={5}
-                  max={1000}
-                  value={costPoints}
-                  onChange={(e) => setCostPoints(Number(e.target.value) || 30)}
-                  className="w-14 bg-transparent text-xs text-right font-bold text-slate-900 tabular-nums focus:outline-none"
-                />
-                <span className="text-xs text-slate-500 font-bold">poin</span>
-              </div>
+              <input
+                id="reward-cost-points"
+                type="number"
+                aria-label="Biaya poin hadiah"
+                min={5}
+                max={1000}
+                value={costPoints}
+                onChange={(e) => setCostPoints(Number(e.target.value) || 30)}
+                className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 tabular-nums focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+              />
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5">
+            <div>
               <label
                 htmlFor="reward-duration-minutes"
-                className="text-xs font-bold text-slate-600 shrink-0"
+                className="block text-[11px] font-bold text-slate-600 mb-1"
               >
-                Durasi
+                Durasi (Menit)
               </label>
-              <div className="flex items-center gap-1.5 min-w-0">
-                <input
-                  id="reward-duration-minutes"
-                  type="number"
-                  aria-label="Durasi (menit, opsional)"
-                  min={1}
-                  max={480}
-                  placeholder="Opsional"
-                  value={durationInput}
-                  onChange={(e) => {
-                    setDurationTouched(true);
-                    setDurationInput(e.target.value);
-                  }}
-                  className="w-16 bg-transparent text-xs text-right font-bold text-slate-900 placeholder:text-slate-400 tabular-nums focus:outline-none"
-                />
-                <span className="text-xs text-slate-500 font-bold">menit</span>
-              </div>
+              <input
+                id="reward-duration-minutes"
+                type="number"
+                aria-label="Durasi (menit, opsional)"
+                min={1}
+                max={480}
+                placeholder="Opsional"
+                value={durationInput}
+                onChange={(e) => {
+                  setDurationTouched(true);
+                  setDurationInput(e.target.value);
+                }}
+                className="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-900 placeholder:text-slate-400 tabular-nums focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+              />
             </div>
           </div>
           <button
@@ -334,9 +332,36 @@ export function FamilyRewardsCard({
         </form>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {rewards.length === 0 ? (
-          <div className="sm:col-span-2 rounded-2xl bg-white border border-dashed border-slate-200 p-4 text-center space-y-2">
+      <div
+        className={`grid grid-cols-1 gap-3 ${
+          role === 'PARENT' ? '' : 'sm:grid-cols-2'
+        }`}
+      >
+        {isLoading ? (
+          <>
+            {[0, 1].map((idx) => (
+              <div
+                key={idx}
+                aria-hidden="true"
+                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 animate-pulse"
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="h-10 w-10 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="space-y-2 flex-1">
+                    <div className="h-3.5 w-32 rounded bg-slate-200" />
+                    <div className="h-3 w-20 rounded bg-slate-200" />
+                  </div>
+                </div>
+                <div className="h-8 w-16 rounded-xl bg-slate-200 shrink-0" />
+              </div>
+            ))}
+          </>
+        ) : rewards.length === 0 ? (
+          <div
+            className={`${
+              role === 'PARENT' ? '' : 'sm:col-span-2 '
+            }rounded-2xl bg-white border border-dashed border-slate-200 p-4 text-center space-y-2`}
+          >
             <Mascot3DStage
               size={96}
               darkSurface={false}
@@ -369,7 +394,11 @@ export function FamilyRewardsCard({
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="text-sm font-bold text-slate-900 truncate">
+                      <p
+                        className={`text-sm font-bold text-slate-900 ${
+                          role === 'PARENT' ? 'leading-snug' : 'truncate'
+                        }`}
+                      >
                         {reward.title}
                       </p>
                       {role === 'STUDENT' && canAfford && (

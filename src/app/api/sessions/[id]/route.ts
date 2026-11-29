@@ -86,6 +86,20 @@ export async function PATCH(
     }
 
     if (data.action === 'COMPLETE') {
+      if (existing.status === 'COMPLETED' && existing.endsAt.getTime() <= now.getTime()) {
+        const student = await prisma.user.findUnique({
+          where: { id: auth.userId },
+          select: { points: true, streak: true },
+        });
+        return NextResponse.json({
+          session: existing,
+          points: student?.points ?? 0,
+          streak: student?.streak ?? 0,
+          actualMinutes: existing.durationMinutes,
+          rewardAwarded: false,
+          alreadyCompleted: true,
+        });
+      }
       if (existing.status !== 'ACTIVE' && existing.status !== 'PAUSED') {
         return NextResponse.json(
           { error: 'Sesi sudah berakhir sebelumnya' },

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Play,
   Pause,
@@ -111,7 +111,7 @@ export function FocusTimerCard({
   const [hopMascot, setHopMascot] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
-  const autoCompletedIdRef = useRef<string | null>(null);
+  const completedSessionIdRef = useRef<string | null>(null);
   const autoCompletedRewardIdRef = useRef<string | null>(null);
   const playedCelebrationIdRef = useRef<number | null>(null);
   const onPointsFloatRef = useRef(onPointsFloat);
@@ -164,17 +164,24 @@ export function FocusTimerCard({
       )
     : 0;
 
+  const triggerComplete = useCallback(
+    (sessionId: string) => {
+      if (completedSessionIdRef.current === sessionId) return;
+      completedSessionIdRef.current = sessionId;
+      void onAction(sessionId, 'COMPLETE');
+    },
+    [onAction]
+  );
+
   useEffect(() => {
     if (
       activeSession?.status === 'ACTIVE' &&
       remainingSeconds === 0 &&
-      !busy &&
-      autoCompletedIdRef.current !== activeSession.id
+      !busy
     ) {
-      autoCompletedIdRef.current = activeSession.id;
-      void onAction(activeSession.id, 'COMPLETE');
+      triggerComplete(activeSession.id);
     }
-  }, [activeSession, remainingSeconds, busy, onAction]);
+  }, [activeSession, remainingSeconds, busy, triggerComplete]);
 
   useEffect(() => {
     if (
@@ -624,22 +631,29 @@ export function FocusTimerCard({
         </form>
       ) : (
         <div className="space-y-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onAction(activeSession.id, 'COMPLETE')}
-            className={`w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl font-bold py-2.5 mobile-land:py-2 text-sm mobile-land:text-xs active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer ${
-              eligibleForReward
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_4px_0_#047857]'
-                : 'bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 shadow-[0_3px_0_#0F172A]'
-            }`}
-          >
-            <CheckCircle2 className="h-4 w-4" />
-            {eligibleForReward
-              ? 'Selesai Sesi (+15 Poin)'
-              : `Selesai Lebih Awal (${elapsedMinutes}m • Tanpa Poin)`}
-          </button>
-          {!eligibleForReward && (
+          {remainingSeconds === 0 && activeSession.status === 'ACTIVE' ? (
+            <div className="w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl bg-emerald-600/90 text-white font-bold py-2.5 mobile-land:py-2 text-sm mobile-land:text-xs">
+              <CheckCircle2 className="h-4 w-4 animate-pulse" />
+              Menyelesaikan sesi...
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => triggerComplete(activeSession.id)}
+              className={`w-full flex items-center justify-center gap-2 rounded-2xl mobile-land:rounded-xl font-bold py-2.5 mobile-land:py-2 text-sm mobile-land:text-xs active:translate-y-0.5 disabled:opacity-60 transition cursor-pointer ${
+                eligibleForReward
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-[0_4px_0_#047857]'
+                  : 'bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 shadow-[0_3px_0_#0F172A]'
+              }`}
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              {eligibleForReward
+                ? 'Selesai Sesi (+15 Poin)'
+                : `Selesai Lebih Awal (${elapsedMinutes}m • Tanpa Poin)`}
+            </button>
+          )}
+          {!eligibleForReward && remainingSeconds > 0 && (
             <p className="text-[11px] mobile-land:text-[10px] text-center text-slate-400 leading-snug">
               Capai ≥80% durasi (min. 5m) untuk dapat +15 Poin &amp; Streak
             </p>
