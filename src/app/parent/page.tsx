@@ -155,9 +155,9 @@ export default function ParentDashboardPage() {
             {
               duration: 6000,
               description:
-                'Antrean jeda sudah bisa dikerjakan — kirim semangat sekarang?',
+                'Antrean jeda sudah bisa dikerjakan — kirim apresiasi sekarang?',
               action: {
-                label: 'Kirim Semangat',
+                label: 'Kirim Apresiasi',
                 onClick: () => {
                   sendQuickCheerRef.current?.();
                 },
@@ -524,7 +524,7 @@ export default function ParentDashboardPage() {
               className="hidden mobile-land:flex items-center justify-center gap-1.5 rounded-xl bg-[#FEF3C7] hover:bg-amber-200 text-[#92400E] py-2 text-xs font-bold shadow-[0_3px_0_#D97706] active:translate-y-0.5 cursor-pointer"
             >
               <Heart className="h-3.5 w-3.5 fill-[#92400E]" />
-              Kirim Semangat Cepat
+              Kirim Apresiasi Cepat
             </button>
           </section>
 
@@ -654,7 +654,7 @@ export default function ParentDashboardPage() {
                     <Heart className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
                   </div>
                   <h2 className="font-bold text-slate-900 text-base">
-                    Kirim Semangat Cepat
+                    Kirim Apresiasi Cepat
                   </h2>
                 </div>
                 <div className="flex flex-wrap gap-1.5">

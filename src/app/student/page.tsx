@@ -8,7 +8,7 @@ import {
   Trophy,
   Copy,
   Check,
-  Sparkles,
+  Heart,
   CheckCircle2,
   Inbox,
   Smartphone,
@@ -878,8 +878,8 @@ export default function StudentDashboardPage() {
             <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                    <Sparkles className="h-4 w-4" />
+                  <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <Heart className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
                   </div>
                   <h2 className="font-bold text-slate-900 text-base">
                     Apresiasi dari Orang Tua
@@ -921,7 +921,7 @@ export default function StudentDashboardPage() {
                   {statusData.recentAppreciations.length === 1 && (
                     <div className="rounded-xl bg-slate-100 px-4 py-3.5 flex flex-col justify-between gap-1">
                       <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
-                        Ringkasan Semangat
+                        Ringkasan Apresiasi
                       </p>
                       <p className="text-sm text-slate-700">
                         Kamu menjaga <strong className="tabular-nums">{statusData.streak} hari</strong>{' '}
