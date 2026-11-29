@@ -729,7 +729,7 @@ export default function StudentDashboardPage() {
             {nextReward && (
               <Link
                 href="/student/rewards"
-                className="hidden lg:block mobile-land:hidden rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] hover:border-amber-300 p-4 space-y-2.5 transition"
+                className="hidden lg:block mobile-land:hidden rounded-[22px] bg-white border border-slate-200/80 shadow-sm hover:border-slate-300 p-4 space-y-2.5 transition"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
@@ -786,8 +786,10 @@ export default function StudentDashboardPage() {
 
               <div
                 ref={antreanRef}
-                className={`rounded-[22px] border-2 bg-white shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-3.5 transition ${
-                  isFocusing ? 'border-slate-200' : 'border-blue-300'
+                className={`rounded-[22px] border bg-white shadow-sm p-4 sm:p-5 space-y-3.5 transition ${
+                  statusData.urgentErrands.length > 0
+                    ? 'border-red-300'
+                    : 'border-slate-200/80'
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -825,7 +827,7 @@ export default function StudentDashboardPage() {
                 )}
 
                 {normalErrands.length === 0 ? (
-                  <div className="rounded-2xl bg-white border border-[#10B981]/40 p-4 text-center space-y-2">
+                  <div className="rounded-2xl bg-slate-50/70 border border-slate-200/70 p-4 text-center space-y-2">
                     <Mascot3DStage
                       size={100}
                       darkSurface={false}
@@ -845,7 +847,7 @@ export default function StudentDashboardPage() {
                     {normalErrands.map((errand) => (
                       <div
                         key={errand.id}
-                        className="rounded-2xl bg-[#F7F9FC] border-2 border-slate-200 p-3.5 space-y-2"
+                        className="rounded-2xl bg-slate-50/70 border border-slate-200/70 p-3.5 space-y-2"
                       >
                         <div className="space-y-1">
                           <p className="font-bold text-sm text-slate-900">
@@ -878,7 +880,7 @@ export default function StudentDashboardPage() {
             </div>
 
             {/* Warm Appreciation Card (Balanced 2-col layout) */}
-            <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-3">
+            <div className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">

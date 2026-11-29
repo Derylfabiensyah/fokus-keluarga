@@ -90,7 +90,7 @@ export function MicroTaskList({
   const completedTasks = tasks.filter((t) => t.isDone).length;
 
   return (
-    <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-4">
+    <div className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="h-8 w-8 rounded-xl bg-[#DBEAFE] text-[#2563EB] flex items-center justify-center shrink-0">
@@ -135,7 +135,7 @@ export function MicroTaskList({
       {showForm && (
         <form
           onSubmit={handleAdd}
-          className="space-y-2.5 bg-[#F7F9FC] rounded-2xl p-3.5 border-2 border-slate-200"
+          className="space-y-2.5 bg-[#F7F9FC] rounded-2xl p-3.5 border border-slate-200/70"
         >
           <input
             type="text"
@@ -198,10 +198,10 @@ export function MicroTaskList({
           tasks.map((task) => (
             <div
               key={task.id}
-              className={`rounded-2xl border-2 p-3 space-y-2 transition ${
+              className={`rounded-2xl border p-3 space-y-2 transition ${
                 task.isDone
-                  ? 'bg-[#D1FAE5]/45 border-emerald-200'
-                  : 'bg-[#F7F9FC] border-slate-200'
+                  ? 'bg-emerald-100/70 border-emerald-200/60'
+                  : 'bg-slate-50/70 border-slate-200/70'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -244,7 +244,7 @@ export function MicroTaskList({
                       onClick={() => onToggleStep(task.id, step.id, !step.isDone)}
                       className={`flex items-center gap-2 w-full text-left text-xs rounded-xl px-2.5 py-1.5 border transition cursor-pointer ${
                         step.isDone
-                          ? 'bg-[#D1FAE5] border-[#10B981]/50 text-[#065F46] font-bold'
+                          ? 'bg-emerald-100/70 border-emerald-200/60 text-[#065F46] font-bold'
                           : 'bg-white border-slate-200 text-slate-700 font-medium hover:border-[#2563EB]'
                       }`}
                     >

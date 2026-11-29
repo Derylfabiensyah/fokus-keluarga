@@ -327,7 +327,7 @@ export default function StudentRewardsPage() {
             />
 
             {/* Cara Cepat Tambah Poin (fills lower 45% of screen usefully) */}
-            <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-3.5">
+            <div className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-bold text-slate-900 text-base">

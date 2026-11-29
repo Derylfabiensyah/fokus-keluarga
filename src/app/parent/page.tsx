@@ -548,7 +548,13 @@ export default function ParentDashboardPage() {
 
             {/* Column 2: Queued Errands & Penalty + Quick Cheer + History */}
             <div className="space-y-5 mobile-land:space-y-3.5">
-              <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-5 space-y-3.5">
+              <div
+                className={`rounded-[22px] border bg-white shadow-sm p-5 space-y-3.5 ${
+                  statusData.queuedErrands.some((e) => e.priority === 'URGENT')
+                    ? 'border-red-300'
+                    : 'border-slate-200/80'
+                }`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-bold text-slate-900 text-base">
                     Antrean &amp; Penalti
@@ -572,7 +578,7 @@ export default function ParentDashboardPage() {
                 </div>
 
                 {statusData.queuedErrands.length === 0 ? (
-                  <div className="rounded-2xl bg-white border border-[#10B981]/40 p-4 text-center space-y-1.5">
+                  <div className="rounded-2xl bg-slate-50/70 border border-slate-200/70 p-4 text-center space-y-1.5">
                     <Mascot3DStage
                       size={96}
                       darkSurface={false}
@@ -593,7 +599,7 @@ export default function ParentDashboardPage() {
                       return (
                         <div
                           key={errand.id}
-                          className="rounded-2xl bg-[#F7F9FC] border-2 border-slate-200 p-3.5 space-y-2.5"
+                          className="rounded-2xl bg-slate-50/70 border border-slate-200/70 p-3.5 space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
@@ -655,7 +661,7 @@ export default function ParentDashboardPage() {
                 )}
               </div>
 
-              <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-5 space-y-3">
+              <div className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5 space-y-3">
                 <div className="flex items-center gap-2.5">
                   <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
                     <Heart className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
@@ -703,7 +709,7 @@ export default function ParentDashboardPage() {
 
               {(statusData.doneErrands.length > 0 ||
                 (statusData.missedErrands && statusData.missedErrands.length > 0)) && (
-                <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 space-y-2">
+                <div className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-4 space-y-2">
                   <h3 className="font-bold text-slate-900 text-sm">
                     Riwayat Singkat
                   </h3>

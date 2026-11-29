@@ -240,7 +240,7 @@ export function FamilyRewardsCard({
   );
 
   return (
-    <div className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-4 sm:p-5 space-y-4">
+    <div className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="h-9 w-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
@@ -275,7 +275,7 @@ export function FamilyRewardsCard({
       {role === 'PARENT' && (
         <form
           onSubmit={handleCreateReward}
-          className="bg-[#F7F9FC] border-2 border-slate-200 rounded-2xl p-3.5 space-y-2.5"
+          className="bg-[#F7F9FC] border border-slate-200/70 rounded-2xl p-3.5 space-y-2.5"
         >
           <input
             type="text"
@@ -357,7 +357,7 @@ export function FamilyRewardsCard({
               <div
                 key={idx}
                 aria-hidden="true"
-                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 animate-pulse"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/70 bg-slate-50 p-3.5 animate-pulse"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="h-10 w-10 rounded-xl bg-slate-200 shrink-0" />
@@ -392,12 +392,12 @@ export function FamilyRewardsCard({
             return (
               <div
                 key={reward.id}
-                className={`flex items-center justify-between gap-3 rounded-2xl border-2 p-3.5 transition ${
+                className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
                   role === 'STUDENT'
                     ? canAfford
                       ? 'bg-emerald-50/40 border-emerald-200'
-                      : 'bg-slate-100 border-slate-200'
-                    : 'bg-[#F7F9FC] border-slate-200'
+                      : 'bg-slate-50/70 border-slate-200/70'
+                    : 'bg-slate-50/70 border-slate-200/70'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">

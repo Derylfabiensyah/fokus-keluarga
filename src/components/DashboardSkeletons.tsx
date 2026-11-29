@@ -32,12 +32,12 @@ export function StudentSkeleton() {
             </div>
           </aside>
           <main className="flex-1 min-w-0 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-            <div className="h-64 rounded-[22px] bg-white border-2 border-slate-200 p-5 space-y-3">
+            <div className="h-64 rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5 space-y-3">
               <div className="h-5 w-40 rounded bg-slate-200" />
               <div className="h-14 w-full rounded-2xl bg-slate-100" />
               <div className="h-14 w-full rounded-2xl bg-slate-100" />
             </div>
-            <div className="h-64 rounded-[22px] bg-white border-2 border-slate-200 p-5 space-y-3">
+            <div className="h-64 rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5 space-y-3">
               <div className="h-5 w-40 rounded bg-slate-200" />
               <div className="h-36 w-full rounded-2xl bg-slate-100" />
             </div>
@@ -58,7 +58,7 @@ export function RewardsSkeleton() {
           <div className="h-12 w-64 rounded-xl bg-[#1F2F3D] hidden lg:block" />
           <div className="h-12 w-56 rounded-xl bg-[#1F2F3D]" />
         </div>
-        <div className="rounded-[22px] bg-white border-2 border-slate-200 p-5 space-y-4">
+        <div className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5 space-y-4">
           <div className="h-5 w-48 rounded bg-slate-200" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="h-20 rounded-2xl bg-slate-100" />
@@ -80,9 +80,9 @@ export function ParentSkeleton() {
           <div className="h-12 w-60 rounded-xl bg-[#1F2F3D]" />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="h-72 rounded-[22px] bg-white border-2 border-slate-200 p-5" />
-          <div className="h-72 rounded-[22px] bg-white border-2 border-slate-200 p-5" />
-          <div className="h-72 rounded-[22px] bg-white border-2 border-slate-200 p-5" />
+          <div className="h-72 rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5" />
+          <div className="h-72 rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5" />
+          <div className="h-72 rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5" />
         </div>
       </div>
     </div>

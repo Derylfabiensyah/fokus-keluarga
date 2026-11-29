@@ -29,7 +29,7 @@ export function UrgentBanner({
   if (urgentErrands.length === 0) return null;
 
   return (
-    <div className="rounded-[22px] border-2 border-red-300 bg-white shadow-[0_5px_0_#FECACA] p-4 sm:p-5 space-y-3">
+    <div className="rounded-[22px] border border-red-300 bg-white shadow-sm p-4 sm:p-5 space-y-3">
       <div className="flex items-start gap-3">
         <div className="h-9 w-9 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
           <AlertTriangle className="h-5 w-5" />

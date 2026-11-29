@@ -40,7 +40,7 @@ export function ParentErrandForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[22px] bg-white border-2 border-slate-200 shadow-[0_5px_0_#e2e8f0] p-5 space-y-4"
+      className="rounded-[22px] bg-white border border-slate-200/80 shadow-sm p-5 space-y-4"
     >
       <div>
         <h2 className="font-bold text-slate-900 text-base">
