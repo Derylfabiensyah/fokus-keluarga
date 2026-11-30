@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
+import { broadcastFamilySync } from '@/lib/realtime-broadcast';
+
+const MAX_ACTIVE_REWARDS = 30;
+const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
 
 const createRewardSchema = z.object({
   title: z.string().trim().min(1, 'Nama hadiah wajib diisi').max(120),
@@ -36,6 +40,7 @@ export async function GET() {
       prisma.familyReward.findMany({
         where: { familyId: auth.familyId, isActive: true },
         orderBy: [{ costPoints: 'asc' }, { createdAt: 'desc' }],
+        take: MAX_ACTIVE_REWARDS,
       }),
       prisma.rewardClaim.findMany({
         where: { familyId: auth.familyId },
@@ -44,7 +49,10 @@ export async function GET() {
       }),
     ]);
 
-    return NextResponse.json({ rewards, claims });
+    return NextResponse.json(
+      { rewards, claims },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     return handleRouteError(error);
   }
@@ -60,6 +68,19 @@ export async function POST(request: Request) {
     const body = await request.json();
     const data = createRewardSchema.parse(body);
 
+    const activeCount = await prisma.familyReward.count({
+      where: { familyId: auth.familyId, isActive: true },
+    });
+    if (activeCount >= MAX_ACTIVE_REWARDS) {
+      return NextResponse.json(
+        {
+          error:
+            'Maksimal 30 hadiah aktif per keluarga. Hapus hadiah lama terlebih dahulu.',
+        },
+        { status: 409 }
+      );
+    }
+
     const reward = await prisma.familyReward.create({
       data: {
         familyId: auth.familyId,
@@ -70,6 +91,7 @@ export async function POST(request: Request) {
       },
     });
 
+    void broadcastFamilySync(auth.familyId);
     return NextResponse.json({ reward }, { status: 201 });
   } catch (error) {
     return handleRouteError(error);

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
+import { broadcastFamilySync } from '@/lib/realtime-broadcast';
 
 export async function DELETE(
   _request: Request,
@@ -29,6 +30,7 @@ export async function DELETE(
       data: { isActive: false },
     });
 
+    void broadcastFamilySync(auth.familyId);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return handleRouteError(error);

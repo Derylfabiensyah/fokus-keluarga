@@ -10,6 +10,7 @@ const { mockRequireAuth, mockPrisma } = vi.hoisted(() => ({
     familyReward: {
       findMany: vi.fn(),
       findFirst: vi.fn(),
+      count: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
     },
@@ -48,6 +49,7 @@ import { PATCH as approveClaim } from '@/app/api/rewards/claims/[claimId]/route'
 describe('family rewards & point redemption API', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPrisma.familyReward.count.mockResolvedValue(0);
     mockPrisma.user.update.mockResolvedValue({});
     mockPrisma.rewardClaim.updateMany.mockResolvedValue({ count: 0 });
     mockPrisma.focusSession.updateMany.mockResolvedValue({ count: 0 });
@@ -116,7 +118,8 @@ describe('family rewards & point redemption API', () => {
     mockPrisma.$transaction.mockImplementation(async (cb) => {
       return cb({
         user: {
-          update: vi.fn().mockResolvedValue({ id: 'stu-1', points: 15 }),
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          findUnique: vi.fn().mockResolvedValue({ points: 15 }),
         },
         rewardClaim: {
           create: vi.fn().mockResolvedValue({
@@ -137,6 +140,45 @@ describe('family rewards & point redemption API', () => {
     expect(res.status).toBe(201);
     expect(json.points).toBe(15);
     expect(json.claim.status).toBe('PENDING');
+  });
+
+  it('prevents double-spend negative points when concurrent claim loses atomic updateMany race', async () => {
+    mockRequireAuth.mockResolvedValue({
+      userId: 'stu-1',
+      role: 'STUDENT',
+      familyId: 'fam-1',
+      name: 'Raka',
+    });
+    mockPrisma.familyReward.findFirst.mockResolvedValue({
+      id: 'rew-1',
+      familyId: 'fam-1',
+      title: 'Waktu Main Game 1 Jam',
+      costPoints: 30,
+      isActive: true,
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'stu-1',
+      points: 30,
+    });
+
+    const txClaimCreate = vi.fn();
+    mockPrisma.$transaction.mockImplementation(async (cb) =>
+      cb({
+        user: {
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+        },
+        rewardClaim: {
+          create: txClaimCreate,
+        },
+      })
+    );
+
+    const res = await claimReward(
+      new Request('http://localhost/api/rewards/rew-1/claim', { method: 'POST' }),
+      { params: Promise.resolve({ id: 'rew-1' }) }
+    );
+    expect(res.status).toBe(400);
+    expect(txClaimCreate).not.toHaveBeenCalled();
   });
 
   it('returns 404 when approving a claim from another family (IDOR)', async () => {
@@ -212,7 +254,10 @@ describe('family rewards & point redemption API', () => {
     });
     mockPrisma.$transaction.mockImplementation(async (cb) =>
       cb({
-        user: { update: vi.fn().mockResolvedValue({ id: 'stu-1', points: 15 }) },
+        user: {
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+          findUnique: vi.fn().mockResolvedValue({ points: 15 }),
+        },
         rewardClaim: { create: claimCreateMock },
       })
     );
@@ -273,11 +318,9 @@ describe('family rewards & point redemption API', () => {
       })
       .mockResolvedValueOnce(null);
     mockPrisma.focusSession.findFirst.mockResolvedValue(null);
-    mockPrisma.rewardClaim.update.mockResolvedValue({
-      id: 'clm-2',
-      status: 'ACTIVE',
-      durationMinutes: 30,
-    });
+    mockPrisma.rewardClaim.updateMany
+      .mockResolvedValueOnce({ count: 0 })
+      .mockResolvedValueOnce({ count: 1 });
 
     const startRes = await approveClaim(
       new Request('http://localhost/api/rewards/claims/clm-2', {
@@ -288,8 +331,13 @@ describe('family rewards & point redemption API', () => {
       { params: Promise.resolve({ claimId: 'clm-2' }) }
     );
     expect(startRes.status).toBe(200);
-    expect(mockPrisma.rewardClaim.update).toHaveBeenCalledWith({
-      where: { id: 'clm-2' },
+    expect(mockPrisma.rewardClaim.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 'clm-2',
+        familyId: 'fam-1',
+        studentId: 'stu-1',
+        status: 'APPROVED',
+      },
       data: expect.objectContaining({
         status: 'ACTIVE',
         startedAt: expect.any(Date),
@@ -306,10 +354,7 @@ describe('family rewards & point redemption API', () => {
       durationMinutes: 30,
       status: 'ACTIVE',
     });
-    mockPrisma.rewardClaim.update.mockResolvedValue({
-      id: 'clm-2',
-      status: 'COMPLETED',
-    });
+    mockPrisma.rewardClaim.updateMany.mockResolvedValueOnce({ count: 1 });
 
     const completeRes = await approveClaim(
       new Request('http://localhost/api/rewards/claims/clm-2', {

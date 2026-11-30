@@ -137,8 +137,12 @@ export function FamilyRewardsCard({
           durationMinutes,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.reward) {
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        onAfterChange(json.error ?? 'Gagal menambahkan hadiah.');
+        return;
+      }
+      if (json.reward) {
         setRewards((prev) =>
           [...prev, json.reward].sort((a, b) => a.costPoints - b.costPoints)
         );
@@ -148,6 +152,8 @@ export function FamilyRewardsCard({
         setDurationTouched(false);
         onAfterChange('Hadiah keluarga baru berhasil ditambahkan.');
       }
+    } catch {
+      onAfterChange('Tidak dapat terhubung ke server.');
     } finally {
       setBusy(false);
     }
@@ -157,14 +163,19 @@ export function FamilyRewardsCard({
     const prevRewards = rewards;
     const nextRewards = rewards.filter((r) => r.id !== id);
     setRewards(nextRewards);
-    const res = await fetch(`/api/rewards/${id}`, { method: 'DELETE' });
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/rewards/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setRewards(prevRewards);
+        onAfterChange('Gagal menghapus hadiah.');
+        return;
+      }
+      setCached(CACHE_KEYS.REWARDS, { rewards: nextRewards, claims });
+      onAfterChange('Hadiah berhasil dihapus.');
+    } catch {
       setRewards(prevRewards);
-      onAfterChange('Gagal menghapus hadiah.');
-      return;
+      onAfterChange('Tidak dapat terhubung ke server.');
     }
-    setCached(CACHE_KEYS.REWARDS, { rewards: nextRewards, claims });
-    onAfterChange('Hadiah berhasil dihapus.');
   }
 
   async function handleClaimReward(reward: RewardItem) {
@@ -173,7 +184,7 @@ export function FamilyRewardsCard({
       const res = await fetch(`/api/rewards/${reward.id}/claim`, {
         method: 'POST',
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         onAfterChange(json.error ?? 'Gagal menukar poin');
         return;
@@ -185,6 +196,8 @@ export function FamilyRewardsCard({
         `Berhasil menukar ${reward.costPoints} poin untuk "${reward.title}"!`,
         typeof json.points === 'number' ? json.points : undefined
       );
+    } catch {
+      onAfterChange('Tidak dapat terhubung ke server.');
     } finally {
       setBusy(false);
     }
@@ -201,7 +214,7 @@ export function FamilyRewardsCard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         onAfterChange(json.error ?? 'Gagal memperbarui status hadiah');
         return;
@@ -223,6 +236,8 @@ export function FamilyRewardsCard({
           );
         }
       }
+    } catch {
+      onAfterChange('Tidak dapat terhubung ke server.');
     } finally {
       setBusy(false);
     }

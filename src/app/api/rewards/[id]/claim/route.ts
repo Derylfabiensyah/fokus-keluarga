@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
+import { broadcastFamilySync } from '@/lib/realtime-broadcast';
 
 export async function POST(
   _request: Request,
@@ -11,10 +12,11 @@ export async function POST(
     if (!auth.familyId) {
       throw new AuthError('Akun belum terhubung ke Ruang Keluarga', 400);
     }
+    const familyId = auth.familyId;
 
     const { id } = await context.params;
     const reward = await prisma.familyReward.findFirst({
-      where: { id, familyId: auth.familyId, isActive: true },
+      where: { id, familyId, isActive: true },
     });
 
     if (!reward) {
@@ -37,18 +39,28 @@ export async function POST(
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const updatedUser = await tx.user.update({
-        where: { id: auth.userId },
+      const deducted = await tx.user.updateMany({
+        where: { id: auth.userId, points: { gte: reward.costPoints } },
         data: {
           points: { decrement: reward.costPoints },
           lastActiveAt: new Date(),
         },
+      });
+      if (deducted.count === 0) {
+        throw new AuthError(
+          'Poin konsistensi belum cukup untuk menukar hadiah ini',
+          400
+        );
+      }
+
+      const updatedUser = await tx.user.findUnique({
+        where: { id: auth.userId },
         select: { points: true },
       });
 
       const claim = await tx.rewardClaim.create({
         data: {
-          familyId: auth.familyId!,
+          familyId,
           rewardId: reward.id,
           studentId: auth.userId,
           rewardTitle: reward.title,
@@ -58,9 +70,10 @@ export async function POST(
         },
       });
 
-      return { claim, points: updatedUser.points };
+      return { claim, points: updatedUser?.points ?? 0 };
     });
 
+    void broadcastFamilySync(familyId);
     return NextResponse.json(result, { status: 201 });
   } catch (error) {
     return handleRouteError(error);
