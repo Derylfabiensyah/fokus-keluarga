@@ -60,7 +60,9 @@ export async function createSessionToken(payload: SessionPayload): Promise<strin
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, getJwtSecret());
+    const { payload } = await jwtVerify(token, getJwtSecret(), {
+      algorithms: ['HS256'],
+    });
     if (
       typeof payload.userId !== 'string' ||
       (payload.role !== 'STUDENT' && payload.role !== 'PARENT') ||
@@ -133,6 +135,12 @@ export function handleRouteError(error: unknown): NextResponse {
   if (error instanceof ZodError) {
     return NextResponse.json(
       { error: error.issues[0]?.message ?? 'Input tidak valid' },
+      { status: 400 }
+    );
+  }
+  if (error instanceof SyntaxError) {
+    return NextResponse.json(
+      { error: 'Format JSON tidak valid' },
       { status: 400 }
     );
   }

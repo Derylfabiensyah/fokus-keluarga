@@ -14,6 +14,11 @@ import {
   verifySessionToken,
 } from '@/lib/auth';
 import { generateJoinCode, joinFamilyByCode } from '@/lib/family';
+import {
+  checkRateLimit,
+  recordRateLimitFailure,
+  resetRateLimit,
+} from '@/lib/rate-limit';
 
 describe('auth & family pairing', () => {
   it('hashes and verifies passwords', async () => {
@@ -48,5 +53,23 @@ describe('auth & family pairing', () => {
     await expect(joinFamilyByCode('u2', 'STUDENT', 'FOKUS1')).rejects.toThrow(
       /hanya orang tua/i
     );
+  });
+
+  it('blocks login attempts after max failures and allows again after reset', () => {
+    const key = `test:login:${Date.now()}`;
+    const windowMs = 60_000;
+    expect(checkRateLimit(key, 3, windowMs).allowed).toBe(true);
+
+    recordRateLimitFailure(key, windowMs);
+    recordRateLimitFailure(key, windowMs);
+    expect(checkRateLimit(key, 3, windowMs).allowed).toBe(true);
+
+    recordRateLimitFailure(key, windowMs);
+    const blocked = checkRateLimit(key, 3, windowMs);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
+
+    resetRateLimit(key);
+    expect(checkRateLimit(key, 3, windowMs).allowed).toBe(true);
   });
 });

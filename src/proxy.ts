@@ -14,26 +14,42 @@ function getProxyJwtSecret(): Uint8Array | null {
 }
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isLoginRoute = pathname === '/login';
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+
   if (!token) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    return isLoginRoute
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL('/login', request.url));
   }
 
   const secret = getProxyJwtSecret();
   if (!secret) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    return isLoginRoute
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL('/login', request.url));
   }
 
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, {
+      algorithms: ['HS256'],
+    });
     if (
       typeof payload.userId !== 'string' ||
       (payload.role !== 'STUDENT' && payload.role !== 'PARENT')
     ) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return isLoginRoute
+        ? NextResponse.next()
+        : NextResponse.redirect(new URL('/login', request.url));
     }
 
-    const { pathname } = request.nextUrl;
+    if (isLoginRoute) {
+      return NextResponse.redirect(
+        new URL(payload.role === 'STUDENT' ? '/student' : '/parent', request.url)
+      );
+    }
+
     if (pathname.startsWith('/student') && payload.role !== 'STUDENT') {
       return NextResponse.redirect(new URL('/parent', request.url));
     }
@@ -43,10 +59,12 @@ export async function proxy(request: NextRequest) {
 
     return NextResponse.next();
   } catch {
-    return NextResponse.redirect(new URL('/login', request.url));
+    return isLoginRoute
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL('/login', request.url));
   }
 }
 
 export const config = {
-  matcher: ['/student/:path*', '/parent/:path*'],
+  matcher: ['/login', '/student/:path*', '/parent/:path*'],
 };

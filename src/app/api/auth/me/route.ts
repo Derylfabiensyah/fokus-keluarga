@@ -20,7 +20,10 @@ export async function GET() {
       },
     });
 
-    return NextResponse.json({ user });
+    return NextResponse.json(
+      { user },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     return handleRouteError(error);
   }
