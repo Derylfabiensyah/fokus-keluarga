@@ -1,13 +1,25 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    console.error(
+      JSON.stringify({
+        event: 'ui.global_error_boundary',
+        digest: error.digest ?? null,
+        ts: new Date().toISOString(),
+      })
+    );
+  }, [error]);
+
   return (
     <html lang="id">
       <body className="min-h-screen flex items-center justify-center bg-[#F7F9FC] text-[#0F172A] px-4 font-sans antialiased">

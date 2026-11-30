@@ -155,6 +155,20 @@ export function handleRouteError(error: unknown): NextResponse {
       { status: 409 }
     );
   }
-  console.error('Unhandled API error:', error);
+  console.error(
+    JSON.stringify({
+      event: 'api.unhandled_error',
+      name: error instanceof Error ? error.name : 'UnknownError',
+      code:
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof (error as { code?: unknown }).code === 'string'
+          ? (error as { code: string }).code
+          : null,
+      message: error instanceof Error ? error.message : String(error),
+      ts: new Date().toISOString(),
+    })
+  );
   return NextResponse.json({ error: 'Terjadi kesalahan pada server' }, { status: 500 });
 }
