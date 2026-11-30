@@ -3,6 +3,9 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
 
+const MAX_TASKS_PER_STUDENT = 50;
+const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
+
 const createTaskSchema = z.object({
   title: z.string().trim().min(1, 'Judul tugas wajib diisi').max(120),
   steps: z
@@ -25,9 +28,10 @@ export async function GET() {
         steps: { orderBy: { order: 'asc' } },
       },
       orderBy: [{ isDone: 'asc' }, { createdAt: 'desc' }],
+      take: MAX_TASKS_PER_STUDENT,
     });
 
-    return NextResponse.json({ tasks });
+    return NextResponse.json({ tasks }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     return handleRouteError(error);
   }
@@ -42,6 +46,19 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const data = createTaskSchema.parse(body);
+
+    const taskCount = await prisma.studyTask.count({
+      where: { familyId: auth.familyId, studentId: auth.userId },
+    });
+    if (taskCount >= MAX_TASKS_PER_STUDENT) {
+      return NextResponse.json(
+        {
+          error:
+            'Maksimal 50 tugas. Hapus tugas yang sudah selesai terlebih dahulu.',
+        },
+        { status: 409 }
+      );
+    }
 
     const task = await prisma.studyTask.create({
       data: {

@@ -22,34 +22,11 @@ export function subscribeFamilyChannel(
     return () => {};
   }
 
-  const filter = `familyId=eq.${familyId}`;
   const channel = client
     .channel(`family-sync-${familyId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'FocusSession', filter },
-      onChange
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'ParentErrand', filter },
-      onChange
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'Appreciation', filter },
-      onChange
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'FamilyReward', filter },
-      onChange
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'RewardClaim', filter },
-      onChange
-    )
+    .on('broadcast', { event: 'sync' }, () => {
+      onChange();
+    })
     .subscribe();
 
   return () => {

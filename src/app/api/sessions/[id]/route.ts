@@ -8,6 +8,7 @@ import {
   evaluateSessionCompletion,
 } from '@/lib/domain/focus';
 import { calculatePointsAndStreak } from '@/lib/domain/points';
+import { broadcastFamilySync } from '@/lib/realtime-broadcast';
 
 const patchSessionSchema = z.object({
   action: z.enum(['PAUSE', 'RESUME', 'COMPLETE', 'CANCEL']),
@@ -64,6 +65,7 @@ export async function PATCH(
         where: { id: existing.id },
         data: paused,
       });
+      void broadcastFamilySync(auth.familyId);
       return NextResponse.json({ session });
     }
 
@@ -82,6 +84,7 @@ export async function PATCH(
         where: { id: existing.id },
         data: resumed,
       });
+      void broadcastFamilySync(auth.familyId);
       return NextResponse.json({ session });
     }
 
@@ -131,6 +134,7 @@ export async function PATCH(
             durationMinutes: completion.actualMinutes,
           },
         });
+        void broadcastFamilySync(auth.familyId);
         return NextResponse.json({
           session,
           points: student?.points ?? 0,
@@ -149,20 +153,40 @@ export async function PATCH(
       });
 
       const result = await prisma.$transaction(async (tx) => {
-        const session = await tx.focusSession.update({
-          where: { id: existing.id },
+        const claimed = await tx.focusSession.updateMany({
+          where: {
+            id: existing.id,
+            familyId: auth.familyId!,
+            studentId: auth.userId,
+            status: { in: ['ACTIVE', 'PAUSED'] },
+          },
           data: {
             status: 'COMPLETED',
             remainingSeconds: 0,
             durationMinutes: completion.actualMinutes,
           },
         });
+        if (claimed.count === 0) {
+          return {
+            session: existing,
+            points: student?.points ?? 0,
+            streak: student?.streak ?? 0,
+            actualMinutes: existing.durationMinutes,
+            rewardAwarded: false,
+            alreadyCompleted: true,
+          };
+        }
         const user = await tx.user.update({
           where: { id: auth.userId },
           data: reward,
         });
         return {
-          session,
+          session: {
+            ...existing,
+            status: 'COMPLETED' as const,
+            remainingSeconds: 0,
+            durationMinutes: completion.actualMinutes,
+          },
           points: user.points,
           streak: user.streak,
           actualMinutes: completion.actualMinutes,
@@ -170,6 +194,7 @@ export async function PATCH(
         };
       });
 
+      void broadcastFamilySync(auth.familyId);
       return NextResponse.json(result);
     }
 
@@ -188,6 +213,7 @@ export async function PATCH(
         cancelReason: data.cancelReason ?? 'Dihentikan lebih awal',
       },
     });
+    void broadcastFamilySync(auth.familyId);
     return NextResponse.json({ session });
   } catch (error) {
     return handleRouteError(error);

@@ -22,27 +22,30 @@ export async function GET() {
         where: { id: auth.userId },
         data: { lastActiveAt: now },
       });
-      return NextResponse.json({
-        viewerRole: auth.role,
-        viewerName: auth.name,
-        needsFamilyJoin: true,
-        familyId: null,
-        studentName: null,
-        joinCode: null,
-        derivedStatus: 'OFFLINE',
-        activeSession: null,
-        activeRewardClaim: null,
-        approvedRewardClaims: [],
-        queuedErrands: [],
-        urgentErrands: [],
-        doneErrands: [],
-        missedErrands: [],
-        points: 0,
-        streak: 0,
-        todayFocusMinutes: 0,
-        weeklyFocus: [],
-        recentAppreciations: [],
-      });
+      return NextResponse.json(
+        {
+          viewerRole: auth.role,
+          viewerName: auth.name,
+          needsFamilyJoin: true,
+          familyId: null,
+          studentName: null,
+          joinCode: null,
+          derivedStatus: 'OFFLINE',
+          activeSession: null,
+          activeRewardClaim: null,
+          approvedRewardClaims: [],
+          queuedErrands: [],
+          urgentErrands: [],
+          doneErrands: [],
+          missedErrands: [],
+          points: 0,
+          streak: 0,
+          todayFocusMinutes: 0,
+          weeklyFocus: [],
+          recentAppreciations: [],
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
     const startOfDay = new Date(now);
@@ -195,28 +198,31 @@ export async function GET() {
       };
     });
 
-    return NextResponse.json({
-      viewerRole: auth.role,
-      viewerName: auth.name,
-      needsFamilyJoin: false,
-      familyId: family.id,
-      familyName: family.name,
-      joinCode: family.joinCode,
-      studentName: student?.name ?? 'Pelajar',
-      derivedStatus,
-      activeSession,
-      activeRewardClaim,
-      approvedRewardClaims,
-      queuedErrands,
-      urgentErrands,
-      doneErrands,
-      missedErrands,
-      points: student?.points ?? 0,
-      streak: student?.streak ?? 0,
-      todayFocusMinutes,
-      weeklyFocus,
-      recentAppreciations,
-    });
+    return NextResponse.json(
+      {
+        viewerRole: auth.role,
+        viewerName: auth.name,
+        needsFamilyJoin: false,
+        familyId: family.id,
+        familyName: family.name,
+        joinCode: family.joinCode,
+        studentName: student?.name ?? 'Pelajar',
+        derivedStatus,
+        activeSession,
+        activeRewardClaim,
+        approvedRewardClaims,
+        queuedErrands,
+        urgentErrands,
+        doneErrands,
+        missedErrands,
+        points: student?.points ?? 0,
+        streak: student?.streak ?? 0,
+        todayFocusMinutes,
+        weeklyFocus,
+        recentAppreciations,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     return handleRouteError(error);
   }

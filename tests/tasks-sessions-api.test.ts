@@ -171,7 +171,7 @@ describe('tasks & focus sessions API', () => {
     mockPrisma.$transaction.mockImplementation(async (cb) => {
       return cb({
         focusSession: {
-          update: vi.fn().mockResolvedValue(updatedSession),
+          updateMany: vi.fn().mockResolvedValue({ count: 1 }),
         },
         user: {
           update: vi.fn().mockResolvedValue(updatedUser),
@@ -196,6 +196,53 @@ describe('tasks & focus sessions API', () => {
     expect(json.rewardAwarded).toBe(true);
     expect(json.points).toBe(55);
     expect(json.streak).toBe(3);
+  });
+
+  it('prevents double-award when concurrent COMPLETE loses atomic updateMany race', async () => {
+    mockPrisma.focusSession.findFirst.mockResolvedValue({
+      id: 'ses-race',
+      familyId: 'fam-1',
+      studentId: 'stu-1',
+      status: 'ACTIVE',
+      durationMinutes: 25,
+      endsAt: new Date(Date.now() + 300_000),
+      remainingSeconds: 300,
+    });
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 'stu-1',
+      points: 40,
+      streak: 2,
+      lastCompletedDate: new Date(Date.now() - 86_400_000),
+    });
+
+    const txUserUpdate = vi.fn();
+    mockPrisma.$transaction.mockImplementation(async (cb) => {
+      return cb({
+        focusSession: {
+          updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+        },
+        user: {
+          update: txUserUpdate,
+        },
+      });
+    });
+
+    const req = new Request('http://localhost/api/sessions/ses-race', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'COMPLETE' }),
+    });
+
+    const res = await patchSession(req, {
+      params: Promise.resolve({ id: 'ses-race' }),
+    });
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(txUserUpdate).not.toHaveBeenCalled();
+    expect(json.alreadyCompleted).toBe(true);
+    expect(json.rewardAwarded).toBe(false);
+    expect(json.points).toBe(40);
   });
 
   it('records actual minutes without awarding points when completed too early', async () => {

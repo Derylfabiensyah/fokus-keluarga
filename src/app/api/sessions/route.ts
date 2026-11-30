@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
+import { broadcastFamilySync } from '@/lib/realtime-broadcast';
 
 const startSessionSchema = z.object({
   durationMinutes: z.number().int().min(5).max(180),
@@ -24,7 +25,10 @@ export async function GET() {
       take: 20,
     });
 
-    return NextResponse.json({ sessions });
+    return NextResponse.json(
+      { sessions },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     return handleRouteError(error);
   }
@@ -177,6 +181,8 @@ export async function POST(request: Request) {
       },
       include: { task: { select: { id: true, title: true } } },
     });
+
+    void broadcastFamilySync(auth.familyId);
 
     return NextResponse.json(
       { session, ...(createdTask ? { createdTask } : {}) },
