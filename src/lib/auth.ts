@@ -144,6 +144,17 @@ export function handleRouteError(error: unknown): NextResponse {
       { status: 400 }
     );
   }
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 'P2002'
+  ) {
+    return NextResponse.json(
+      { error: 'Data sudah terdaftar' },
+      { status: 409 }
+    );
+  }
   console.error('Unhandled API error:', error);
   return NextResponse.json({ error: 'Terjadi kesalahan pada server' }, { status: 500 });
 }

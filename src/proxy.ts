@@ -15,18 +15,18 @@ function getProxyJwtSecret(): Uint8Array | null {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isLoginRoute = pathname === '/login';
+  const isAuthRoute = pathname === '/login' || pathname === '/register';
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
 
   if (!token) {
-    return isLoginRoute
+    return isAuthRoute
       ? NextResponse.next()
       : NextResponse.redirect(new URL('/login', request.url));
   }
 
   const secret = getProxyJwtSecret();
   if (!secret) {
-    return isLoginRoute
+    return isAuthRoute
       ? NextResponse.next()
       : NextResponse.redirect(new URL('/login?reason=expired', request.url));
   }
@@ -39,12 +39,12 @@ export async function proxy(request: NextRequest) {
       typeof payload.userId !== 'string' ||
       (payload.role !== 'STUDENT' && payload.role !== 'PARENT')
     ) {
-      return isLoginRoute
+      return isAuthRoute
         ? NextResponse.next()
         : NextResponse.redirect(new URL('/login?reason=expired', request.url));
     }
 
-    if (isLoginRoute) {
+    if (isAuthRoute) {
       return NextResponse.redirect(
         new URL(payload.role === 'STUDENT' ? '/student' : '/parent', request.url)
       );
@@ -59,12 +59,12 @@ export async function proxy(request: NextRequest) {
 
     return NextResponse.next();
   } catch {
-    return isLoginRoute
+    return isAuthRoute
       ? NextResponse.next()
       : NextResponse.redirect(new URL('/login?reason=expired', request.url));
   }
 }
 
 export const config = {
-  matcher: ['/login', '/student/:path*', '/parent/:path*'],
+  matcher: ['/login', '/register', '/student/:path*', '/parent/:path*'],
 };

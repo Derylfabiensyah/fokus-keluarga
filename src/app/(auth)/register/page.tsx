@@ -42,9 +42,15 @@ export default function RegisterPage() {
           joinCode: role === 'PARENT' ? joinCode : undefined,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? 'Pendaftaran gagal');
+        if (res.status === 429 && !data.error) {
+          setError(
+            'Terlalu sering mencoba. Tunggu beberapa menit lalu coba lagi.'
+          );
+        } else {
+          setError(data.error ?? 'Pendaftaran gagal');
+        }
         return;
       }
       clearClientCache();
@@ -183,6 +189,8 @@ export default function RegisterPage() {
               <input
                 type="text"
                 required
+                autoComplete="name"
+                maxLength={60}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={
@@ -200,6 +208,8 @@ export default function RegisterPage() {
                 <input
                   type="email"
                   required
+                  autoComplete="email"
+                  maxLength={254}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
@@ -214,10 +224,12 @@ export default function RegisterPage() {
                 <input
                   type="password"
                   required
-                  minLength={6}
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={72}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Minimal 8 karakter"
                   className="w-full rounded-2xl border-2 border-slate-200 bg-[#F7F9FC] px-3.5 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
                 />
               </div>
@@ -230,6 +242,7 @@ export default function RegisterPage() {
                 </label>
                 <input
                   type="text"
+                  maxLength={80}
                   value={familyName}
                   onChange={(e) => setFamilyName(e.target.value)}
                   placeholder="Misal: Keluarga Pratama"
@@ -247,6 +260,7 @@ export default function RegisterPage() {
                 </label>
                 <input
                   type="text"
+                  autoComplete="off"
                   value={joinCode}
                   onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                   placeholder="Misal: FOKUS1"

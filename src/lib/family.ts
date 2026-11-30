@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import type { UserRole } from '@/lib/auth';
 
 const JOIN_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const MAX_PARENTS_PER_FAMILY = 4;
 
 export class FamilyError extends Error {
   status: number;
@@ -50,6 +51,16 @@ export async function joinFamilyByCode(
 
   if (!family) {
     throw new FamilyError('Kode keluarga tidak ditemukan', 404);
+  }
+
+  const parentCount = await prisma.user.count({
+    where: { familyId: family.id, role: 'PARENT', NOT: { id: userId } },
+  });
+  if (parentCount >= MAX_PARENTS_PER_FAMILY) {
+    throw new FamilyError(
+      'Jumlah akun orang tua di keluarga ini sudah mencapai batas maksimal',
+      409
+    );
   }
 
   await prisma.user.update({

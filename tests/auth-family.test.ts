@@ -3,17 +3,22 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('@/lib/prisma', () => ({
   prisma: {
     family: { findUnique: vi.fn() },
-    user: { update: vi.fn() },
+    user: { update: vi.fn(), count: vi.fn() },
   },
 }));
 
+import { prisma } from '@/lib/prisma';
 import {
   hashPassword,
   verifyPassword,
   createSessionToken,
   verifySessionToken,
 } from '@/lib/auth';
-import { generateJoinCode, joinFamilyByCode } from '@/lib/family';
+import {
+  generateJoinCode,
+  joinFamilyByCode,
+  MAX_PARENTS_PER_FAMILY,
+} from '@/lib/family';
 import {
   checkRateLimit,
   recordRateLimitFailure,
@@ -71,5 +76,18 @@ describe('auth & family pairing', () => {
 
     resetRateLimit(key);
     expect(checkRateLimit(key, 3, windowMs).allowed).toBe(true);
+  });
+
+  it('rejects joining a family when parent cap is reached', async () => {
+    vi.mocked(prisma.family.findUnique).mockResolvedValueOnce({
+      id: 'fam-1',
+      name: 'Keluarga Uji',
+      joinCode: 'FOKUS1',
+    } as never);
+    vi.mocked(prisma.user.count).mockResolvedValueOnce(MAX_PARENTS_PER_FAMILY);
+
+    await expect(joinFamilyByCode('u3', 'PARENT', 'FOKUS1')).rejects.toMatchObject({
+      status: 409,
+    });
   });
 });
