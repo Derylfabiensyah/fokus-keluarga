@@ -70,7 +70,7 @@ const FAQS = [
   },
   {
     q: 'Apakah timer fokus berhenti saat saya membuka halaman Toko Hadiah?',
-    a: 'Tidak. Waktu selesai sesi (endsAt) tersimpan di server sehingga timer tetap berjalan akurat meski Anda berpindah ke halaman Detail Poin & Toko Hadiah lalu kembali ke ruang fokus.',
+    a: 'Tidak. Waktu selesai sesi tersimpan di server sehingga timer tetap berjalan akurat meski Anda berpindah ke halaman Detail Poin & Toko Hadiah lalu kembali ke ruang fokus.',
   },
   {
     q: 'Apakah FokusKeluarga nyaman digunakan di HP?',
@@ -468,12 +468,20 @@ export default function HomePage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/student" className="hover:text-white transition">
+                  <Link
+                    href="/student"
+                    prefetch={false}
+                    className="hover:text-white transition"
+                  >
                     Ruang Pelajar
                   </Link>
                 </li>
                 <li>
-                  <Link href="/parent" className="hover:text-white transition">
+                  <Link
+                    href="/parent"
+                    prefetch={false}
+                    className="hover:text-white transition"
+                  >
                     Dashboard Orang Tua
                   </Link>
                 </li>
