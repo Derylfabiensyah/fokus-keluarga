@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
   BellRing,
@@ -12,6 +12,20 @@ import {
 } from 'lucide-react';
 import { Mascot3DStage } from '@/components/FocusBuddyMascot';
 import { clearClientCache } from '@/lib/client-cache';
+
+function SessionExpiredAlert() {
+  const searchParams = useSearchParams();
+  if (searchParams.get('reason') !== 'expired') return null;
+  return (
+    <div
+      role="status"
+      className="rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs sm:text-sm font-semibold px-4 py-3 flex items-start gap-2.5"
+    >
+      <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+      <span>Sesi login kamu telah berakhir. Silakan masuk kembali.</span>
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,7 +45,11 @@ export default function LoginPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? 'Gagal masuk. Periksa kembali email dan password.');
+        if (res.status === 429 && !data.error) {
+          setError('Terlalu sering mencoba. Tunggu beberapa detik lalu coba lagi.');
+        } else {
+          setError(data.error ?? 'Gagal masuk. Periksa kembali email dan password.');
+        }
         return;
       }
       clearClientCache();
@@ -112,6 +130,12 @@ export default function LoginPage() {
                 Lanjutkan sesi fokusmu atau pantau aktivitas belajar keluarga.
               </p>
             </div>
+
+            {!error && (
+              <Suspense fallback={null}>
+                <SessionExpiredAlert />
+              </Suspense>
+            )}
 
             {error && (
               <div

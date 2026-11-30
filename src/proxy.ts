@@ -28,7 +28,7 @@ export async function proxy(request: NextRequest) {
   if (!secret) {
     return isLoginRoute
       ? NextResponse.next()
-      : NextResponse.redirect(new URL('/login', request.url));
+      : NextResponse.redirect(new URL('/login?reason=expired', request.url));
   }
 
   try {
@@ -41,7 +41,7 @@ export async function proxy(request: NextRequest) {
     ) {
       return isLoginRoute
         ? NextResponse.next()
-        : NextResponse.redirect(new URL('/login', request.url));
+        : NextResponse.redirect(new URL('/login?reason=expired', request.url));
     }
 
     if (isLoginRoute) {
@@ -61,7 +61,7 @@ export async function proxy(request: NextRequest) {
   } catch {
     return isLoginRoute
       ? NextResponse.next()
-      : NextResponse.redirect(new URL('/login', request.url));
+      : NextResponse.redirect(new URL('/login?reason=expired', request.url));
   }
 }
 
