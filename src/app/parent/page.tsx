@@ -211,13 +211,15 @@ export default function ParentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ joinCode: joinCodeInput }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         showToast(json.error ?? 'Kode keluarga tidak valid');
         return;
       }
       await loadAll();
       showToast('Berhasil terhubung ke Ruang Keluarga!');
+    } catch {
+      showToast('Tidak dapat terhubung ke server.');
     } finally {
       setBusy(false);
     }
@@ -236,8 +238,12 @@ export default function ParentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      const json = await res.json();
-      if (res.ok && json.errand) {
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(json.error ?? 'Gagal mengirim suruhan.');
+        return;
+      }
+      if (json.errand) {
         setStatusData((prev) =>
           prev
             ? { ...prev, queuedErrands: [json.errand, ...prev.queuedErrands] }
@@ -249,6 +255,8 @@ export default function ParentDashboardPage() {
             : 'Suruhan dimasukkan ke Antrean Jeda.'
         );
       }
+    } catch {
+      showToast('Tidak dapat terhubung ke server.');
     } finally {
       setBusy(false);
     }
@@ -262,27 +270,31 @@ export default function ParentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'MISS' }),
       });
-      const json = await res.json();
-      if (res.ok) {
-        setStatusData((prev) => {
-          if (!prev) return prev;
-          const missedItem = prev.queuedErrands.find((e) => e.id === errandId);
-          return {
-            ...prev,
-            queuedErrands: prev.queuedErrands.filter((e) => e.id !== errandId),
-            missedErrands: missedItem
-              ? [
-                  { ...missedItem, status: 'MISSED' as const },
-                  ...(prev.missedErrands ?? []),
-                ].slice(0, 6)
-              : prev.missedErrands,
-            points: typeof json.points === 'number' ? json.points : prev.points,
-          };
-        });
-        showToast(
-          `Suruhan ditandai tidak dikerjakan (-${penaltyPoints} poin anak).`
-        );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(json.error ?? 'Gagal memproses suruhan.');
+        return;
       }
+      setStatusData((prev) => {
+        if (!prev) return prev;
+        const missedItem = prev.queuedErrands.find((e) => e.id === errandId);
+        return {
+          ...prev,
+          queuedErrands: prev.queuedErrands.filter((e) => e.id !== errandId),
+          missedErrands: missedItem
+            ? [
+                { ...missedItem, status: 'MISSED' as const },
+                ...(prev.missedErrands ?? []),
+              ].slice(0, 6)
+            : prev.missedErrands,
+          points: typeof json.points === 'number' ? json.points : prev.points,
+        };
+      });
+      showToast(
+        `Suruhan ditandai tidak dikerjakan (-${penaltyPoints} poin anak).`
+      );
+    } catch {
+      showToast('Tidak dapat terhubung ke server.');
     } finally {
       setBusy(false);
     }
@@ -295,11 +307,19 @@ export default function ParentDashboardPage() {
         ? { ...prev, queuedErrands: prev.queuedErrands.filter((e) => e.id !== errandId) }
         : prev
     );
-    const res = await fetch(`/api/errands/${errandId}`, { method: 'DELETE' });
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/errands/${errandId}`, { method: 'DELETE' });
+      if (!res.ok) {
+        setStatusData((prev) =>
+          prev ? { ...prev, queuedErrands: prevErrands } : prev
+        );
+        showToast('Gagal membatalkan suruhan.');
+      }
+    } catch {
       setStatusData((prev) =>
         prev ? { ...prev, queuedErrands: prevErrands } : prev
       );
+      showToast('Tidak dapat terhubung ke server.');
     }
   }
 
@@ -312,24 +332,28 @@ export default function ParentDashboardPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: message.trim() }),
       });
-      const json = await res.json();
-      if (res.ok) {
-        setCustomMessage('');
-        if (json.appreciation) {
-          setStatusData((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  recentAppreciations: [
-                    json.appreciation,
-                    ...prev.recentAppreciations,
-                  ].slice(0, 5),
-                }
-              : prev
-          );
-        }
-        showToast('Apresiasi terkirim ke layar anak!');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(json.error ?? 'Gagal mengirim apresiasi.');
+        return;
       }
+      setCustomMessage('');
+      if (json.appreciation) {
+        setStatusData((prev) =>
+          prev
+            ? {
+                ...prev,
+                recentAppreciations: [
+                  json.appreciation,
+                  ...prev.recentAppreciations,
+                ].slice(0, 5),
+              }
+            : prev
+        );
+      }
+      showToast('Apresiasi terkirim ke layar anak!');
+    } catch {
+      showToast('Tidak dapat terhubung ke server.');
     } finally {
       setBusy(false);
     }

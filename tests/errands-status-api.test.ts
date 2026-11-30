@@ -14,6 +14,7 @@ const { mockRequireAuth, mockPrisma } = vi.hoisted(() => ({
     parentErrand: {
       findMany: vi.fn(),
       findFirst: vi.fn(),
+      count: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
@@ -56,6 +57,7 @@ import { GET as getFamilyStatus } from '@/app/api/family/status/route';
 describe('errands & family status API', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPrisma.parentErrand.count.mockResolvedValue(0);
     mockPrisma.user.update.mockResolvedValue({});
     mockPrisma.focusSession.updateMany.mockResolvedValue({ count: 0 });
     mockPrisma.rewardClaim.updateMany.mockResolvedValue({ count: 0 });

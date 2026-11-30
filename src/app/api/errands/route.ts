@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, AuthError, handleRouteError } from '@/lib/auth';
+import { broadcastFamilySync } from '@/lib/realtime-broadcast';
+
+const MAX_QUEUED_ERRANDS = 25;
+const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
 
 const createErrandSchema = z.object({
   title: z.string().trim().min(1, 'Judul suruhan wajib diisi').max(120),
@@ -24,7 +28,7 @@ export async function GET() {
       take: 30,
     });
 
-    return NextResponse.json({ errands });
+    return NextResponse.json({ errands }, { headers: NO_STORE_HEADERS });
   } catch (error) {
     return handleRouteError(error);
   }
@@ -40,6 +44,19 @@ export async function POST(request: Request) {
     const body = await request.json();
     const data = createErrandSchema.parse(body);
 
+    const queuedCount = await prisma.parentErrand.count({
+      where: { familyId: auth.familyId, status: 'QUEUED' },
+    });
+    if (queuedCount >= MAX_QUEUED_ERRANDS) {
+      return NextResponse.json(
+        {
+          error:
+            'Antrean suruhan penuh (maksimal 25). Selesaikan atau hapus suruhan lama terlebih dahulu.',
+        },
+        { status: 409 }
+      );
+    }
+
     const errand = await prisma.parentErrand.create({
       data: {
         familyId: auth.familyId,
@@ -53,6 +70,7 @@ export async function POST(request: Request) {
       include: { createdBy: { select: { id: true, name: true } } },
     });
 
+    void broadcastFamilySync(auth.familyId);
     return NextResponse.json({ errand }, { status: 201 });
   } catch (error) {
     return handleRouteError(error);

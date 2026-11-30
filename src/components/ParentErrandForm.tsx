@@ -60,6 +60,7 @@ export function ParentErrandForm({
         <input
           type="text"
           required
+          maxLength={120}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Tolong angkat jemuran / beli galon"
@@ -73,6 +74,7 @@ export function ParentErrandForm({
         </label>
         <input
           type="text"
+          maxLength={240}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Dikerjakan nanti pas jam jeda ya"
