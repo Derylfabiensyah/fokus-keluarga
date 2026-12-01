@@ -2,7 +2,7 @@
 
 Proyek ini dibuat untuk mengikuti **Traspac Competition 2027** (Bidang **Web/Mobile Apps**, Tema **Kehidupan Sehari-hari / Pendidikan**).
 
-**Live Demo Vercel:** _(isi dengan URL Vercel setelah proses deploy selesai)_
+**Live Demo Vercel:** https://fokus.derylfabiensyah.com
 
 ## Latar Belakang & Keunikan Ide
 
@@ -19,23 +19,29 @@ Setelah menjalankan `npm run db:seed`, akun berikut siap digunakan langsung di h
 - **Pelajar**: `pelajar@demo.id` / sandi: `demo1234` (Kode Gabung Keluarga: `FOKUS1`)
 - **Orang Tua**: `ortu@demo.id` / sandi: `demo1234`
 
-## Panduan Instalasi Lokal (3 Langkah)
+## Panduan Instalasi Lokal (4 Langkah)
 
-1. **Salin repositori & pasang dependensi**
+1. **Clone repositori & pasang dependensi**
    ```bash
+   git clone https://github.com/Derylfabiensyah/fokus-keluarga.git
+   cd fokus-keluarga
    npm install
    ```
 
-2. **Siapkan environment Supabase & database**
-   - Salin `.env.example` menjadi `.env` dan isi `DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, serta `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-   - Sinkronkan skema Prisma dan isi data demo:
-     ```bash
-     npx prisma db push
-     npm run db:seed
-     ```
-   - *(Opsional untuk pembaruan layar instan)*: Aktifkan **Supabase Realtime** (Replication) pada tabel `FocusSession`, `ParentErrand`, dan `Appreciation` di dashboard Supabase. Tanpa itu pun aplikasi tetap berjalan via *fallback polling* setiap 15 detik.
+2. **Salin `.env.example` ke `.env.local` & isi kredensial Supabase**
+   ```bash
+   cp .env.example .env.local
+   ```
+   Isi `DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` (pastikan juga tersedia di `.env` jika menjalankan Prisma CLI langsung).
 
-3. **Jalankan aplikasi**
+3. **Sinkronkan skema database & isi data demo**
+   ```bash
+   npx prisma db push
+   npm run db:seed
+   ```
+   *(Opsional untuk pembaruan layar instan)*: Aktifkan **Supabase Realtime** (Replication) pada tabel `FocusSession`, `ParentErrand`, dan `Appreciation` di dashboard Supabase. Tanpa itu pun aplikasi tetap berjalan via *fallback polling* setiap 15 detik.
+
+4. **Jalankan aplikasi**
    ```bash
    npm run dev
    ```
@@ -49,6 +55,7 @@ npx vitest run
 
 ## Arsitektur Singkat
 
-- **Framework**: Next.js App Router (TypeScript) + Tailwind CSS + PWA Manifest (`/manifest.webmanifest`)
-- **Database & Realtime**: Supabase (PostgreSQL) via Prisma ORM + Supabase Realtime
-- **Autentikasi & Keamanan**: `bcryptjs` password hashing, *signed HTTP-only session cookie* (`jose`), validasi skema (`zod`), serta otorisasi ketat `role` dan `familyId` di setiap Route Handler.
+- **Framework**: Next.js 16 App Router (TypeScript) + Tailwind CSS 4 + PWA Manifest (`/manifest.webmanifest`)
+- **Database & Realtime**: Supabase (PostgreSQL) via Prisma ORM + Supabase Realtime Broadcast
+- **Skema Tabel (9 Model)**: `Family`, `User`, `StudyTask`, `MicroStep`, `FocusSession`, `ParentErrand`, `Appreciation`, `FamilyReward`, `RewardClaim`
+- **Autentikasi & Keamanan**: `bcryptjs` password hashing, *signed HTTP-only session cookie* (`jose` HS256), validasi skema (`zod`), *rate limiting*, serta otorisasi ketat `role` dan `familyId` (401/403 guard) di setiap Route Handler dan `src/proxy.ts`.
