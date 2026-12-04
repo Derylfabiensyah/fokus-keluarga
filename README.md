@@ -2,7 +2,7 @@
 
 Proyek ini dibuat untuk mengikuti **Traspac Competition 2027** (Bidang **Web/Mobile Apps**, Tema **Kehidupan Sehari-hari / Pendidikan**).
 
-**Live Demo Vercel:** https://fokus.derylfabiensyah.com
+**Live Demo:** https://fokus.derylfabiensyah.com
 
 ## Latar Belakang & Keunikan Ide
 
